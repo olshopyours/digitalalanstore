@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIGIPRO — Jasa Dokumen & Akun Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --blue:#0B5ED7; --blue-dark:#084AA8; --blue-light:#EAF2FF; --blue-soft:#F4F8FF;
+    --text:#0F1F3A; --muted:#6B7A90; --line:#E2EAF6; --green:#0FA968; --orange:#FF7A00; --bg:#F8FAFF;
+  }
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text)}
+  .topbar{background:var(--blue);color:#fff;text-align:center;padding:9px;font-size:12px;font-weight:600;letter-spacing:.3px}
+  .topbar span{background:#fff;color:var(--blue);padding:2px 8px;border-radius:100px;margin-left:6px}
+  header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:20}
+  .nav{max-width:1200px;margin:auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.5px}
+  .logo-icon{width:38px;height:38px;background:var(--blue);color:#fff;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px}
+  .logo small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
+  .search{flex:1;max-width:440px;background:var(--blue-soft);border:1px solid var(--line);border-radius:100px;display:flex;align-items:center;padding:10px 16px;gap:8px}
+  .search input{border:none;background:transparent;outline:none;width:100%;font-size:13px;font-family:inherit}
+  .nav-links{display:flex;gap:22px;font-size:13.5px;font-weight:600}
+  .nav-links a{color:var(--text);text-decoration:none}
+  .cart-btn{background:var(--text);color:#fff;border:none;padding:11px 18px;border-radius:100px;cursor:pointer;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+  .cart-count{background:var(--blue);color:#fff;min-width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;padding:0 5px}
+
+  .hero{max-width:1200px;margin:auto;padding:32px 20px 10px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  .hero-badge{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:100px;font-size:12px;font-weight:600;color:var(--blue)}
+  .hero-badge i{width:8px;height:8px;background:#22C55E;border-radius:50%;display:inline-block}
+  .hero h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:16px 0 12px}
+  .hero h1 span{color:var(--blue)}
+  .hero p{color:var(--muted);line-height:1.7;font-size:15px;max-width:520px}
+  .hero-btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .btn-primary{background:var(--blue);color:#fff;border:none;padding:14px 26px;border-radius:100px;font-weight:700;cursor:pointer;font-size:14px;box-shadow:0 10px 24px rgba(11,94,215,.25)}
+  .btn-ghost{background:#fff;border:1px solid var(--line);padding:14px 24px;border-radius:100px;font-weight:600;cursor:pointer;font-size:14px}
+  .hero-trust{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap}
+  .hero-trust div{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+  .hero-trust small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+  .hero-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 20px 40px rgba(11,94,215,.08)}
+  .hero-card-top{display:flex;justify-content:space-between;align-items:center}
+  .hero-card-top b{font-size:15px}.hero-card-top span{background:#E6F7EE;color:#0FA968;padding:5px 10px;border-radius:100px;font-size:11px;font-weight:700}
+  .order-item{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px dashed var(--line)}
+  .order-item:last-child{border:none}
+  .thumb{width:48px;height:48px;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .order-item b{font-size:14px}.order-item p{font-size:12px;color:var(--muted)}
+  .order-item strong{margin-left:auto;font-size:14px}
+  .progress{height:8px;background:var(--blue-soft);border-radius:100px;overflow:hidden;margin:12px 0 6px}
+  .progress-fill{height:100%;width:82%;background:var(--blue);border-radius:100px}
+  .hero-card small{color:var(--muted);font-size:12px}
+
+  .cats{max-width:1200px;margin:22px auto 0;padding:0 20px;display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .cat{flex-shrink:0;background:#fff;border:1px solid var(--line);padding:11px 18px;border-radius:100px;cursor:pointer;font-size:13px;font-weight:600;display:flex;gap:7px;align-items:center;white-space:nowrap}
+  .cat.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .cat span{background:var(--blue-light);padding:2px 7px;border-radius:100px;font-size:11px}
+  .cat.active span{background:rgba(255,255,255,.25)}
+
+  .toolbar{max-width:1200px;margin:18px auto 0;padding:0 20px;display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px}
+  .toolbar h2{font-size:28px;letter-spacing:-.5px}.toolbar p{color:var(--muted);font-size:13px;margin-top:4px}
+  .sort{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:100px;font-size:13px;font-weight:600}
+
+  .grid{max-width:1200px;margin:auto;padding:18px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:.25s;cursor:pointer;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(11,94,215,.10);border-color:#C9D9F2}
+  .card-img{height:158px;padding:16px;position:relative;display:flex;align-items:center;justify-content:center}
+  .card-img .big{font-size:62px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.08))}
+  .card-img .badge{position:absolute;top:12px;left:12px;background:#fff;padding:5px 10px;border-radius:100px;font-size:11px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+  .card-img .rating{position:absolute;top:12px;right:12px;background:#0F1F3A;color:#fff;padding:5px 9px;border-radius:100px;font-size:11px;font-weight:700}
+  .card-body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+  .card-cat{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--blue)}
+  .card h3{font-size:16px;line-height:1.35;margin:5px 0 6px}
+  .card-desc{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .card-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .card-meta span{background:var(--blue-soft);color:#3B5B8A;padding:5px 9px;border-radius:100px;font-size:11px;font-weight:600}
+  .card-foot{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center}
+  .price{font-weight:800;font-size:17px}.price s{font-size:12px;color:#A0AEC0;font-weight:500;margin-right:5px}
+  .price small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .add{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;border:none;font-size:20px;cursor:pointer;flex-shrink:0}
+
+  .features{max-width:1200px;margin:10px auto;padding:0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+  .feat-icon{width:40px;height:40px;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+  .feat b{font-size:13.5px}.feat span{font-size:12px;color:var(--muted);line-height:1.5;display:block;margin-top:2px}
+
+  .banner{max-width:1200px;margin:20px auto;padding:0 20px}
+  .banner-box{background:var(--blue);color:#fff;border-radius:24px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden}
+  .banner-box::after{content:"✦";position:absolute;right:20px;top:-10px;font-size:110px;opacity:.12}
+  .banner-box h3{font-size:28px;line-height:1.15}.banner-box p{color:#D3E3FF;font-size:13.5px;margin-top:6px;max-width:520px;line-height:1.6}
+  .banner-box button{background:#fff;color:var(--blue);border:none;padding:13px 22px;border-radius:100px;font-weight:700;cursor:pointer;position:relative;z-index:1}
+
+  .drawer{position:fixed;top:0;right:-420px;width:400px;max-width:92vw;height:100%;background:#fff;box-shadow:-20px 0 50px rgba(0,0,0,.12);z-index:50;transition:.35s;padding:22px;display:flex;flex-direction:column}
+  .drawer.open{right:0}.overlay{position:fixed;inset:0;background:rgba(15,31,58,.4);backdrop-filter:blur(2px);display:none;z-index:40}.overlay.show{display:block}
+  .cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+  .qty{display:flex;gap:8px;align-items:center;margin-top:6px}.qty button{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(15,31,58,.5);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}.modal.show{display:flex}
+  .modal-box{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+  .modal-box h3{font-size:22px}.modal-box p{font-size:13px;color:var(--muted);line-height:1.6;margin:8px 0}
+  .checklist{list-style:none;margin:14px 0}.checklist li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px;display:flex;gap:8px}
+  footer{max-width:1200px;margin:30px auto;padding:22px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12.5px}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}.hero h1{font-size:40px}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr 1fr}.nav-links,.search{display:none}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card-img{height:130px}.card-img .big{font-size:44px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">PROMO HARI INI — Semua Template CV Diskon 50% <span>CEK SEKARANG</span></div>
+
+<header>
+  <div class="nav">
+    <div class="logo"><div class="logo-icon">⚡</div>DIGIPRO<small>DIGITAL PRODUCT STORE</small></div>
+    <label class="search">🔍 <input id="searchInput" placeholder="Cari CV, Surat Lamaran, Paklaring, Akun IG..." oninput="render()"></label>
+    <div class="nav-links"><a href="#" onclick="setCat('all')">Semua</a><a href="#" onclick="setCat('dokumen')">Dokumen</a><a href="#" onclick="setCat('akun')">Akun</a><a href="#" onclick="setCat('jasa')">Jasa</a></div>
+    <button class="cart-btn" onclick="toggleCart(true)">🛒 Keranjang <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="hero-badge"><i></i> ONLINE • 2.480+ PELANGGAN PUAS • PROSES < 1 JAM</div>
+    <h1>Butuh Dokumen Kerja?<br><span>Jadi 15 Menit.</span><br>Tinggal Download.</h1>
+    <p>CV ATS, Surat Lamaran, Paklaring, sampai Akun Instagram & Facebook siap pakai. Tanpa ribet desain, tanpa nunggu lama. File langsung dikirim ke WhatsApp / Email kamu.</p>
+    <div class="hero-btns"><button class="btn-primary" onclick="scrollToShop()">Lihat Produk Bestseller →</button><button class="btn-ghost" onclick="openModal(1)">👀 Lihat Contoh CV</button></div>
+    <div class="hero-trust">
+      <div>⭐ 4.9/5 <small>1.200+ ulasan</small></div>
+      <div>⚡ 15 Menit <small>Rata-rata pengerjaan</small></div>
+      <div>🛡️ Garansi <small>Revisi sampai puas</small></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-card-top"><b>🔥 Lagi Ramai Dipesan</b><span>● LIVE ORDER</span></div>
+    <div class="order-item"><div class="thumb">📄</div><div><b>CV ATS + Surat Lamaran</b><p>Andi • Jakarta • 2 menit lalu</p></div><strong>Rp 49rb</strong></div>
+    <div class="order-item"><div class="thumb">📜</div><div><b>Paklaring Profesional</b><p>Sinta • Bandung • 8 menit lalu</p></div><strong>Rp 35rb</strong></div>
+    <div class="order-item"><div class="thumb">📸</div><div><b>Akun Instagram 10K</b><p>Rizky • Surabaya • 12 menit lalu</p></div><strong>Rp 149rb</strong></div>
+    <div class="progress"><div class="progress-fill"></div></div>
+    <small>82% pembeli memesan paket <b>CV + Lamaran + Paklaring</b> biar langsung lolos HRD.</small>
+  </div>
+</section>
+
+<div class="cats" id="cats"></div>
+
+<div class="toolbar">
+  <div><h2 id="titleShop">Semua Produk Digital</h2><p id="subtitleShop">Pilih, bayar, langsung dikirim. Simpel.</p></div>
+  <select class="sort" id="sortSelect" onchange="render()"><option value="pop">Paling Populer</option><option value="low">Harga Terendah</option><option value="high">Harga Tertinggi</option><option value="rating">Rating Tertinggi</option></select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="features">
+  <div class="feat"><div class="feat-icon">⚡</div><div><b>Super Cepat</b><span>File dikirim 15-60 menit via WA & Email.</span></div></div>
+  <div class="feat"><div class="feat-icon">🎨</div><div><b>Desain Premium</b><span>Template ATS Friendly, lolos sistem HRD.</span></div></div>
+  <div class="feat"><div class="feat-icon">♾️</div><div><b>Revisi Unlimited</b><span>Sampai kamu puas, tanpa biaya tambahan.</span></div></div>
+  <div class="feat"><div class="feat-icon">🔒</div><div><b>Data Aman</b><span>Data kamu tidak dibagikan ke siapapun.</span></div></div>
+</div>
+
+<div class="banner"><div class="banner-box"><div><h3>Paket Lamaran Kerja Lengkap — Hemat 60%</h3><p>CV ATS + Surat Lamaran + Paklaring + Portofolio PDF + Panduan Interview. Normal Rp 245.000, sekarang cuma...</p></div><button onclick="addToCart(10)">Ambil Paket — Rp 99.000 →</button></div></div>
+
+<div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+<aside class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:22px">Keranjang Kamu</h3><button onclick="toggleCart(false)" style="border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>
+  <p style="font-size:12px;color:var(--muted);margin:6px 0 8px">File dikirim otomatis setelah pembayaran.</p>
+  <div id="cartList" style="flex:1;overflow:auto"></div>
+  <div style="border-top:1px solid var(--line);padding-top:14px">
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span>Subtotal</span><b id="subtotal">Rp 0</b></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px"><span>Biaya Admin</span><span>Gratis</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px"><span>Diskon Promo</span><b style="color:var(--green)" id="diskon">- Rp 0</b></div>
+    <button class="btn-primary" style="width:100%;margin-top:14px" onclick="checkout()">Checkout via WhatsApp →</button>
+    <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px">Bisa bayar QRIS • Transfer Bank • E-Wallet</p>
+  </div>
+</aside>
+
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<footer><span>© 2026 DIGIPRO — Digital Product Store</span><span>Instagram • TikTok • WhatsApp • Email</span></footer>
+
+<script>
+const products = [
+  {id:1,cat:"dokumen",name:"CV ATS Premium — Lolos HRD",desc:"Template CV ATS Friendly + 8 warna. Tinggal isi nama, langsung kirim lamaran.",price:49000,old:99000,rating:"4.9 (842)",emoji:"📄",bg:"#EAF2FF",badge:"BESTSELLER",tags:["ATS Friendly","Word + PDF","8 Warna"]},
+  {id:2,cat:"dokumen",name:"Surat Lamaran Kerja (20 Template)",desc:"Untuk fresh graduate, staff, manager. Sudah ada bahasa formal & santai.",price:29000,old:59000,rating:"4.9 (510)",emoji:"✉️",bg:"#FFF3E0",badge:"POPULER",tags:["20 Template","Siap Edit"]},
+  {id:3,cat:"dokumen",name:"Paklaring / Surat Pengalaman Kerja",desc:"Surat keterangan kerja resmi, lengkap kop surat, tanda tangan, & stempel.",price:35000,old:75000,rating:"4.8 (634)",emoji:"📜",bg:"#E6F7EE",badge:"Wajib Punya",tags:["Kop Surat","PDF + Word"]},
+  {id:4,cat:"dokumen",name:"CV + Portofolio Kreatif (Desainer)",desc:"Untuk desainer, content creator, video editor. Visualnya bikin HRD berhenti scroll.",price:69000,old:129000,rating:"4.9 (320)",emoji:"🎨",bg:"#F3E8FF",badge:"KREATIF",tags:["Portofolio","Canva + PDF"]},
+  {id:5,cat:"akun",name:"Akun Instagram 10K Followers",desc:"Akun aktif, followers organik Indonesia, niche bisa request: bisnis, fashion, kuliner.",price:149000,old:299000,rating:"4.8 (412)",emoji:"📸",bg:"#FFE8F0",badge:"HOT",tags:["Followers Indo","Aktif"]},
+  {id:6,cat:"akun",name:"Akun Instagram 1K — Starter Bisnis",desc:"Cocok buat jualan. Akun baru, username bagus, sudah ada bio & highlight.",price:49000,old:99000,rating:"4.7 (289)",emoji:"📱",bg:"#EAF2FF",badge:"STARTER",tags:["Username Bagus","Bio Siap"]},
+  {id:7,cat:"akun",name:"Akun Facebook Pro / Halaman FB",desc:"Halaman Facebook monetisasi-ready + 1K followers. Buat jualan & ads.",price:129000,old:249000,rating:"4.8 (198)",emoji:"👍",bg:"#E0F2FF",badge:"BESTSELLER",tags:["Monetisasi","1K Followers"]},
+  {id:8,cat:"akun",name:"Akun TikTok 10K — Siap Live",desc:"Akun TikTok followers aktif, bisa langsung live & affiliate.",price:179000,old:349000,rating:"4.9 (356)",emoji:"🎵",bg:"#FFF0F0",badge:"VIRAL",tags:["Bisa Live","Affiliate"]},
+  {id:9,cat:"jasa",name:"Jasa Pembuatan CV oleh HRD",desc:"Dibuatkan langsung oleh ex-HRD. Konsultasi 1-on-1, revisi sampai lolos interview.",price:99000,old:199000,rating:"5.0 (178)",emoji:"🧑‍💼",bg:"#E6F7EE",badge:"PREMIUM",tags:["By HRD","Konsultasi"]},
+  {id:10,cat:"dokumen",name:"PAKET LENGKAP Lamaran Kerja",desc:"CV ATS + Surat Lamaran + Paklaring + Portofolio + Panduan Interview PDF.",price:99000,old:245000,rating:"5.0 (1.2k)",emoji:"💼",bg:"#EAF2FF",badge:"HEMAT 60%",tags:["5 in 1","Best Value"]},
+  {id:11,cat:"dokumen",name:"Surat Resign / Pengunduran Diri",desc:"Template resign elegan & profesional, tidak menyinggung atasan.",price:19000,old:39000,rating:"4.8 (245)",emoji:"📝",bg:"#FFF8E1",badge:"",tags:["Elegan","Siap Kirim"]},
+  {id:12,cat:"jasa",name:"Jasa Optimasi LinkedIn",desc:"Profil LinkedIn dibuat menarik rekruter. Headline, About, & Experience dioptimasi.",price:79000,old:159000,rating:"4.9 (167)",emoji:"💙",bg:"#EAF2FF",badge:"CAREER",tags:["Headline","Rekruter"]},
+];
+let cart=[]; let activeCat='all';
+const cats=[
+  {id:'all',label:'✨ Semua Produk',count:12},
+  {id:'dokumen',label:'📄 Dokumen Kerja',count:6},
+  {id:'akun',label:'📱 Akun Sosmed',count:4},
+  {id:'jasa',label:'🧑‍💼 Jasa Premium',count:2},
+];
+function renderCats(){
+  document.getElementById('cats').innerHTML=cats.map(c=>`<button class="cat ${c.id===activeCat?'active':''}" onclick="setCat('${c.id}')">${c.label} <span>${c.count}</span></button>`).join('');
+}
+function setCat(c){ activeCat=c; renderCats(); render(); }
+function render(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  const sort=document.getElementById('sortSelect').value;
+  let list=products.filter(p=> (activeCat==='all'||p.cat===activeCat) && p.name.toLowerCase().includes(q));
+  if(sort==='low') list.sort((a,b)=>a.price-b.price);
+  if(sort==='high') list.sort((a,b)=>b.price-a.price);
+  if(sort==='rating') list.sort((a,b)=>b.rating.localeCompare(a.rating));
+  document.getElementById('titleShop').innerText = activeCat==='all' ? 'Semua Produk Digital' : cats.find(c=>c.id===activeCat).label;
+  document.getElementById('subtitleShop').innerText = list.length + ' produk ditemukan • Langsung dikirim setelah bayar';
+  document.getElementById('grid').innerHTML=list.map(p=>`
+    <article class="card" onclick="openModal(${p.id})">
+      <div class="card-img" style="background:${p.bg}">${p.badge?`<span class="badge">🔥 ${p.badge}</span>`:''}<span class="rating">⭐ ${p.rating}</span><span class="big">${p.emoji}</span></div>
+      <div class="card-body"><div class="card-cat">${p.cat.toUpperCase()} • INSTANT DOWNLOAD</div><h3>${p.name}</h3><p class="card-desc">${p.desc}</p><div class="card-meta">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+      <div class="card-foot"><div class="price"><s>Rp ${p.old.toLocaleString('id-ID')}</s> Rp ${p.price.toLocaleString('id-ID')}<small>File dikirim 15 menit</small></div><button class="add" onclick="event.stopPropagation();addToCart(${p.id})">+</button></div></div>
+    </article>`).join('') || '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px">Produk tidak ditemukan. Coba kata kunci lain ya!</p>';
+}
+function openModal(id){
+  const p=products.find(x=>x.id===id);
+  document.getElementById('modalBox').innerHTML=`
+    <div style="display:flex;justify-content:space-between"><span style="background:var(--blue-light);color:var(--blue);padding:6px 12px;border-radius:100px;font-size:11px;font-weight:700">${p.cat.toUpperCase()}</span><button onclick="closeModal()" style="border:none;background:none;font-size:20px;cursor:pointer">✕</button></div>
+    <div style="background:${p.bg};border-radius:16px;height:160px;display:flex;align-items:center;justify-content:center;font-size:80px;margin:14px 0">${p.emoji}</div>
+    <h3>${p.name}</h3><p>⭐ ${p.rating} • Terjual 800+ • File dikirim 15 menit via WA / Email</p>
+    <ul class="checklist"><li>✅ File Word + PDF — tinggal edit nama kamu</li><li>✅ ${p.tags.join(' • ')}</li><li>✅ Revisi unlimited sampai kamu puas</li><li>✅ Panduan cara edit (video 2 menit)</li><li>✅ Bonus: 20 contoh kalimat untuk HRD</li></ul>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0"><div><s style="color:#999">Rp ${p.old.toLocaleString('id-ID')}</s><div style="font-size:24px;font-weight:800">Rp ${p.price.toLocaleString('id-ID')}</div></div><span style="background:#E6F7EE;color:#0FA968;padding:6px 10px;border-radius:100px;font-size:12px;font-weight:700">Hemat ${Math.round((1-p.price/p.old)*100)}%</span></div>
+    <button class="btn-primary" style="width:100%" onclick="addToCart(${p.id});closeModal()">+ Tambah ke Keranjang</button>
+    <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="checkoutSingle(${p.id})">Beli Langsung via WA →</button>`;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+function addToCart(id){ const p=products.find(x=>x.id===id); const ex=cart.find(x=>x.id===id); if(ex) ex.qty++; else cart.push({...p,qty:1}); updateCart(); toggleCart(true); }
+function updateCart(){
+  document.getElementById('cartCount').innerText=cart.reduce((a,b)=>a+b.qty,0);
+  const list=document.getElementById('cartList');
+  if(!cart.length) list.innerHTML='<p style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">Keranjang masih kosong.<br>Coba Paket Lengkap Lamaran Kerja deh, hemat banget!</p>';
+  else list.innerHTML=cart.map((c,i)=>`<div class="cart-item"><div class="thumb" style="background:${c.bg}">${c.emoji}</div><div style="flex:1"><b style="font-size:14px">${c.name}</b><div style="font-size:12px;color:var(--muted)">File Digital • Instant</div><div class="qty"><button onclick="changeQty(${i},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${i},1)">+</button><span style="margin-left:auto;font-weight:700">Rp ${(c.price*c.qty).toLocaleString('id-ID')}</span></div></div></div>`).join('');
+  const sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const disc= sub>=99000 ? Math.round(sub*0.1) : 0;
+  document.getElementById('subtotal').innerText='Rp '+sub.toLocaleString('id-ID');
+  document.getElementById('diskon').innerText='- Rp '+disc.toLocaleString('id-ID');
+}
+function changeQty(i,d){ cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); updateCart(); }
+function toggleCart(open){ document.getElementById('drawer').classList.toggle('open',open); document.getElementById('overlay').classList.toggle('show',open); }
+function scrollToShop(){ document.getElementById('grid').scrollIntoView({behavior:'smooth'}); }
+function checkoutSingle(id){ const p=products.find(x=>x.id===id); window.open('https://wa.me/6281234567890?text='+encodeURIComponent(`Halo DIGIPRO, mau order: ${p.name} - Rp ${p.price.toLocaleString('id-ID')}`),'_blank'); }
+function checkout(){ if(!cart.length) return alert('Keranjang masih kosong'); const txt='Halo DIGIPRO, mau order:%0A'+cart.map(c=>`- ${c.name} x${c.qty} = Rp ${(c.price*c.qty).toLocaleString('id-ID')}`).join('%0A'); window.open('https://wa.me/6281234567890?text='+txt,'_blank'); }
+renderCats(); render(); updateCart();
+</script>
+</body>
+</html>
