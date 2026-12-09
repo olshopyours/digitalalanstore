@@ -975,5 +975,298 @@ async function resetCustomerPassword(id, name){
 
 if(adminSession) initConsoleUI();
 </script>
+
+<!-- LOGO & BACKGROUND SEMUA BAGIAN (TERMASUK BACKGROUND DI BELAKANG TEKS) -->
+<div class="card" style="margin-top:16px;border:2px solid var(--gold)">
+  <h3>🎨 Pengaturan Logo & Background Semua Bagian (Halaman, Teks, Header, Hero, Kartu)</h3>
+  <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Atur logo dan background setiap bagian website—bisa upload gambar (PNG/JPG/WEBP), tempel URL gambar, atau isi warna solid / CSS gradient (contoh: <code style="color:var(--gold2)">linear-gradient(90deg,#ffe9a2,#d5a32b)</code> atau <code style="color:var(--gold2)">#2b1a08</code>).</p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <button type="button" class="btn btn-sm btn-ghost" onclick="applyBgPreset('gold')">✦ Preset Emas Mewah</button>
+    <button type="button" class="btn btn-sm btn-ghost" onclick="applyBgPreset('violet')">✦ Preset Royal Violet</button>
+    <button type="button" class="btn btn-sm btn-ghost" onclick="applyBgPreset('emerald')">✦ Preset Emerald Dark</button>
+    <button type="button" class="btn btn-sm btn-ghost" onclick="applyBgPreset('crimson')">✦ Preset Crimson VIP</button>
+    <button type="button" class="btn btn-sm btn-danger" onclick="resetAllBgSettings()">↺ Reset Default</button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <label class="lbl">Logo Utama / Navbar (URL atau Upload)</label>
+      <div style="display:flex;gap:6px">
+        <input type="text" class="inp" id="visNavLogo" placeholder="https://... atau upload file">
+        <input type="file" id="fileNavLogo" accept="image/*" style="display:none" onchange="handleFileToInput(this,'visNavLogo','prevNavLogo')">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('fileNavLogo').click()">Upload</button>
+      </div>
+      <img id="prevNavLogo" src="" style="max-height:48px;margin-top:6px;border-radius:8px;display:none">
+    </div>
+
+    <div>
+      <label class="lbl">Gambar Maskot / Icon Hero & Logo Footer</label>
+      <div style="display:flex;gap:6px">
+        <input type="text" class="inp" id="visMascotImg" placeholder="URL gambar maskot / logo footer">
+        <input type="file" id="fileMascotImg" accept="image/*" style="display:none" onchange="handleFileToInput(this,'visMascotImg','prevMascotImg')">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('fileMascotImg').click()">Upload</button>
+      </div>
+      <img id="prevMascotImg" src="" style="max-height:48px;margin-top:6px;border-radius:8px;display:none">
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:12px">
+    <div>
+      <label class="lbl">Background Seluruh Halaman (URL / Gradient / Warna)</label>
+      <div style="display:flex;gap:6px">
+        <input type="text" class="inp" id="visPageBg" placeholder="URL gambar atau linear-gradient(...)">
+        <input type="file" id="filePageBg" accept="image/*" style="display:none" onchange="handleFileToInput(this,'visPageBg',null)">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('filePageBg').click()">Upload</button>
+      </div>
+    </div>
+    <div>
+      <label class="lbl">Opacity Background Halaman (0.1 - 1.0)</label>
+      <input type="number" step="0.05" min="0.05" max="1" class="inp" id="visPageBgOpacity" placeholder="0.55">
+    </div>
+    <div>
+      <label class="lbl">Blur Background Halaman (px)</label>
+      <input type="number" step="1" min="0" max="24" class="inp" id="visPageBgBlur" placeholder="0">
+    </div>
+  </div>
+
+  <h4 style="margin:16px 0 8px;color:var(--gold2);font-size:13px">Background di Belakang Teks & Badge</h4>
+  <div class="grid-3">
+    <div>
+      <label class="lbl">BG Belakang Teks Eyebrow ("● PAKET PILIHAN")</label>
+      <input type="text" class="inp" id="visEyebrowBg" placeholder="linear-gradient(90deg,#ffe9a2,#d5a32b)">
+    </div>
+    <div>
+      <label class="lbl">BG Belakang Teks Ribbon Promo</label>
+      <input type="text" class="inp" id="visRibbonBg" placeholder="linear-gradient(#e63b2d,#9d170e)">
+    </div>
+    <div>
+      <label class="lbl">BG Belakang Teks Trust Pills</label>
+      <input type="text" class="inp" id="visPillBg" placeholder="#ffffff atau #2b1a08">
+    </div>
+  </div>
+
+  <h4 style="margin:16px 0 8px;color:var(--gold2);font-size:13px">Background Masing-Masing Bagian / Kartu</h4>
+  <div class="grid-3">
+    <div>
+      <label class="lbl">BG Announcement Bar Atas</label>
+      <input type="text" class="inp" id="visMarqueeBg" placeholder="linear-gradient(90deg,#2b1a08,#4a2d0d)">
+    </div>
+    <div>
+      <label class="lbl">BG Header Navigasi</label>
+      <input type="text" class="inp" id="visHeaderBg" placeholder="rgba(20,13,6,0.94)">
+    </div>
+    <div>
+      <label class="lbl">BG Hero Banner</label>
+      <input type="text" class="inp" id="visHeroBg" placeholder="URL gambar atau warna/gradient">
+    </div>
+    <div>
+      <label class="lbl">BG Kartu Maskot Hero</label>
+      <input type="text" class="inp" id="visMascotBg" placeholder="radial-gradient(...) atau URL gambar">
+    </div>
+    <div>
+      <label class="lbl">BG Kartu Paket Sorotan (Spotlight)</label>
+      <input type="text" class="inp" id="visFeaturedBg" placeholder="#fffdf7 atau URL gambar">
+    </div>
+    <div>
+      <label class="lbl">BG Kotak Form Order Utama</label>
+      <input type="text" class="inp" id="visOrderShellBg" placeholder="#fffdf6 atau URL gambar">
+    </div>
+    <div>
+      <label class="lbl">BG Kartu Step & Teks Panduan/FAQ</label>
+      <input type="text" class="inp" id="visStepCardBg" placeholder="#fff8e7 atau warna/gradient">
+    </div>
+    <div>
+      <label class="lbl">BG Panel Ringkasan (Summary)</label>
+      <input type="text" class="inp" id="visSummaryBg" placeholder="#ffffff atau warna/gradient">
+    </div>
+    <div>
+      <label class="lbl">BG Aktivitas Toko & Footer</label>
+      <input type="text" class="inp" id="visActivityBg" placeholder="#fffdf6 / Footer: #160e07">
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:10px">
+    <div>
+      <label class="lbl">BG Footer Bawah</label>
+      <input type="text" class="inp" id="visFooterBg" placeholder="#160e07 atau URL gambar">
+    </div>
+    <div>
+      <label class="lbl">Warna Aksen Emas Utama (Hex)</label>
+      <input type="text" class="inp" id="visAccentGold" placeholder="#d5a72d">
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-gold" style="margin-top:14px" onclick="saveVisualConfig()">💾 Simpan Semua Logo & Background</button>
+</div>
+
+
+<script>
+function handleFileToInput(fileInput, targetInputId, previewId) {
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const val = e.target.result;
+    const inp = document.getElementById(targetInputId);
+    if (inp) inp.value = val;
+    if (previewId) {
+      const prev = document.getElementById(previewId);
+      if (prev) { prev.src = val; prev.style.display = 'block'; }
+    }
+    toast("Gambar berhasil dimuat. Klik 'Simpan Semua Logo & Background' untuk menerapkan.");
+  };
+  reader.readAsDataURL(file);
+}
+
+function getVisualFormData() {
+  return {
+    nav_logo_url: (document.getElementById('visNavLogo')?.value || '').trim(),
+    mascot_img_url: (document.getElementById('visMascotImg')?.value || '').trim(),
+    page_bg: (document.getElementById('visPageBg')?.value || '').trim(),
+    page_bg_opacity: parseFloat(document.getElementById('visPageBgOpacity')?.value) || 0.55,
+    page_bg_blur: parseInt(document.getElementById('visPageBgBlur')?.value, 10) || 0,
+    eyebrow_bg: (document.getElementById('visEyebrowBg')?.value || '').trim(),
+    ribbon_bg: (document.getElementById('visRibbonBg')?.value || '').trim(),
+    pill_bg: (document.getElementById('visPillBg')?.value || '').trim(),
+    marquee_bg: (document.getElementById('visMarqueeBg')?.value || '').trim(),
+    header_bg: (document.getElementById('visHeaderBg')?.value || '').trim(),
+    hero_bg: (document.getElementById('visHeroBg')?.value || '').trim(),
+    mascot_bg: (document.getElementById('visMascotBg')?.value || '').trim(),
+    featured_bg: (document.getElementById('visFeaturedBg')?.value || '').trim(),
+    order_shell_bg: (document.getElementById('visOrderShellBg')?.value || '').trim(),
+    step_card_bg: (document.getElementById('visStepCardBg')?.value || '').trim(),
+    summary_bg: (document.getElementById('visSummaryBg')?.value || '').trim(),
+    activity_bg: (document.getElementById('visActivityBg')?.value || '').trim(),
+    footer_bg: (document.getElementById('visFooterBg')?.value || '').trim(),
+    accent_gold: (document.getElementById('visAccentGold')?.value || '').trim()
+  };
+}
+
+function populateVisualForm(vis) {
+  vis = vis || {};
+  const map = {
+    visNavLogo: 'nav_logo_url',
+    visMascotImg: 'mascot_img_url',
+    visPageBg: 'page_bg',
+    visPageBgOpacity: 'page_bg_opacity',
+    visPageBgBlur: 'page_bg_blur',
+    visEyebrowBg: 'eyebrow_bg',
+    visRibbonBg: 'ribbon_bg',
+    visPillBg: 'pill_bg',
+    visMarqueeBg: 'marquee_bg',
+    visHeaderBg: 'header_bg',
+    visHeroBg: 'hero_bg',
+    visMascotBg: 'mascot_bg',
+    visFeaturedBg: 'featured_bg',
+    visOrderShellBg: 'order_shell_bg',
+    visStepCardBg: 'step_card_bg',
+    visSummaryBg: 'summary_bg',
+    visActivityBg: 'activity_bg',
+    visFooterBg: 'footer_bg',
+    visAccentGold: 'accent_gold'
+  };
+  Object.entries(map).forEach(([elId, key]) => {
+    const el = document.getElementById(elId);
+    if (el && vis[key] !== undefined && vis[key] !== null) el.value = vis[key];
+  });
+}
+
+function applyBgPreset(preset) {
+  const presets = {
+    gold: {
+      page_bg: 'radial-gradient(ellipse at 50% 15%,#8c5a19 0,#42280d 35%,#170e06 78%)',
+      eyebrow_bg: 'linear-gradient(90deg,#ffe9a2,#d5a32b)',
+      ribbon_bg: 'linear-gradient(#e63b2d,#9d170e)',
+      pill_bg: '#ffffff',
+      step_card_bg: '#fff8e7',
+      order_shell_bg: '#fffdf6',
+      footer_bg: '#160e07',
+      accent_gold: '#d5a72d'
+    },
+    violet: {
+      page_bg: 'radial-gradient(ellipse at 50% 15%,#5b21b6 0,#2e1065 40%,#090514 82%)',
+      eyebrow_bg: 'linear-gradient(90deg,#e9d5ff,#a855f7)',
+      ribbon_bg: 'linear-gradient(#db2777,#831843)',
+      pill_bg: '#f5f3ff',
+      step_card_bg: '#faf5ff',
+      order_shell_bg: '#ffffff',
+      footer_bg: '#120724',
+      accent_gold: '#c084fc'
+    },
+    emerald: {
+      page_bg: 'radial-gradient(ellipse at 50% 15%,#065f46 0,#064e3b 40%,#031812 82%)',
+      eyebrow_bg: 'linear-gradient(90deg,#a7f3d0,#10b981)',
+      ribbon_bg: 'linear-gradient(#059669,#064e3b)',
+      pill_bg: '#ecfdf5',
+      step_card_bg: '#f0fdf4',
+      order_shell_bg: '#ffffff',
+      footer_bg: '#041a14',
+      accent_gold: '#34d399'
+    },
+    crimson: {
+      page_bg: 'radial-gradient(ellipse at 50% 15%,#991b1b 0,#450a0a 40%,#140404 82%)',
+      eyebrow_bg: 'linear-gradient(90deg,#fecaca,#ef4444)',
+      ribbon_bg: 'linear-gradient(#b91c1c,#450a0a)',
+      pill_bg: '#fff1f2',
+      step_card_bg: '#fff5f5',
+      order_shell_bg: '#ffffff',
+      footer_bg: '#180505',
+      accent_gold: '#f87171'
+    }
+  };
+  if (presets[preset]) {
+    populateVisualForm(presets[preset]);
+    toast("Preset " + preset.toUpperCase() + " diterapkan ke form. Klik Simpan untuk menyimpan!");
+  }
+}
+
+function resetAllBgSettings() {
+  populateVisualForm({
+    nav_logo_url: '', mascot_img_url: '', page_bg: '', page_bg_opacity: 0.55, page_bg_blur: 0,
+    eyebrow_bg: '', ribbon_bg: '', pill_bg: '', marquee_bg: '', header_bg: '', hero_bg: '',
+    mascot_bg: '', featured_bg: '', order_shell_bg: '', step_card_bg: '', summary_bg: '',
+    activity_bg: '', footer_bg: '', accent_gold: ''
+  });
+  saveVisualConfig();
+}
+
+async function saveVisualConfig() {
+  const vis = getVisualFormData();
+  const prevSettings = JSON.parse(localStorage.getItem('rbx_v4_settings_cache') || '{}');
+  const prevWords = prevSettings.site_words || {};
+  const nextWords = { ...prevWords, visual_config: vis };
+  const nextLogoUrl = vis.nav_logo_url || prevSettings.logo_url || '';
+  const nextPageBg = vis.page_bg || prevSettings.bg_image_url || '';
+
+  const updated = {
+    ...prevSettings,
+    logo_url: nextLogoUrl,
+    bg_image_url: nextPageBg,
+    site_words: nextWords
+  };
+  localStorage.setItem('rbx_v4_settings_cache', JSON.stringify(updated));
+
+  if (typeof sb !== 'undefined' && sb) {
+    try {
+      await sb.from('rbx_v4_store_settings').upsert([{
+        id: 1,
+        logo_url: nextLogoUrl,
+        bg_image_url: nextPageBg,
+        site_words: nextWords
+      }], { onConflict: 'id' });
+    } catch (e) { console.error(e); }
+  }
+  toast("Semua logo & background berhasil disimpan!");
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const cached = JSON.parse(localStorage.getItem('rbx_v4_settings_cache') || '{}');
+  if (cached.site_words && cached.site_words.visual_config) {
+    populateVisualForm(cached.site_words.visual_config);
+  }
+});
+</script>
+
 </body>
 </html>
