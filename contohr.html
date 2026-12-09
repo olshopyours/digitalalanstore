@@ -459,9 +459,8 @@
 // ============================================================================
 // KONFIGURASI SUPABASE & API KEY PUBLIK ROBLOX
 // ============================================================================
-const SUPABASE_URL = 'https://gchvsvygcotzvxfrdivh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdjaHZzdnlnY290enZ4ZnJkaXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ3NjQ4NDUsImV4cCI6MjA4MDM0MDg0NX0.r9_2H-s1e2d3f4g5h6j7k8l9z0x1c2v3b4n5m6q7w8e';
-const ROBLOX_PUBLIC_API_KEY = 'yj1qQNP0Rkiftxq15C8OSfdrU4CjkFersk4R2dImKxL61zObZXlKaGJHY2lPaUpTVXpJMU5pSXNJbXRwWkNJNkluTnBaeTB5TURJeExUQTNMVEV6VkRFNE9qVXhPalE1V2lJc0luUjVjQ0k2SWtwWFZDSjkuZXlKaGRXUWlPaUpTYjJKc2IzaEpiblJsY201aGJDSXNJbWx6Y3lJNklrTnNiM1ZrUVhWMGFHVnVkR2xqWVhScGIyNVRaWEoyYVdObElpd2lZbUZ6WlVGd2FVdGxlU0k2SW5scU1YRlJUbEF3VW10cFpuUjRjVEUxUXpoUFUyWmtjbFUwUTJwclJtVnljMnMwVWpKa1NXMUxlRXcyTVhwUFlpSXNJbTkzYm1WeVNXUWlPaUk0TnpFeE9UazRNRFV3SWl3aVpYaHdJam94TnprMk9EUTJOalkxTENKcFlYUWlPakUzT1RZNE5ETXdOalVzSW01aVppSTZNVGM1TmpnME16QTJOWDAuaF9QUDlyd01Za0dJTk1DLVpydldtOXJBWl9XUUdsMG4tNHlUSm95TlVxN2t0NlN1ckpadWM1RmVlMVhqU2xjQ2FsMHA5MkhlWEZqMmRxbXdPa1p0NEE2WmY3TmVHYmJUb0cxQk91emhHcGFNeDY0OXJHMnBqcEJ0UFR3R05ucVpiNWVTaVloZXV4dkR5RUY3MDZfZ3BpbHFlaEZTdGtzRlY1V0luczF2V0RDSHhxLUh6NmlhZEhkanA1TE9HeTRsU2Y2S3VGOW9SXzJaZWQ4VWJjMElzQkpWeEVFQTFvTTVoR1daOWVIdmRZU0tXdHR0N3lwYThxN05TZlNOMmRVejFXcEk1bkVkWmlSUmZrVlhOMDB4ZVgxTS1TLUFHRDhHUk9NTmdYb1V3UnpjQk1xQzV1RU1YMkNOcVAwREtDZnRrb1FXQmJjckR2RHh5dVhRTENScEJn';
+const SUPABASE_URL = 'https://ypekqqlmuagaswbwzmow.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_-g7b-LqTsztAl-V5aUYDrg_WLam6r5x';
 
 const sb = (typeof window.supabase !== 'undefined' && SUPABASE_URL.startsWith('http'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -763,14 +762,8 @@ function removeItem(idx){
 }
 
 // ============================================================================
-// PENCARIAN USERNAME ROBLOX MENGGUNAKAN API KEY PUBLIK ROBLOX
+// PENCARIAN USERNAME ROBLOX VIA SUPABASE EDGE FUNCTION ('cek-roblox')
 // ============================================================================
-function robloxHeaders(withJson = false){
-  const h = { 'x-api-key': ROBLOX_PUBLIC_API_KEY };
-  if(withJson) h['Content-Type'] = 'application/json';
-  return h;
-}
-
 async function checkUsername(){
   let username = document.getElementById('usernameInput').value.trim().replace(/^@+/, '');
   if(!username) return showError('Masukkan username Roblox dulu!');
@@ -784,76 +777,39 @@ async function checkUsername(){
   document.getElementById('checkBtn').textContent = '⏳ Mengecek...';
 
   try {
-    let user = null;
-    try {
-      const resDirect = await fetch('https://users.roblox.com/v1/usernames/users', {
-        method: 'POST',
-        headers: robloxHeaders(true),
-        body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
-      });
-      if(resDirect.ok){
-        const jDirect = await resDirect.json();
-        if(jDirect.data && jDirect.data.length > 0) user = jDirect.data[0];
-        else throw new Error('NOT_FOUND');
-      }
-    } catch(errDirect){
-      if(errDirect.message === 'NOT_FOUND') throw errDirect;
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/cek-roblox`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+      },
+      body: JSON.stringify({ username })
+    });
+
+    if(!response.ok){
+      throw new Error('SERVER_BUSY');
     }
 
-    if(!user){
-      const resProxy = await fetch('https://users.roproxy.com/v1/usernames/users', {
-        method: 'POST',
-        headers: robloxHeaders(true),
-        body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
-      });
-      const jsonProxy = await resProxy.json();
-      if(!jsonProxy.data || jsonProxy.data.length === 0) throw new Error('NOT_FOUND');
-      user = jsonProxy.data[0];
-    }
+    const data = await response.json();
 
-    let detail = {};
-    let avatarUrl = '';
-    try {
-      const [detailRes, thumbRes] = await Promise.all([
-        fetch(`https://users.roproxy.com/v1/users/${user.id}`, { headers: robloxHeaders() }),
-        fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`, { headers: robloxHeaders() })
-      ]);
-      detail = await detailRes.json();
-      const thumbJson = await thumbRes.json();
-      avatarUrl = (thumbJson.data && thumbJson.data[0]) ? thumbJson.data[0].imageUrl : '';
-    } catch(eSub){}
-
-    validUser = {
-      name: user.name,
-      displayName: user.displayName || user.name,
-      id: user.id,
-      created: detail.created ? new Date(detail.created).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : '-',
-      avatar: avatarUrl
-    };
-    showValid();
-  } catch(e){
-    if(e.message === 'NOT_FOUND'){
-      showInvalid(username);
+    if(data && data.valid === true){
+      validUser = {
+        name: data.name,
+        displayName: data.displayName || data.name,
+        id: data.id,
+        created: data.created ? new Date(data.created).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : '-',
+        avatar: data.avatar || ''
+      };
+      showValid();
+    } else if(data && data.valid === false && !data.error){
+      showInvalid(username, false);
     } else {
-      try {
-        const res2 = await fetch(`https://api.roproxy.com/users/get-by-username?username=${encodeURIComponent(username)}`, { headers: robloxHeaders() });
-        if(!res2.ok) throw new Error('NOT_FOUND');
-        const user2 = await res2.json();
-        if(!user2.Id) throw new Error('NOT_FOUND');
-        const thumbRes2 = await fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user2.Id}&size=150x150&format=Png&isCircular=true`, { headers: robloxHeaders() });
-        const thumbJson2 = await thumbRes2.json();
-        validUser = {
-          name: user2.Username,
-          displayName: user2.Username,
-          id: user2.Id,
-          created: '-',
-          avatar: thumbJson2.data?.[0]?.imageUrl || ''
-        };
-        showValid();
-      } catch(e2){
-        showInvalid(username, e2.message !== 'NOT_FOUND');
-      }
+      throw new Error('SERVER_BUSY');
     }
+  } catch(e){
+    console.error('Edge Function cek-roblox error:', e);
+    showInvalid(username, true);
   } finally {
     document.getElementById('checkLoading').style.display = 'none';
     document.getElementById('checkBtn').disabled = false;

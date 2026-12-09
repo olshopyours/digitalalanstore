@@ -351,8 +351,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const SUPABASE_URL = 'https://gchvsvygcotzvxfrdivh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdjaHZzdnlnY290enZ4ZnJkaXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ3NjQ4NDUsImV4cCI6MjA4MDM0MDg0NX0.r9_2H-s1e2d3f4g5h6j7k8l9z0x1c2v3b4n5m6q7w8e';
+const SUPABASE_URL = 'https://ypekqqlmuagaswbwzmow.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_-g7b-LqTsztAl-V5aUYDrg_WLam6r5x';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let adminSession = JSON.parse(localStorage.getItem('rbx_console_session') || 'null');
@@ -371,11 +371,29 @@ function showToast(msg){
   setTimeout(() => t.classList.remove('show'), 2800);
 }
 
+const OWNER_UID = '0d232f4f-fecb-4959-b53b-c04098e83a55';
+
 async function adminLogin(){
   const email = document.getElementById('admEmail').value.trim().toLowerCase();
   const pass = document.getElementById('admPass').value;
   if(!email || !pass) return showToast('⚠️ Isi email dan password!');
 
+  // 1. Cek via Supabase Auth (untuk akun admin@robux.id / UID Owner)
+  const { data: authData } = await sb.auth.signInWithPassword({ email, password: pass });
+  if(authData && authData.user){
+    const isOwner = authData.user.id === OWNER_UID || email === 'admin@robux.id';
+    adminSession = {
+      id: authData.user.id,
+      full_name: isOwner ? 'Owner ROBUXSTORE' : email,
+      email: authData.user.email,
+      role: isOwner ? 'owner' : 'admin1'
+    };
+    localStorage.setItem('rbx_console_session', JSON.stringify(adminSession));
+    initConsoleUI();
+    return;
+  }
+
+  // 2. Cek via tabel customer_accounts
   const { data } = await sb.from('customer_accounts')
     .select('*')
     .eq('email', email)
