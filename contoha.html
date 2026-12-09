@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMYTIX - Official Concert Ticket Partner</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --primary:#FF4D8D;
+    --secondary:#FFF0F5;
+    --bg:#FFFFFF;
+    --dark:#1A1A2E;
+    --grey:#6B7280;
+    --border:#FFE0EA;
+  }
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background-color:var(--bg);
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    color:var(--dark);
+    overflow-x:hidden;
+  }
+  a{text-decoration:none;color:inherit}
+  button,input,select,textarea{font-family:inherit}
+
+  /* INFINITY LOOP TOPBAR */
+  .topbar{
+    background:var(--dark);
+    color:#fff;
+    padding:9px 0;
+    font-size:13px;
+    font-weight:700;
+    overflow:hidden;
+    white-space:nowrap;
+    position:relative;
+  }
+  .marquee-track{
+    display:inline-flex;
+    animation:marquee 22s linear infinite;
+  }
+  .marquee-track:hover{animation-play-state:paused}
+  .marquee-item{padding-right:60px}
+  .marquee-item span{color:var(--primary)}
+  @keyframes marquee{
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-50%)}
+  }
+
+  /* NAVBAR */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:12px 20px;
+  }
+  .nav-inner{
+    max-width:1240px;margin:0 auto;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .brand img{height:38px;width:auto;border-radius:8px;object-fit:contain;display:none}
+  .logo{font-family:'Playfair Display',serif;font-size:25px;font-weight:900}
+  .logo i{color:var(--primary);font-style:normal}
+
+  .nav-links{display:flex;gap:18px;font-weight:700;font-size:14px}
+  .nav-links a:hover{color:var(--primary)}
+
+  .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .icon-btn{
+    background:var(--secondary);color:var(--dark);border:1px solid var(--border);
+    padding:8px 13px;border-radius:999px;font-weight:800;font-size:13px;
+    cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:6px;
+    transition:.2s;
+  }
+  .icon-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .badge-count{
+    background:var(--primary);color:#fff;
+    padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;
+  }
+  .icon-btn:hover .badge-count{background:#fff;color:var(--primary)}
+  .cart-btn{background:var(--dark);color:#fff;border:none}
+  .mobile-toggle{display:none;background:var(--dark);color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer}
+
+  @media(max-width:920px){
+    .nav-links{display:none}
+    .mobile-toggle{display:inline-block}
+    .nav-actions{display:none;width:100%;padding-top:10px;border-top:1px solid #eee;margin-top:8px}
+    .nav-actions.open{display:flex}
+    .nav-inner{flex-wrap:wrap}
+  }
+
+  /* HERO */
+  .hero{
+    max-width:1200px;margin:0 auto;padding:28px 20px;
+    display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;
+  }
+  @media(max-width:850px){.hero{grid-template-columns:1fr}.hero h1{font-size:40px!important}}
+  .hero-badge{
+    display:inline-flex;gap:8px;background:var(--secondary);color:var(--primary);
+    padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid var(--border);
+  }
+  .hero h1{font-family:'Playfair Display',serif;font-size:52px;line-height:1.02;margin:16px 0 12px}
+  .hero p{color:var(--grey);line-height:1.6;font-size:15px}
+  .hero-stats{display:flex;gap:22px;margin:18px 0;flex-wrap:wrap}
+  .hero-stats b{font-size:21px;display:block}
+  .hero-stats span{font-size:12px;color:var(--grey);font-weight:700}
+  .btn-primary{
+    background:var(--primary);color:#fff;border:none;padding:14px 24px;
+    border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,.12);transition:.2s;
+  }
+  .btn-primary:hover{opacity:.92;transform:translateY(-1px)}
+  .btn-ghost{
+    background:#fff;border:2px solid var(--border);color:var(--dark);padding:12px 20px;
+    border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;
+  }
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+  .hero-img{
+    position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3.8;
+    background:var(--secondary);border:3px solid var(--border);
+    display:flex;flex-direction:column;justify-content:flex-end;padding:22px;
+  }
+  .hero-img .big-emoji{font-size:120px;text-align:center;line-height:1;animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .hero-img-card{
+    background:#fff;border-radius:18px;padding:14px 16px;
+    display:flex;justify-content:space-between;align-items:center;
+    box-shadow:0 10px 25px rgba(0,0,0,.07);
+  }
+  .live-dot{width:10px;height:10px;background:#22C55E;border-radius:50%;display:inline-block;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.3}}
+
+  /* CONTENT WRAP */
+  .wrap{max-width:1200px;margin:0 auto;padding:10px 20px 80px}
+  .section-head{display:flex;justify-content:space-between;align-items:end;margin:30px 0 18px;flex-wrap:wrap;gap:12px}
+  .section-head h2{font-family:'Playfair Display',serif;font-size:30px}
+  .section-head p{color:var(--grey);font-weight:600;font-size:14px}
+
+  .controls-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filter{padding:9px 16px;border-radius:999px;border:2px solid var(--border);background:#fff;font-weight:800;cursor:pointer;font-size:13px}
+  .filter.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .filter-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .filter-controls select, .filter-controls input{
+    padding:9px 14px;border-radius:999px;border:2px solid var(--border);font-weight:700;font-size:13px;background:#fff;
+  }
+
+  /* GRID & CARD */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+  .card{
+    background:#fff;border:1px solid var(--border);border-radius:22px;
+    overflow:hidden;transition:.2s;position:relative;display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 16px 35px rgba(0,0,0,.08)}
+  .card-img{
+    height:190px;display:flex;align-items:center;justify-content:center;
+    font-size:74px;position:relative;background:var(--secondary);overflow:hidden;
+  }
+  .card-img img{width:100%;height:100%;object-fit:cover}
+  .card-badge{
+    position:absolute;top:12px;left:12px;background:#fff;padding:5px 11px;
+    border-radius:999px;font-size:11px;font-weight:800;z-index:2;
+  }
+  .card-badge.hot{background:var(--primary);color:#fff}
+  .wish-btn{
+    position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
+    border:none;background:#fff;font-size:17px;cursor:pointer;z-index:2;
+    box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;
+  }
+  .wish-btn.active{background:var(--primary);color:#fff}
+  .card-body{padding:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .card-body h3{font-size:18px;line-height:1.3}
+  .card-body .loc{color:var(--grey);font-size:12px;font-weight:700;margin:6px 0}
+  .rating-row{font-size:12px;font-weight:800;color:#F59E0B;margin-bottom:6px}
+  .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+  .price b{font-size:19px;color:var(--dark)}
+  .price small{display:block;color:var(--grey);font-size:12px;text-decoration:line-through}
+  .stock{font-size:11px;font-weight:800;color:#DC2626;background:#FEF2F2;padding:5px 10px;border-radius:999px}
+  .stock.ok{color:#16A34A;background:#F0FDF4}
+  .stock.out{color:#6B7280;background:#F3F4F6}
+  .btn-add{
+    width:100%;margin-top:12px;background:var(--dark);color:#fff;border:none;
+    padding:12px;border-radius:12px;font-weight:800;cursor:pointer;transition:.2s;
+  }
+  .btn-add:hover:not(:disabled){background:var(--primary)}
+  .btn-add:disabled{background:#D1D5DB;cursor:not-allowed}
+
+  /* MODAL */
+  .modal-bg{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+    backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal-bg.open{display:flex}
+  .modal{
+    background:#fff;width:100%;max-width:540px;border-radius:24px;
+    overflow:hidden;max-height:92vh;display:flex;flex-direction:column;
+  }
+  .modal-head{
+    padding:18px 20px;background:var(--secondary);
+    display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);
+  }
+  .modal-head h3{font-size:19px}
+  .close{width:34px;height:34px;border-radius:50%;border:none;background:#fff;font-size:16px;cursor:pointer;font-weight:800}
+  .modal-body{padding:20px;overflow-y:auto}
+
+  .form-group{margin-bottom:12px}
+  .form-group label{display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:var(--dark)}
+  .form-group input, .form-group select, .form-group textarea{
+    width:100%;padding:11px 13px;border:2px solid #E5E7EB;border-radius:12px;font-size:14px;font-weight:600;
+  }
+  .form-group input:focus{outline:none;border-color:var(--primary)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:500px){.form-row{grid-template-columns:1fr}}
+
+  .ticket-opt{
+    border:2px solid #eee;border-radius:14px;padding:12px;
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;
+  }
+  .ticket-opt.selected{border-color:var(--primary);background:var(--secondary)}
+  .qty{display:flex;align-items:center;gap:12px;margin:14px 0}
+  .qty button{width:34px;height:34px;border-radius:50%;border:2px solid #eee;background:#fff;font-size:18px;font-weight:900;cursor:pointer}
+  .summary{background:var(--secondary);border:1px dashed var(--primary);border-radius:14px;padding:14px;font-size:13px;line-height:1.8}
+  .summary b{float:right}
+
+  /* PAYMENT METHOD CARDS */
+  .pay-card{
+    border:2px solid #E5E7EB;border-radius:14px;padding:13px;margin-bottom:10px;cursor:pointer;transition:.2s;
+  }
+  .pay-card.selected{border-color:var(--primary);background:var(--secondary)}
+  .pay-detail-box{
+    background:#F9FAFB;border:1px solid #E5E7EB;border-radius:14px;padding:14px;margin-top:12px;font-size:13px;line-height:1.6;
+  }
+
+  /* DRAWER (CART & WISHLIST) */
+  .drawer{
+    position:fixed;top:0;right:-440px;width:410px;max-width:94vw;height:100vh;
+    background:#fff;z-index:120;box-shadow:-15px 0 40px rgba(0,0,0,.15);
+    transition:.3s;display:flex;flex-direction:column;
+  }
+  .drawer.open{right:0}
+  .drawer-head{padding:18px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .drawer-body{flex:1;overflow-y:auto;padding:16px}
+  .cart-item{display:flex;gap:12px;padding:12px;border:1px solid #eee;border-radius:14px;margin-bottom:10px;align-items:center}
+  .cart-item .thumb{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--secondary);flex-shrink:0;overflow:hidden}
+  .cart-item .thumb img{width:100%;height:100%;object-fit:cover}
+  .qty-mini{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
+  .qty-mini button{width:24px;height:24px;border-radius:6px;border:1px solid #ddd;background:#fff;font-weight:800;cursor:pointer}
+  .remove{color:#EF4444;font-size:12px;font-weight:800;cursor:pointer;border:none;background:none;margin-left:8px}
+  .drawer-foot{padding:16px 18px;border-top:1px solid #eee;background:#FAFAFA}
+  .promo{display:flex;gap:8px;margin-bottom:10px}
+  .promo input{flex:1;padding:10px 12px;border:2px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px}
+  .promo button{padding:10px 14px;border-radius:10px;background:var(--dark);color:#fff;border:none;font-weight:800;cursor:pointer;font-size:13px}
+
+  /* TABS */
+  .tabs{display:flex;gap:8px;border-bottom:2px solid #eee;margin-bottom:16px}
+  .tab-btn{padding:10px 14px;border:none;background:none;font-weight:800;font-size:13px;color:var(--grey);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+  /* ORDER STATUS BADGE */
+  .status-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:var(--secondary);color:var(--primary)}
+
+  /* FOOTER */
+  footer{background:var(--dark);color:#fff;padding:40px 20px;margin-top:40px}
+  .foot{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+  @media(max-width:700px){.foot{grid-template-columns:1fr}}
+  .foot h4{margin-bottom:12px}
+  .foot a{display:block;color:#CBD5E1;margin-bottom:8px;font-size:14px}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:var(--dark);color:#fff;padding:13px 22px;border-radius:999px;
+    font-weight:800;font-size:13px;z-index:300;transition:.3s;box-shadow:0 10px 25px rgba(0,0,0,.25);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* HIDDEN INVOICE TEMPLATE FOR PDF */
+  #invoiceTemplate{display:none}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR INFINITY LOOP -->
+<div class="topbar">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item">💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo dari Admin • Cicilan 0% 3x</div>
+    <div class="marquee-item">💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo dari Admin • Cicilan 0% 3x</div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <img id="storeLogoImg" src="" alt="Logo">
+      <div class="logo" id="storeNameText">ARMY<i>TIX</i> 💜</div>
+    </div>
+    <button class="mobile-toggle" onclick="document.getElementById('navActions').classList.toggle('open')">☰ Menu</button>
+    <div class="nav-links">
+      <a href="#concert">Tiket Konser</a>
+      <a href="#" onclick="openTrackModal();return false;">Cek Pesanan</a>
+      <a href="#" onclick="openMyAccountModal();return false;">Akun Saya</a>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <button class="icon-btn" onclick="openTrackModal()">📦 Cek Pesanan</button>
+      <button class="icon-btn" onclick="openMyAccountModal()">🔑 Akun Saya</button>
+      <button class="icon-btn" onclick="toggleWishlist(true)">❤️ Wishlist <span class="badge-count" id="wishCount">0</span></button>
+      <button class="icon-btn cart-btn" onclick="toggleCart(true)">🛒 Keranjang <span class="badge-count" id="cartCount">0</span></button>
+      <div id="authNavArea"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <span class="hero-badge" id="wordHeroBadge">✦ OFFICIAL TICKET PARTNER • 100% ASLI</span>
+    <h1 id="wordHeroTitle">BTS Live in Jakarta 2026 💜</h1>
+    <p id="wordHeroSubtitle">Nonton BTS langsung, tanpa war, tanpa calo. Pilih kursi terbaikmu, bayar mudah, tiket & invoice langsung dikirim ke email. Borahae!</p>
+    <div class="hero-stats">
+      <div><b>12.400+</b><span>ARMY udah beli</span></div>
+      <div><b>4.9/5 ⭐</b><span>Dari 2.100 review</span></div>
+      <div><b>100%</b><span>Tiket Resmi</span></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-primary" id="wordHeroCta" onclick="document.getElementById('concert').scrollIntoView({behavior:'smooth'})">🎟️ Beli Tiket Sekarang</button>
+      <button class="btn-ghost" onclick="openTrackModal()">🔍 Cek Status Pesanan</button>
+    </div>
+  </div>
+  <div class="hero-img">
+    <div class="big-emoji">💜🎤✨</div>
+    <div style="text-align:center;font-weight:900;font-size:17px;margin:10px 0">OFFICIAL CONCERT & FANMEET<br><span style="font-size:12px;opacity:.7">SEOUL • JAKARTA • TOKYO • GLOBAL</span></div>
+    <div class="hero-img-card">
+      <div><span class="live-dot"></span> <b style="font-size:13px">LIVE TICKETING</b><br><span style="font-size:12px;color:#666">Amankan tiketmu sekarang!</span></div>
+      <b style="color:var(--primary);font-size:16px">100% Verified</b>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT CATALOG -->
+<div class="wrap" id="concert">
+  <div class="section-head">
+    <div>
+      <h2 id="wordSectionTitle">🎫 Pilih Konsermu</h2>
+      <p id="wordSectionSubtitle">Semua harga sudah termasuk pajak. Bisa pilih tanggal & kategori tiket.</p>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="filters" id="categoryFilters">
+      <button class="filter active" onclick="filterCat('all',this)">Semua</button>
+      <button class="filter" onclick="filterCat('jakarta',this)">🇮🇩 Jakarta</button>
+      <button class="filter" onclick="filterCat('seoul',this)">🇰🇷 Seoul</button>
+      <button class="filter" onclick="filterCat('tokyo',this)">🇯🇵 Tokyo</button>
+      <button class="filter" onclick="filterCat('online',this)">💻 Online</button>
+    </div>
+    <div class="filter-controls">
+      <input type="text" id="searchInput" placeholder="🔍 Cari konser..." oninput="renderConcerts()">
+      <select id="stockFilter" onchange="renderConcerts()">
+        <option value="all">Semua Stok</option>
+        <option value="available">Stok Tersedia (>0)</option>
+        <option value="low">Stok Menipis (≤25)</option>
+        <option value="out">Stok Habis (0)</option>
+      </select>
+      <select id="sortSelect" onchange="renderConcerts()">
+        <option value="populer">Urutkan: Default</option>
+        <option value="murah">Harga Termurah</option>
+        <option value="mahal">Harga Termahal</option>
+        <option value="stok_banyak">Stok Terbanyak</option>
+        <option value="stok_sedikit">Stok Tersedikit</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid" id="concertGrid">
+    <p style="color:#888">Memuat daftar tiket konser...</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot">
+    <div>
+      <div style="font-family:'Playfair Display';font-size:26px;font-weight:900" id="footerStoreName">ARMYTIX</div>
+      <p style="color:#94A3B8;margin-top:10px;line-height:1.6;font-size:14px" id="wordFooterDesc">Platform tiket konser terpercaya buat ARMY Indonesia. 100% tiket resmi dari promotor.</p>
+    </div>
+    <div>
+      <h4>Layanan Pelanggan</h4>
+      <a href="#" onclick="openTrackModal();return false;">Cek Kode Pesanan</a>
+      <a href="#" onclick="openMyAccountModal();return false;">Akses Akun via Kode Unik</a>
+      <a href="#" onclick="openAuthModal('login');return false;">Login / Daftar Akun</a>
+    </div>
+    <div>
+      <h4>Kontak Admin</h4>
+      <a href="#" id="footerWaLink" target="_blank">WhatsApp Admin Official</a>
+      <a href="admin.html">Portal Admin</a>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:30px;color:#64748B;font-size:12px">© 2026 Official Ticketing System • Powered by Supabase</p>
+</footer>
+
+<!-- MODAL PILIH KATEGORI TIKET -->
+<div class="modal-bg" id="ticketModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div id="mTag" style="font-size:11px;font-weight:900;color:var(--primary)">OFFICIAL</div>
+        <h3 id="mTitle">Nama Konser</h3>
+        <p id="mLoc" style="font-size:12px;color:#666;font-weight:700">Lokasi</p>
+      </div>
+      <button class="close" onclick="closeModal('ticketModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-weight:800;font-size:13px;margin-bottom:8px">Pilih Kategori Tiket:</p>
+      <div id="ticketList"></div>
+      <div class="qty">
+        <span style="font-weight:800;font-size:14px">Jumlah Tiket:</span>
+        <button onclick="changeQty(-1)">-</button>
+        <b id="qtyVal" style="font-size:18px">1</b>
+        <button onclick="changeQty(1)">+</button>
+        <span id="qtyStockInfo" style="font-size:12px;color:#888"></span>
+      </div>
+      <div class="summary" id="summaryBox"></div>
+      <button class="btn-primary" style="width:100%;margin-top:14px" onclick="addToCart()">🛒 Masukkan ke Keranjang</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER KERANJANG -->
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3>🛒 Keranjang <span id="cartHeadCount" style="font-size:14px;color:var(--primary)"></span></h3>
+    <button class="close" onclick="toggleCart(false)">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div class="promo">
+      <input id="promoInput" placeholder="Masukkan kode promo (10%)">
+      <button onclick="applyPromo()">Pakai</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;line-height:1.8">
+      <span>Subtotal<br>Diskon Promo (10%)<br>Biaya Layanan</span>
+      <b style="text-align:right" id="cartTotal">Rp 0<br>Rp 0<br>Rp 15.000</b>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:12px" onclick="openCheckoutStep1()">Lanjut Checkout →</button>
+  </div>
+</div>
+
+<!-- DRAWER WISHLIST -->
+<div class="drawer" id="wishDrawer">
+  <div class="drawer-head">
+    <h3>❤️ Wishlist Saya</h3>
+    <button class="close" onclick="toggleWishlist(false)">✕</button>
+  </div>
+  <div class="drawer-body" id="wishBody"></div>
+</div>
+
+<!-- MODAL CHECKOUT (2 TAHAP: TAHAP 1 DATA PEMBELI -> KLIK BAYAR -> TAHAP 2 METODE PEMBAYARAN -> SUDAH BAYAR) -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head">
+      <div>
+        <span style="font-size:11px;font-weight:800;color:var(--primary)" id="coStepLabel">LANGKAH 1 DARI 2 • DATA IDENTITAS TIKET</span>
+        <h3 id="coModalTitle">Data Pemesan Konser</h3>
+      </div>
+      <button class="close" onclick="closeModal('checkoutModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- STEP 1: ISI DATA PEMBELI SAJA -->
+      <div id="coStep1">
+        <p style="font-size:12px;color:var(--grey);margin-bottom:12px">Wajib diisi sesuai identitas resmi (KTP/KK/Paspor) untuk penukaran wristband konser.</p>
+        <div class="form-group">
+          <label>Nama Lengkap (Sesuai KTP/Paspor) *</label>
+          <input type="text" id="coName" placeholder="Contoh: Leon D. Roosevelt Delano">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>NIK (16 Digit KTP) *</label>
+            <input type="text" id="coNik" maxlength="16" placeholder="3175xxxxxxxxxxxx">
+          </div>
+          <div class="form-group">
+            <label>Nomor KK / Paspor *</label>
+            <input type="text" id="coKk" placeholder="Nomor Kartu Keluarga / Paspor">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email Aktif (Untuk Pengiriman Invoice & E-Ticket) *</label>
+            <input type="email" id="coEmail" placeholder="nama@email.com">
+          </div>
+          <div class="form-group">
+            <label>Nomor WhatsApp Aktif *</label>
+            <input type="tel" id="coPhone" placeholder="0812xxxxxxxx">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Username Instagram *</label>
+          <input type="text" id="coIg" placeholder="@username_ig">
+        </div>
+        <div class="summary" id="coStep1Summary" style="margin-top:10px"></div>
+        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="proceedToPaymentStep()">💳 Bayar Sekarang →</button>
+      </div>
+
+      <!-- STEP 2: MUNCUL METODE PEMBAYARAN SETELAH KLIK BAYAR -->
+      <div id="coStep2" style="display:none">
+        <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:12px;border-radius:12px;margin-bottom:14px;font-size:13px">
+          <b>Nomor Pesanan: <span id="createdOrderNum" style="color:var(--primary)"></span></b><br>
+          Kode Unik Akses Akun/Pesanan: <b id="createdUniqueCode" style="background:#fff;padding:2px 8px;border-radius:6px;border:1px solid #ddd"></b>
+          <div style="font-size:11px;color:#166534;margin-top:4px">Simpan kode unik di atas untuk mengecek status & mengakses pesanan di menu "Akun Saya".</div>
+        </div>
+
+        <p style="font-weight:800;font-size:13px;margin-bottom:8px">Pilih Metode Pembayaran:</p>
+        <div id="paymentMethodsList"></div>
+        <div id="selectedPaymentDetail"></div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn-primary" style="flex:1" onclick="confirmAlreadyPaid()">✅ Sudah Bayar (Konfirmasi WA & Kirim Invoice)</button>
+        </div>
+        <p style="font-size:11px;color:var(--grey);text-align:center;margin-top:8px">Klik "Sudah Bayar" setelah melakukan transfer untuk mengirim invoice otomatis ke email & konfirmasi ke WhatsApp Admin.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGIN / REGISTRASI / WAJIB GANTI PASSWORD -->
+<div class="modal-bg" id="authModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head">
+      <h3 id="authTitle">Masuk Akun Pelanggan</h3>
+      <button class="close" onclick="closeModal('authModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs" id="authTabs">
+        <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+        <button class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">Registrasi</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="email@kamu.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••">
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="handleLogin()">Masuk Sekarang</button>
+      </div>
+
+      <!-- FORM REGISTRASI -->
+      <div id="registerForm" style="display:none">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="regName" placeholder="Nama lengkap kamu">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="email@kamu.com">
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp / HP</label>
+          <input type="tel" id="regPhone" placeholder="0812xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Minimal 6 karakter">
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="handleRegister()">Daftar Akun</button>
+      </div>
+
+      <!-- FORM WAJIB GANTI PASSWORD (JIKA DIRESET OWNER) -->
+      <div id="forceChangePassForm" style="display:none">
+        <div style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;padding:12px;border-radius:12px;font-size:13px;margin-bottom:12px">
+          <b>⚠️ Password Anda telah direset oleh Admin/Owner.</b><br>Anda wajib membuat password baru sebelum melanjutkan.
+        </div>
+        <div class="form-group">
+          <label>Password Baru</label>
+          <input type="password" id="newForcedPass" placeholder="Masukkan password baru">
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="submitForcedPassword()">Simpan Password Baru</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CEK PESANAN (DENGAN KODE PESANAN) -->
+<div class="modal-bg" id="trackModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-head">
+      <h3>📦 Cek Status Pesanan</h3>
+      <button class="close" onclick="closeModal('trackModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Masukkan Nomor / Kode Pesanan</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="trackOrderInput" placeholder="Contoh: ORD-20261205-XXXX">
+          <button class="btn-primary" style="padding:10px 18px;border-radius:12px" onclick="checkOrderStatus()">Cek</button>
+        </div>
+      </div>
+      <div id="trackResult"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AKUN SAYA (MELIHAT AKUN & PESANAN MELALUI KODE UNIK RANDOM ATAU AKUN LOGIN) -->
+<div class="modal-bg" id="myAccountModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head">
+      <h3>🔑 Akun Saya & Riwayat Pesanan</h3>
+      <button class="close" onclick="closeModal('myAccountModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--secondary);padding:14px;border-radius:14px;margin-bottom:14px">
+        <label style="font-size:12px;font-weight:800;display:block;margin-bottom:6px">Akses Cepat via Kode Unik Pesanan (Tanpa Login):</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="uniqueCodeInput" placeholder="Masukkan Kode Unik (Misal: UNQ-XXXXXX)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd">
+          <button class="btn-primary" style="padding:10px 16px;border-radius:10px" onclick="lookupByUniqueCode()">Buka</button>
+        </div>
+      </div>
+      <div id="myAccountContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE INVOICE UNTUK DOWNLOAD PDF & EMAIL -->
+<div id="invoiceTemplate"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================================
+// KONFIGURASI SUPABASE
+// ============================================================================
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
+// Isi SUPABASE_URL dan SUPABASE_ANON_KEY di atas sesuai project Supabase Anda.
+const _noopChain = {
+  select: () => _noopChain,
+  insert: () => _noopChain,
+  update: () => _noopChain,
+  delete: () => _noopChain,
+  eq: () => _noopChain,
+  in: () => _noopChain,
+  or: () => _noopChain,
+  order: () => _noopChain,
+  single: () => Promise.resolve({ data: null, error: { message: 'Supabase belum dikonfigurasi' } }),
+  then: (resolve) => resolve({ data: [], error: { message: 'Supabase belum dikonfigurasi' } })
+};
+const sb = (SUPABASE_URL && SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : {
+      from: () => _noopChain,
+      rpc: () => Promise.resolve({ data: { success: false, message: 'Supabase belum dikonfigurasi' }, error: { message: 'Supabase belum dikonfigurasi' } })
+    };
+
+// ============================================================================
+// STATE APLIKASI
+// ============================================================================
+let storeSettings = {
+  store_name: 'ARMYTIX',
+  announcement_text: '💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo dari Admin • Cicilan 0% 3x',
+  primary_color: '#FF4D8D',
+  secondary_color: '#FFF0F5',
+  bg_color: '#FFFFFF',
+  wa_numbers: ['6281234567890'],
+  site_words: {}
+};
+
+let products = [];
+let paymentMethods = [];
+let currentFilter = 'all';
+let cart = JSON.parse(localStorage.getItem('armytix_cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('armytix_wishlist') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('armytix_user') || 'null');
+let pendingForceUser = null;
+
+let selectedProduct = null;
+let selectedTier = null;
+let modalQty = 1;
+let activePromo = null; // { code, discount_percent }
+
+let activeCheckoutOrder = null;
+let selectedPaymentMethod = null;
+
+function formatRp(n){ return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 3000);
+}
+
+// ============================================================================
+// INISIALISASI DATA DARI SUPABASE
+// ============================================================================
+async function initApp(){
+  updateAuthUI();
+  updateCartUI();
+  updateWishlistUI();
+  await Promise.all([
+    loadStoreSettings(),
+    loadProducts(),
+    loadPaymentMethods()
+  ]);
+}
+
+async function loadStoreSettings(){
+  try {
+    const { data, error } = await (sb ? sb.from('store_settings').select('*').eq('id', 1).single();
+    if(data){
+      storeSettings = data;
+      // Terapkan Warna & Tema
+      document.documentElement.style.setProperty('--primary', data.primary_color || '#FF4D8D');
+      document.documentElement.style.setProperty('--secondary', data.secondary_color || '#FFF0F5');
+      document.documentElement.style.setProperty('--bg', data.bg_color || '#FFFFFF');
+      document.documentElement.style.setProperty('--border', data.secondary_color || '#FFE0EA');
+
+      if(data.bg_image_url){
+        document.body.style.backgroundImage = `url('${data.bg_image_url}')`;
+      } else {
+        document.body.style.backgroundImage = 'none';
+      }
+
+      // Nama Toko & Logo
+      const sName = data.store_name || 'ARMYTIX';
+      document.title = `${sName} - Official Concert Ticket`;
+      document.getElementById('storeNameText').innerHTML = `${sName} 💜`;
+      document.getElementById('footerStoreName').textContent = sName;
+      if(data.logo_url){
+        const img = document.getElementById('storeLogoImg');
+        img.src = data.logo_url;
+        img.style.display = 'block';
+      }
+
+      // Top Bar Infinity Marquee
+      const ann = data.announcement_text || '';
+      document.getElementById('marqueeTrack').innerHTML = `
+        <div class="marquee-item">${ann}</div>
+        <div class="marquee-item">${ann}</div>
+        <div class="marquee-item">${ann}</div>
+      `;
+
+      // Word Website Dinamis
+      const w = data.site_words || {};
+      if(w.hero_badge) document.getElementById('wordHeroBadge').textContent = w.hero_badge;
+      if(w.hero_title) document.getElementById('wordHeroTitle').textContent = w.hero_title;
+      if(w.hero_subtitle) document.getElementById('wordHeroSubtitle').textContent = w.hero_subtitle;
+      if(w.hero_cta) document.getElementById('wordHeroCta').textContent = w.hero_cta;
+      if(w.section_title) document.getElementById('wordSectionTitle').textContent = w.section_title;
+      if(w.section_subtitle) document.getElementById('wordSectionSubtitle').textContent = w.section_subtitle;
+      if(w.footer_desc) document.getElementById('wordFooterDesc').textContent = w.footer_desc;
+
+      // WhatsApp Link Footer
+      const waList = Array.isArray(data.wa_numbers) ? data.wa_numbers : ['6281234567890'];
+      if(waList.length > 0){
+        document.getElementById('footerWaLink').href = `https://wa.me/${waList[0]}`;
+      }
+    }
+  } catch(e){ console.error('Settings error:', e); }
+}
+
+async function loadProducts(){
+  const { data, error } = await (sb ? sb.from('products').select('*').eq('is_active', true).order('id', {ascending: true});
+  if(data){
+    products = data;
+    buildCategoryButtons();
+    renderConcerts();
+  }
+}
+
+async function loadPaymentMethods(){
+  const { data } = await (sb ? sb.from('payment_methods').select('*').eq('is_active', true).order('id', {ascending: true});
+  if(data) paymentMethods = data;
+}
+
+function buildCategoryButtons(){
+  const cats = [...new Set(products.map(p => (p.category || 'umum').toLowerCase()))];
+  const container = document.getElementById('categoryFilters');
+  container.innerHTML = `<button class="filter ${currentFilter==='all'?'active':''}" onclick="filterCat('all',this)">Semua</button>` +
+    cats.map(c => `<button class="filter ${currentFilter===c?'active':''}" onclick="filterCat('${c}',this)">${c.toUpperCase()}</button>`).join('');
+}
+
+function filterCat(cat, el){
+  currentFilter = cat;
+  document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderConcerts();
+}
+
+function renderConcerts(){
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const stockMode = document.getElementById('stockFilter').value;
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = products.filter(p => {
+    const matchCat = currentFilter === 'all' || (p.category || '').toLowerCase() === currentFilter;
+    const matchSearch = p.name.toLowerCase().includes(search) || (p.location || '').toLowerCase().includes(search);
+    let matchStock = true;
+    if(stockMode === 'available') matchStock = p.stock > 0;
+    else if(stockMode === 'low') matchStock = p.stock > 0 && p.stock <= 25;
+    else if(stockMode === 'out') matchStock = p.stock <= 0;
+    return matchCat && matchSearch && matchStock;
+  });
+
+  if(sort === 'murah') list.sort((a,b) => a.price - b.price);
+  else if(sort === 'mahal') list.sort((a,b) => b.price - a.price);
+  else if(sort === 'stok_banyak') list.sort((a,b) => b.stock - a.stock);
+  else if(sort === 'stok_sedikit') list.sort((a,b) => a.stock - b.stock);
+
+  const grid = document.getElementById('concertGrid');
+  if(list.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;background:#fff;border-radius:20px;border:1px solid var(--border)"><h3>Tidak ada tiket konser ditemukan</h3><p style="color:#888;font-size:14px;margin-top:6px">Coba ubah filter kategori atau filter stok.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const isWished = wishlist.some(w => w.id === p.id);
+    const outOfStock = p.stock <= 0;
+    return `
+      <div class="card">
+        <div class="card-img">
+          <span class="card-badge ${p.tag==='HOT'||p.tag==='LIMITED'?'hot':''}">${p.tag || 'OFFICIAL'}</span>
+          <button class="wish-btn ${isWished?'active':''}" onclick="toggleWishlistItem(${p.id})" title="Simpan ke Wishlist">${isWished?'❤️':'🤍'}</button>
+          ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : `<div>${p.emoji || '🎫'}</div>`}
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="rating-row">⭐ ${p.rating || '5.0'} • ${(p.category||'KONSER').toUpperCase()}</div>
+            <h3>${p.name}</h3>
+            <p class="loc">📍 ${p.location || '-'} ${p.event_date ? '• ' + p.event_date : ''}</p>
+            <p style="font-size:12px;color:#666;line-height:1.5">${p.description || ''}</p>
+          </div>
+          <div>
+            <div class="price-row">
+              <div class="price">
+                ${p.strike_price > p.price ? `<small>${formatRp(p.strike_price)}</small>` : ''}
+                <b>${formatRp(p.price)}</b>
+              </div>
+              <span class="stock ${outOfStock?'out':(p.stock>25?'ok':'')}">${outOfStock ? '❌ Habis' : (p.stock>25 ? '✅ Stok: '+p.stock : '🔥 Sisa '+p.stock)}</span>
+            </div>
+            <button class="btn-add" ${outOfStock?'disabled':''} onclick="openTicketModal(${p.id})">
+              ${outOfStock ? 'Stok Habis' : 'Pilih Tiket →'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================================
+// WISHLIST (TERSIMPAN DI BROWSER)
+// ============================================================================
+function toggleWishlistItem(id){
+  const prod = products.find(p => p.id === id);
+  if(!prod) return;
+  const idx = wishlist.findIndex(w => w.id === id);
+  if(idx >= 0){
+    wishlist.splice(idx, 1);
+    showToast('💔 Dihapus dari Wishlist');
+  } else {
+    wishlist.push(prod);
+    showToast('❤️ Disimpan ke Wishlist!');
+  }
+  localStorage.setItem('armytix_wishlist', JSON.stringify(wishlist));
+  updateWishlistUI();
+  renderConcerts();
+}
+
+function updateWishlistUI(){
+  document.getElementById('wishCount').textContent = wishlist.length;
+  const body = document.getElementById('wishBody');
+  if(wishlist.length === 0){
+    body.innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:50px">🤍</div><h4>Wishlist Kosong</h4><p style="font-size:13px;color:#888;margin-top:6px">Klik ikon hati pada konser favoritmu.</p></div>`;
+    return;
+  }
+  body.innerHTML = wishlist.map(item => `
+    <div class="cart-item">
+      <div class="thumb">${item.image_url ? `<img src="${item.image_url}">` : (item.emoji || '🎫')}</div>
+      <div style="flex:1">
+        <h4 style="font-size:14px">${item.name}</h4>
+        <p style="font-size:12px;color:#666">${formatRp(item.price)}</p>
+        <div style="margin-top:6px;display:flex;gap:8px">
+          <button class="btn-primary" style="padding:5px 12px;font-size:12px" onclick="toggleWishlist(false);openTicketModal(${item.id})">Beli</button>
+          <button class="remove" onclick="toggleWishlistItem(${item.id})">Hapus</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleWishlist(open){
+  document.getElementById('wishDrawer').classList.toggle('open', open);
+}
+
+// ============================================================================
+// MODAL PILIH TIKET & KERANJANG (TERSIMPAN DI BROWSER)
+// ============================================================================
+function openTicketModal(id){
+  selectedProduct = products.find(p => p.id === id);
+  if(!selectedProduct) return;
+  const tiers = Array.isArray(selectedProduct.ticket_tiers) && selectedProduct.ticket_tiers.length > 0
+    ? selectedProduct.ticket_tiers
+    : [{ name: 'Regular Ticket', price: selectedProduct.price, desc: 'Tiket masuk reguler' }];
+
+  selectedTier = tiers[0];
+  modalQty = 1;
+
+  document.getElementById('mTag').textContent = `${(selectedProduct.category||'KONSER').toUpperCase()} • ${selectedProduct.event_date || 'OFFICIAL'}`;
+  document.getElementById('mTitle').textContent = selectedProduct.name;
+  document.getElementById('mLoc').textContent = '📍 ' + (selectedProduct.location || '');
+  document.getElementById('qtyStockInfo').textContent = `Tersedia ${selectedProduct.stock} tiket`;
+
+  renderTicketOptions(tiers);
+  document.getElementById('ticketModal').classList.add('open');
+}
+
+function renderTicketOptions(tiers){
+  document.getElementById('ticketList').innerHTML = tiers.map((t, i) => `
+    <div class="ticket-opt ${t.name === selectedTier.name ? 'selected' : ''}" onclick='selectTier(${JSON.stringify(t)})'>
+      <div>
+        <b style="font-size:14px">${t.name}</b>
+        <p style="font-size:12px;color:#666">${t.desc || ''}</p>
+      </div>
+      <b style="color:var(--primary)">${formatRp(t.price)}</b>
+    </div>
+  `).join('');
+  updateTicketModalSummary();
+}
+
+function selectTier(tierObj){
+  selectedTier = tierObj;
+  const tiers = Array.isArray(selectedProduct.ticket_tiers) ? selectedProduct.ticket_tiers : [tierObj];
+  renderTicketOptions(tiers);
+}
+
+function changeQty(delta){
+  const maxAllowed = Math.min(4, selectedProduct.stock);
+  modalQty = Math.max(1, Math.min(maxAllowed, modalQty + delta));
+  updateTicketModalSummary();
+}
+
+function updateTicketModalSummary(){
+  document.getElementById('qtyVal').textContent = modalQty;
+  const sub = selectedTier.price * modalQty;
+  document.getElementById('summaryBox').innerHTML = `
+    ${selectedProduct.name}<br>
+    Kategori: ${selectedTier.name} (${modalQty}x) <b>${formatRp(sub)}</b><br>
+    Total Sementara <b style="color:var(--primary);font-size:15px">${formatRp(sub)}</b>
+  `;
+}
+
+function addToCart(){
+  const key = `${selectedProduct.id}_${selectedTier.name}`;
+  const existing = cart.find(c => c.key === key);
+  if(existing){
+    existing.qty = Math.min(selectedProduct.stock, existing.qty + modalQty);
+  } else {
+    cart.push({
+      key,
+      product_id: selectedProduct.id,
+      name: selectedProduct.name,
+      tier_name: selectedTier.name,
+      price: selectedTier.price,
+      qty: modalQty,
+      emoji: selectedProduct.emoji,
+      image_url: selectedProduct.image_url,
+      max_stock: selectedProduct.stock
+    });
+  }
+  saveCart();
+  closeModal('ticketModal');
+  showToast('✅ Tiket ditambahkan ke keranjang!');
+  toggleCart(true);
+}
+
+function saveCart(){
+  localStorage.setItem('armytix_cart', JSON.stringify(cart));
+  updateCartUI();
+}
+
+function updateCartUI(){
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('cartCount').textContent = totalQty;
+  document.getElementById('cartHeadCount').textContent = totalQty ? `(${totalQty} tiket)` : '';
+
+  const body = document.getElementById('cartBody');
+  if(cart.length === 0){
+    body.innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:50px">🛒</div><h4>Keranjang Kosong</h4><p style="font-size:13px;color:#888;margin-top:6px">Pilih tiket konser impianmu sekarang!</p></div>`;
+  } else {
+    body.innerHTML = cart.map((item, idx) => `
+      <div class="cart-item">
+        <div class="thumb">${item.image_url ? `<img src="${item.image_url}">` : (item.emoji || '🎫')}</div>
+        <div style="flex:1">
+          <h4 style="font-size:13px">${item.name}</h4>
+          <p style="font-size:12px;color:var(--primary);font-weight:700">${item.tier_name}</p>
+          <b style="font-size:13px">${formatRp(item.price * item.qty)}</b>
+          <div class="qty-mini">
+            <button onclick="updateCartItemQty(${idx}, -1)">-</button>
+            <span style="font-size:12px;font-weight:800">${item.qty}</span>
+            <button onclick="updateCartItemQty(${idx}, 1)">+</button>
+            <button class="remove" onclick="removeCartItem(${idx})">Hapus</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const { subtotal, discount, adminFee, total } = calcTotals();
+  document.getElementById('cartTotal').innerHTML = `
+    ${formatRp(subtotal)}<br>
+    <span style="color:#16A34A">- ${formatRp(discount)}</span><br>
+    ${formatRp(adminFee)}<br>
+    <b style="color:var(--primary);font-size:15px">${formatRp(total)}</b>
+  `;
+}
+
+function updateCartItemQty(idx, delta){
+  const item = cart[idx];
+  const nextQty = item.qty + delta;
+  if(nextQty <= 0){
+    cart.splice(idx, 1);
+  } else if(nextQty <= item.max_stock){
+    item.qty = nextQty;
+  } else {
+    showToast('⚠️ Mencapai batas stok tersedia');
+  }
+  saveCart();
+}
+
+function removeCartItem(idx){
+  cart.splice(idx, 1);
+  saveCart();
+}
+
+function toggleCart(open){
+  document.getElementById('cartDrawer').classList.toggle('open', open);
+}
+
+// ============================================================================
+// KODE PROMO DARI SUPABASE (DISKON 10%)
+// ============================================================================
+async function applyPromo(){
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  if(!code){ showToast('Masukkan kode promo terlebih dahulu'); return; }
+
+  const { data, error } = await (sb ? sb.from('promo_codes')
+    .select('*')
+    .eq('code', code)
+    .eq('is_active', true)
+    .single();
+
+  if(data){
+    activePromo = data;
+    showToast(`🎉 Kode promo ${data.code} aktif! Diskon ${data.discount_percent}%`);
+  } else {
+    activePromo = null;
+    showToast('❌ Kode promo tidak valid atau sudah tidak aktif');
+  }
+  updateCartUI();
+}
+
+function calcTotals(){
+  const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+  const discount = activePromo ? Math.round(subtotal * (activePromo.discount_percent / 100)) : 0;
+  const adminFee = cart.length > 0 ? 15000 : 0;
+  const total = Math.max(0, subtotal - discount + adminFee);
+  return { subtotal, discount, adminFee, total };
+}
+
+// ============================================================================
+// CHECKOUT 2 TAHAP:
+// TAHAP 1: ISI DATA PEMBELI -> KLIK BAYAR SEKARANG
+// TAHAP 2: MUNCUL METODE PEMBAYARAN -> SUDAH BAYAR -> WA ADMIN + INVOICE EMAIL
+// ============================================================================
+function openCheckoutStep1(){
+  if(cart.length === 0){ showToast('🛒 Keranjang masih kosong!'); return; }
+  toggleCart(false);
+
+  // Isi otomatis jika user sedang login
+  if(currentUser){
+    document.getElementById('coName').value = currentUser.full_name || '';
+    document.getElementById('coEmail').value = currentUser.email || '';
+    document.getElementById('coPhone').value = currentUser.phone || '';
+    document.getElementById('coNik').value = currentUser.nik || '';
+    document.getElementById('coKk').value = currentUser.kk_passport || '';
+    document.getElementById('coIg').value = currentUser.ig_username || '';
+  }
+
+  const { subtotal, discount, adminFee, total } = calcTotals();
+  document.getElementById('coStep1Summary').innerHTML = `
+    Jumlah Item <b>${cart.reduce((s,i)=>s+i.qty,0)} Tiket</b><br>
+    Subtotal <b>${formatRp(subtotal)}</b><br>
+    Diskon Promo <b>- ${formatRp(discount)}</b><br>
+    Biaya Layanan <b>${formatRp(adminFee)}</b><br>
+    <hr style="border:1px dashed var(--primary);margin:6px 0">
+    Total Pembayaran <b style="color:var(--primary);font-size:16px">${formatRp(total)}</b>
+  `;
+
+  document.getElementById('coStep1').style.display = 'block';
+  document.getElementById('coStep2').style.display = 'none';
+  document.getElementById('coStepLabel').textContent = 'LANGKAH 1 DARI 2 • DATA IDENTITAS TIKET';
+  document.getElementById('coModalTitle').textContent = 'Data Pemesan Konser';
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+async function proceedToPaymentStep(){
+  const buyer_name = document.getElementById('coName').value.trim();
+  const buyer_nik = document.getElementById('coNik').value.trim();
+  const buyer_kk_passport = document.getElementById('coKk').value.trim();
+  const buyer_email = document.getElementById('coEmail').value.trim();
+  const buyer_phone = document.getElementById('coPhone').value.trim();
+  const buyer_ig = document.getElementById('coIg').value.trim();
+
+  if(!buyer_name || !buyer_nik || !buyer_kk_passport || !buyer_email || !buyer_phone || !buyer_ig){
+    showToast('⚠️ Harap lengkapi semua data pemesan terlebih dahulu!');
+    return;
+  }
+
+  const { subtotal, discount, adminFee, total } = calcTotals();
+  const now = new Date();
+  const dateStr = now.toISOString().slice(0,10).replace(/-/g,'');
+  const rand4 = Math.floor(1000 + Math.random() * 9000);
+  const order_number = `ORD-${dateStr}-${rand4}`;
+  const unique_access_code = 'UNQ-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  const orderPayload = {
+    order_number,
+    unique_access_code,
+    customer_id: currentUser ? currentUser.id : null,
+    buyer_name,
+    buyer_nik,
+    buyer_kk_passport,
+    buyer_email,
+    buyer_phone,
+    buyer_ig,
+    items: cart,
+    subtotal,
+    discount,
+    admin_fee: adminFee,
+    total_amount: total,
+    promo_code: activePromo ? activePromo.code : null,
+    payment_method: paymentMethods[0] ? `${paymentMethods[0].type} - ${paymentMethods[0].provider_name}` : 'Transfer / QRIS',
+    payment_status: 'Menunggu Pembayaran',
+    order_status: 'Menunggu Pembayaran'
+  };
+
+  const { data, error } = await (sb ? sb.from('orders').insert([orderPayload]).select().single();
+  if(error){
+    showToast('❌ Gagal membuat pesanan: ' + error.message);
+    return;
+  }
+
+  // Kurangi stok produk di database
+  for(const item of cart){
+    const prod = products.find(p => p.id === item.product_id);
+    if(prod){
+      const newStock = Math.max(0, prod.stock - item.qty);
+      await (sb ? sb.from('products').update({ stock: newStock }).eq('id', prod.id);
+    }
+  }
+
+  // Simpan kode unik ke localStorage agar mudah diakses pelanggan
+  const savedCodes = JSON.parse(localStorage.getItem('armytix_unique_codes') || '[]');
+  savedCodes.unshift(unique_access_code);
+  localStorage.setItem('armytix_unique_codes', JSON.stringify(savedCodes));
+
+  activeCheckoutOrder = data;
+  cart = [];
+  activePromo = null;
+  saveCart();
+  loadProducts();
+
+  // Pindah ke Tahap 2: Tampilkan Metode Pembayaran
+  document.getElementById('coStep1').style.display = 'none';
+  document.getElementById('coStep2').style.display = 'block';
+  document.getElementById('coStepLabel').textContent = 'LANGKAH 2 DARI 2 • PEMBAYARAN';
+  document.getElementById('coModalTitle').textContent = 'Selesaikan Pembayaran';
+  document.getElementById('createdOrderNum').textContent = data.order_number;
+  document.getElementById('createdUniqueCode').textContent = data.unique_access_code;
+
+  renderPaymentChoices();
+}
+
+function renderPaymentChoices(){
+  const container = document.getElementById('paymentMethodsList');
+  if(paymentMethods.length === 0){
+    container.innerHTML = `<p style="color:#888;font-size:13px">Belum ada metode pembayaran aktif dari Admin.</p>`;
+    return;
+  }
+  selectedPaymentMethod = paymentMethods[0];
+  container.innerHTML = paymentMethods.map((pm, idx) => `
+    <div class="pay-card ${idx===0?'selected':''}" onclick="selectPayMethod(${pm.id}, this)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${pm.type} — ${pm.provider_name}</b>
+        <span style="font-size:11px;font-weight:800;color:var(--primary)">PILIH</span>
+      </div>
+    </div>
+  `).join('');
+  showPaymentDetail(selectedPaymentMethod);
+}
+
+async function selectPayMethod(id, el){
+  document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPaymentMethod = paymentMethods.find(p => p.id === id);
+  showPaymentDetail(selectedPaymentMethod);
+
+  if(activeCheckoutOrder && selectedPaymentMethod){
+    const label = `${selectedPaymentMethod.type} - ${selectedPaymentMethod.provider_name}`;
+    await (sb ? sb.from('orders').update({ payment_method: label }).eq('id', activeCheckoutOrder.id);
+    activeCheckoutOrder.payment_method = label;
+  }
+}
+
+function showPaymentDetail(pm){
+  if(!pm) return;
+  const box = document.getElementById('selectedPaymentDetail');
+  box.innerHTML = `
+    <div class="pay-detail-box">
+      <div style="font-size:12px;color:#666">Total Tagihan:</div>
+      <div style="font-size:22px;font-weight:900;color:var(--primary);margin-bottom:8px">${formatRp(activeCheckoutOrder.total_amount)}</div>
+      ${pm.qris_image_url ? `<div style="text-align:center;margin:10px 0"><img src="${pm.qris_image_url}" style="max-width:210px;border-radius:12px;border:1px solid #ddd"></div>` : ''}
+      ${pm.account_number ? `<div>Nomor Rekening / VA / E-Wallet: <b style="font-size:15px">${pm.account_number}</b></div>` : ''}
+      ${pm.account_holder ? `<div>Atas Nama: <b>${pm.account_holder}</b></div>` : ''}
+      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ddd;font-size:12px;color:#444">
+        <b>Instruksi:</b> ${pm.instructions || 'Transfer sesuai nominal tagihan lalu klik Sudah Bayar.'}
+      </div>
+    </div>
+  `;
+}
+
+async function confirmAlreadyPaid(){
+  if(!activeCheckoutOrder) return;
+
+  // Update status pembayaran di Supabase
+  await (sb ? sb.from('orders').update({
+    payment_status: 'Menunggu Verifikasi Admin',
+    order_status: 'Diproses'
+  }).eq('id', activeCheckoutOrder.id);
+
+  // 1. Generate & Download PDF Invoice otomatis sebagai lampiran/bukti untuk pelanggan
+  generateInvoicePDF(activeCheckoutOrder);
+
+  // 2. Buka mailto / notifikasi pengiriman invoice ke email pelanggan
+  const itemsText = activeCheckoutOrder.items.map(i => `- ${i.name} (${i.tier_name}) x${i.qty} = ${formatRp(i.price*i.qty)}`).join('%0A');
+  const emailSubject = encodeURIComponent(`INVOICE PEMBAYARAN ${activeCheckoutOrder.order_number} - ${storeSettings.store_name}`);
+  const emailBody = encodeURIComponent(
+    `Halo ${activeCheckoutOrder.buyer_name},
+
+` +
+    `Terima kasih telah melakukan pemesanan tiket di ${storeSettings.store_name}.
+` +
+    `Detail Invoice Anda:
+` +
+    `Nomor Pesanan: ${activeCheckoutOrder.order_number}
+` +
+    `Kode Unik Akses Akun/Pesanan: ${activeCheckoutOrder.unique_access_code}
+` +
+    `NIK: ${activeCheckoutOrder.buyer_nik}
+` +
+    `KK/Paspor: ${activeCheckoutOrder.buyer_kk_passport}
+` +
+    `Instagram: ${activeCheckoutOrder.buyer_ig}
+` +
+    `Metode Pembayaran: ${activeCheckoutOrder.payment_method}
+` +
+    `Total Pembayaran: ${formatRp(activeCheckoutOrder.total_amount)}
+
+` +
+    `Simpan Kode Unik Anda (${activeCheckoutOrder.unique_access_code}) untuk mengecek pesanan di menu Akun Saya.`
+  );
+
+  // 3. Redirect ke WhatsApp Admin untuk Konfirmasi
+  const waList = Array.isArray(storeSettings.wa_numbers) && storeSettings.wa_numbers.length > 0
+    ? storeSettings.wa_numbers
+    : ['6281234567890'];
+  const adminWa = waList[0].replace(/[^0-9]/g, '');
+
+  const waMsg = encodeURIComponent(
+    `Halo Admin ${storeSettings.store_name}, saya sudah melakukan pembayaran pesanan tiket:
+
+` +
+    `*No. Pesanan:* ${activeCheckoutOrder.order_number}
+` +
+    `*Kode Unik:* ${activeCheckoutOrder.unique_access_code}
+` +
+    `*Nama:* ${activeCheckoutOrder.buyer_name}
+` +
+    `*NIK:* ${activeCheckoutOrder.buyer_nik}
+` +
+    `*KK/Paspor:* ${activeCheckoutOrder.buyer_kk_passport}
+` +
+    `*Email:* ${activeCheckoutOrder.buyer_email}
+` +
+    `*Instagram:* ${activeCheckoutOrder.buyer_ig}
+` +
+    `*Metode Bayar:* ${activeCheckoutOrder.payment_method}
+` +
+    `*Total:* ${formatRp(activeCheckoutOrder.total_amount)}
+
+` +
+    `Mohon segera diproses. Terima kasih!`
+  );
+
+  closeModal('checkoutModal');
+  showToast('✅ Invoice PDF diunduh & mengarahkan ke WhatsApp Admin...');
+
+  // Trigger mailto di background iframe/link & buka WhatsApp
+  const mailLink = document.createElement('a');
+  mailLink.href = `mailto:${activeCheckoutOrder.buyer_email}?subject=${emailSubject}&body=${emailBody}`;
+  mailLink.click();
+
+  setTimeout(() => {
+    window.open(`https://wa.me/${adminWa}?text=${waMsg}`, '_blank');
+  }, 800);
+}
+
+function generateInvoicePDF(order){
+  const el = document.getElementById('invoiceTemplate');
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div style="padding:30px;font-family:sans-serif;color:#111;max-width:700px;margin:auto">
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #FF4D8D;padding-bottom:15px">
+        <div>
+          <h2 style="margin:0;color:#FF4D8D">${storeSettings.store_name || 'ARMYTIX'}</h2>
+          <p style="margin:4px 0;font-size:12px;color:#555">Official E-Ticket & Payment Invoice</p>
+        </div>
+        <div style="text-align:right;font-size:12px">
+          <b>NO. PESANAN: ${order.order_number}</b><br>
+          <span>Kode Unik: <b>${order.unique_access_code}</b></span><br>
+          <span>Tanggal: ${new Date().toLocaleDateString('id-ID')}</span>
+        </div>
+      </div>
+      <div style="margin:20px 0;font-size:13px;line-height:1.7">
+        <b>Data Pemesan:</b><br>
+        Nama: ${order.buyer_name} | NIK: ${order.buyer_nik}<br>
+        KK/Paspor: ${order.buyer_kk_passport} | IG: ${order.buyer_ig}<br>
+        Email: ${order.buyer_email} | WA: ${order.buyer_phone}
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px">
+        <thead>
+          <tr style="background:#FFF0F5;text-align:left">
+            <th style="padding:10px;border:1px solid #ddd">Tiket / Konser</th>
+            <th style="padding:10px;border:1px solid #ddd">Kategori</th>
+            <th style="padding:10px;border:1px solid #ddd">Qty</th>
+            <th style="padding:10px;border:1px solid #ddd">Harga</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${order.items.map(i => `
+            <tr>
+              <td style="padding:10px;border:1px solid #ddd">${i.name}</td>
+              <td style="padding:10px;border:1px solid #ddd">${i.tier_name}</td>
+              <td style="padding:10px;border:1px solid #ddd">${i.qty}</td>
+              <td style="padding:10px;border:1px solid #ddd">${formatRp(i.price * i.qty)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="text-align:right;font-size:14px;line-height:1.8">
+        Subtotal: ${formatRp(order.subtotal)}<br>
+        Diskon: - ${formatRp(order.discount)}<br>
+        Biaya Admin: ${formatRp(order.admin_fee)}<br>
+        <b style="font-size:18px;color:#FF4D8D">TOTAL: ${formatRp(order.total_amount)}</b><br>
+        <span style="font-size:12px">Metode: ${order.payment_method}</span>
+      </div>
+    </div>
+  `;
+  html2pdf().from(el).set({
+    margin: 10,
+    filename: `Invoice-${order.order_number}.pdf`,
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).save().then(() => {
+    el.style.display = 'none';
+  });
+}
+
+// ============================================================================
+// REGISTRASI, LOGIN, LOGOUT & WAJIB GANTI PASSWORD
+// ============================================================================
+function updateAuthUI(){
+  const area = document.getElementById('authNavArea');
+  if(currentUser){
+    area.innerHTML = `
+      <span style="font-size:12px;font-weight:800;padding:0 6px">👋 ${currentUser.full_name.split(' ')[0]}</span>
+      <button class="icon-btn" style="background:#FEE2E2;color:#DC2626;border-color:#FECACA" onclick="handleLogout()">Logout</button>
+    `;
+  } else {
+    area.innerHTML = `
+      <button class="icon-btn" onclick="openAuthModal('login')">Masuk / Daftar</button>
+    `;
+  }
+}
+
+function openAuthModal(tab){
+  switchAuthTab(tab);
+  document.getElementById('authTabs').style.display = 'flex';
+  document.getElementById('forceChangePassForm').style.display = 'none';
+  document.getElementById('authModal').classList.add('open');
+}
+
+function switchAuthTab(tab){
+  document.getElementById('tabLoginBtn').classList.toggle('active', tab==='login');
+  document.getElementById('tabRegBtn').classList.toggle('active', tab==='register');
+  document.getElementById('loginForm').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+  document.getElementById('authTitle').textContent = tab==='login' ? 'Masuk Akun Pelanggan' : 'Registrasi Akun Baru';
+}
+
+async function handleRegister(){
+  const full_name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const password = document.getElementById('regPass').value;
+
+  if(!full_name || !email || !phone || !password){
+    showToast('⚠️ Lengkapi semua kolom registrasi!');
+    return;
+  }
+
+  const { data, error } = await sb.rpc('register_customer', {
+    p_full_name: full_name,
+    p_email: email,
+    p_phone: phone,
+    p_password: password
+  });
+
+  if(error || !data.success){
+    showToast('❌ ' + (data?.message || error?.message || 'Gagal mendaftar'));
+    return;
+  }
+
+  currentUser = data.user;
+  localStorage.setItem('armytix_user', JSON.stringify(currentUser));
+  updateAuthUI();
+  closeModal('authModal');
+  showToast('🎉 Registrasi berhasil! Selamat datang, ' + currentUser.full_name);
+}
+
+async function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+
+  if(!email || !password){
+    showToast('⚠️ Masukkan email dan password!');
+    return;
+  }
+
+  const { data, error } = await sb.rpc('login_user', {
+    p_email: email,
+    p_password: password
+  });
+
+  if(error || !data.success){
+    showToast('❌ ' + (data?.message || 'Email atau password salah'));
+    return;
+  }
+
+  const user = data.user;
+  if(user.must_change_password){
+    pendingForceUser = user;
+    document.getElementById('authTabs').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('forceChangePassForm').style.display = 'block';
+    document.getElementById('authTitle').textContent = 'Wajib Ganti Password';
+    return;
+  }
+
+  currentUser = user;
+  localStorage.setItem('armytix_user', JSON.stringify(currentUser));
+  updateAuthUI();
+  closeModal('authModal');
+  showToast('✅ Berhasil login sebagai ' + currentUser.full_name);
+}
+
+async function submitForcedPassword(){
+  const newPass = document.getElementById('newForcedPass').value.trim();
+  if(newPass.length < 4){ showToast('Password minimal 4 karakter'); return; }
+
+  const { error } = await sb.rpc('change_user_password', {
+    p_user_id: pendingForceUser.id,
+    p_new_password: newPass
+  });
+
+  if(error){ showToast('Gagal mengganti password'); return; }
+
+  pendingForceUser.must_change_password = false;
+  currentUser = pendingForceUser;
+  pendingForceUser = null;
+  localStorage.setItem('armytix_user', JSON.stringify(currentUser));
+  updateAuthUI();
+  closeModal('authModal');
+  showToast('✅ Password baru disimpan! Anda berhasil masuk.');
+}
+
+function handleLogout(){
+  currentUser = null;
+  localStorage.removeItem('armytix_user');
+  updateAuthUI();
+  showToast('👋 Anda telah keluar dari akun.');
+}
+
+// ============================================================================
+// CEK PESANAN & AKUN SAYA (MELALUI KODE UNIK RANDOM ATAU USER LOGIN)
+// ============================================================================
+function openTrackModal(){
+  document.getElementById('trackResult').innerHTML = '';
+  document.getElementById('trackModal').classList.add('open');
+}
+
+async function checkOrderStatus(){
+  const code = document.getElementById('trackOrderInput').value.trim().toUpperCase();
+  if(!code){ showToast('Masukkan nomor pesanan!'); return; }
+
+  const { data } = await (sb ? sb.from('orders')
+    .select('*')
+    .or(`order_number.eq.${code},unique_access_code.eq.${code}`)
+    .single();
+
+  const res = document.getElementById('trackResult');
+  if(!data){
+    res.innerHTML = `<div style="padding:14px;background:#FEF2F2;color:#DC2626;border-radius:12px;font-size:13px;font-weight:700">Pesanan dengan kode "${code}" tidak ditemukan.</div>`;
+    return;
+  }
+
+  res.innerHTML = renderOrderDetailCard(data);
+}
+
+async function openMyAccountModal(){
+  document.getElementById('myAccountModal').classList.add('open');
+  const box = document.getElementById('myAccountContent');
+
+  if(currentUser){
+    const { data: orders } = await (sb ? sb.from('orders')
+      .select('*')
+      .or(`customer_id.eq.${currentUser.id},buyer_email.eq.${currentUser.email}`)
+      .order('created_at', {ascending: false});
+
+    box.innerHTML = `
+      <div style="border:1px solid var(--border);padding:14px;border-radius:14px;margin-bottom:14px">
+        <h4 style="margin-bottom:6px">👤 Profil Pelanggan</h4>
+        <div style="font-size:13px;line-height:1.7">
+          Nama: <b>${currentUser.full_name}</b><br>
+          Email: <b>${currentUser.email}</b><br>
+          No. HP/WA: <b>${currentUser.phone || '-'}</b>
+        </div>
+      </div>
+      <h4 style="margin-bottom:8px">🎟️ Riwayat Pesanan Saya (${orders ? orders.length : 0})</h4>
+      ${orders && orders.length > 0 ? orders.map(o => renderOrderDetailCard(o)).join('') : '<p style="font-size:13px;color:#888">Belum ada pesanan pada akun ini.</p>'}
+    `;
+  } else {
+    const savedCodes = JSON.parse(localStorage.getItem('armytix_unique_codes') || '[]');
+    if(savedCodes.length > 0){
+      const { data: orders } = await (sb ? sb.from('orders').select('*').in('unique_access_code', savedCodes).order('created_at', {ascending: false});
+      box.innerHTML = `
+        <p style="font-size:12px;color:#666;margin-bottom:10px">Menampilkan pesanan berdasarkan Kode Unik tersimpan di browser ini:</p>
+        ${orders && orders.length > 0 ? orders.map(o => renderOrderDetailCard(o)).join('') : ''}
+      `;
+    } else {
+      box.innerHTML = `<p style="font-size:13px;color:#666;text-align:center;padding:20px">Silakan login atau masukkan <b>Kode Unik</b> yang Anda dapatkan saat checkout di kolom atas untuk melihat detail akun & pesanan Anda.</p>`;
+    }
+  }
+}
+
+async function lookupByUniqueCode(){
+  const uCode = document.getElementById('uniqueCodeInput').value.trim().toUpperCase();
+  if(!uCode){ showToast('Masukkan Kode Unik!'); return; }
+
+  const { data } = await (sb ? sb.from('orders').select('*').eq('unique_access_code', uCode).single();
+  const box = document.getElementById('myAccountContent');
+  if(!data){
+    box.innerHTML = `<div style="padding:14px;background:#FEF2F2;color:#DC2626;border-radius:12px;font-size:13px">Kode unik tidak ditemukan.</div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <div style="border:1px solid var(--border);padding:14px;border-radius:14px;margin-bottom:12px">
+      <h4 style="margin-bottom:6px">👤 Data Pemesan (Akses Kode Unik)</h4>
+      <div style="font-size:13px;line-height:1.7">
+        Nama Lengkap: <b>${data.buyer_name}</b><br>
+        NIK: <b>${data.buyer_nik}</b> | KK/Paspor: <b>${data.buyer_kk_passport}</b><br>
+        Email: <b>${data.buyer_email}</b> | WhatsApp: <b>${data.buyer_phone}</b><br>
+        Instagram: <b>${data.buyer_ig || '-'}</b>
+      </div>
+    </div>
+    ${renderOrderDetailCard(data)}
+  `;
+}
+
+function renderOrderDetailCard(o){
+  return `
+    <div style="border:1px solid #E5E7EB;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff;font-size:13px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b>${o.order_number}</b>
+        <span class="status-pill">${o.order_status}</span>
+      </div>
+      <div style="line-height:1.6;color:#374151">
+        Kode Unik: <b>${o.unique_access_code}</b><br>
+        Pemesan: ${o.buyer_name} (${o.buyer_email})<br>
+        Status Pembayaran: <b>${o.payment_status}</b><br>
+        Metode: ${o.payment_method}<br>
+        Total: <b style="color:var(--primary)">${formatRp(o.total_amount)}</b>
+      </div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #eee;font-size:12px">
+        ${(o.items || []).map(i => `• ${i.name} (${i.tier_name}) x${i.qty}`).join('<br>')}
+      </div>
+    </div>
+  `;
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+// Jalankan aplikasi
+initApp();
+</script>
+</body>
+</html>

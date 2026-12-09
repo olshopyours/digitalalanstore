@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURELIA FASHION STUDIO — Online Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary-color: #1f2937;
+            --accent-color: #be185d;
+            --bg-soft: #f8fafc;
+            --marquee-speed: 22s;
+        }
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-soft); color: #1e293b; overflow-x: hidden; }
+
+        /* Infinity Marquee */
+        .marquee-bar {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            padding: 8px 0;
+        }
+        .marquee-track {
+            display: inline-flex;
+            animation: marqueeAnim var(--marquee-speed) linear infinite;
+        }
+        .marquee-bar:hover .marquee-track { animation-play-state: paused; }
+        @keyframes marqueeAnim {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Navbar */
+        .store-navbar {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        .brand-logo {
+            width: 38px; height: 38px; object-fit: cover; border-radius: 10px;
+            background: var(--accent-color); color: #fff; display: inline-flex;
+            align-items: center; justify-content: center; font-weight: 800;
+        }
+        .btn-accent {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-accent:hover {
+            filter: brightness(0.92);
+            color: #fff;
+        }
+        .text-accent { color: var(--accent-color) !important; }
+        .badge-accent { background-color: var(--accent-color); color: #fff; }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #0f172a 100%);
+            color: #fff;
+            border-radius: 20px;
+            padding: 3rem 2.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-badge {
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        /* Product Cards */
+        .product-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+        }
+        .product-img-wrap {
+            position: relative;
+            aspect-ratio: 4 / 5;
+            background: #f1f5f9;
+            overflow: hidden;
+        }
+        .product-img-wrap img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .wishlist-btn {
+            position: absolute; top: 12px; right: 12px;
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(255,255,255,0.92); border: none;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+        .stock-badge {
+            position: absolute; bottom: 10px; left: 10px;
+            background: rgba(15, 23, 42, 0.82); color: #fff;
+            font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+        }
+
+        /* Mobile Collapsible Hide Bar */
+        @media (max-width: 767.98px) {
+            .mobile-nav-collapse {
+                display: none;
+                width: 100%;
+                padding-top: 0.75rem;
+                border-top: 1px solid #e2e8f0;
+                margin-top: 0.75rem;
+            }
+            .mobile-nav-collapse.show {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Infinity Announcement Bar -->
+    <div class="marquee-bar" id="marqueeBar">
+        <div class="marquee-track" id="marqueeTrack">
+            <span class="px-4" id="marqueeText1">MEMUAT PROMO TERBARU...</span>
+            <span class="px-4" id="marqueeText2">MEMUAT PROMO TERBARU...</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="store-navbar py-2.5">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                <!-- Brand -->
+                <a href="index.html" class="text-decoration-none d-flex align-items-center gap-2">
+                    <div id="navLogoContainer" class="brand-logo">AF</div>
+                    <div>
+                        <div class="fw-bold text-dark lh-1" id="navStoreName">AURELIA FASHION</div>
+                        <small class="text-muted" style="font-size: 0.72rem;" id="navStoreTagline">Fashion Studio</small>
+                    </div>
+                </a>
+
+                <!-- Search Always Visible -->
+                <div class="flex-grow-1 mx-md-3 order-3 order-md-2" style="max-width: 420px; min-width: 180px;">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="searchInput" class="form-control bg-light border-start-0" placeholder="Cari kemeja, blazer, celana..." oninput="filterProducts()">
+                    </div>
+                </div>
+
+                <!-- Mobile Hide-Bar Toggle -->
+                <button class="btn btn-outline-secondary btn-sm d-md-none order-2" type="button" onclick="toggleMobileMenu()" title="Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+
+                <!-- Action Buttons (Collapsible on Mobile) -->
+                <div class="mobile-nav-collapse d-md-flex align-items-center gap-2 order-4 order-md-3" id="mobileActionBar">
+                    <button class="btn btn-outline-dark btn-sm position-relative" onclick="openTrackOrderModal()">
+                        <i class="bi bi-truck me-1"></i> Cek Pesanan
+                    </button>
+                    <button class="btn btn-outline-dark btn-sm position-relative" onclick="openWishlistModal()">
+                        <i class="bi bi-heart me-1"></i> Wishlist
+                        <span class="badge badge-accent rounded-pill ms-1" id="wishlistCount">0</span>
+                    </button>
+                    <button class="btn btn-accent btn-sm position-relative" onclick="openCartModal()">
+                        <i class="bi bi-bag me-1"></i> Keranjang
+                        <span class="badge bg-white text-dark rounded-pill ms-1" id="cartCount">0</span>
+                    </button>
+                    <div id="authNavArea">
+                        <button class="btn btn-dark btn-sm" onclick="openAuthModal()">
+                            <i class="bi bi-person-circle me-1"></i> Masuk
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container my-4">
+        <!-- Hero Banner -->
+        <section class="hero-section mb-4 shadow-sm">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="hero-badge"><i class="bi bi-stars me-1"></i> Koleksi Pilihan 2026</span>
+                    <h1 class="fw-extrabold display-6 mb-2" id="heroTitle">Gaya Minimalis, Kesan Maksimal</h1>
+                    <p class="text-white-50 mb-3" id="heroSubtitle">Temukan pilihan busana kasual hingga formal dengan bahan premium dan potongan presisi.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="#katalogProduk" class="btn btn-accent px-4 py-2">Belanja Sekarang</a>
+                        <button class="btn btn-outline-light px-3 py-2" onclick="openTrackOrderModal()">Lacak Kode Pesanan</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter & Category Bar -->
+        <div id="katalogProduk" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex flex-wrap gap-2" id="categoryButtons">
+                <button class="btn btn-dark btn-sm active" onclick="setCategory('Semua', this)">Semua</button>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="inStockOnly" onchange="filterProducts()">
+                    <label class="form-check-label small fw-medium" for="inStockOnly">Stok Tersedia Saja</label>
+                </div>
+                <select class="form-select form-select-sm" style="width: auto;" id="sortSelect" onchange="filterProducts()">
+                    <option value="newest">Terbaru</option>
+                    <option value="price_asc">Harga Terendah</option>
+                    <option value="price_desc">Harga Tertinggi</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="row g-3 g-md-4" id="productGrid">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-secondary" role="status"></div>
+                <p class="text-muted mt-2">Memuat koleksi fashion...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-4 mt-5">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="small text-muted">
+                &copy; 2026 <span id="footerStoreName" class="fw-bold text-dark">AURELIA FASHION STUDIO</span>. Seluruh hak cipta dilindungi.
+            </div>
+            <div class="small text-muted">
+                Pembayaran Aman via QRIS, E-Wallet & Transfer Bank • Konfirmasi Instan WhatsApp
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DETAIL PRODUK -->
+    <div class="modal fade" id="productDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="detailModalTitle">Detail Produk</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailModalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KERANJANG & CHECKOUT BERTAHAP -->
+    <div class="modal fade" id="cartModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-bag-check me-2"></i>Keranjang & Checkout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Step Indicator -->
+                    <div class="d-flex justify-content-between mb-3 px-2 py-2 bg-light rounded-3 small fw-bold">
+                        <span id="stepBadge1" class="text-accent">1. Keranjang & Data Pembeli</span>
+                        <span id="stepBadge2" class="text-muted">2. Pilih Pembayaran</span>
+                        <span id="stepBadge3" class="text-muted">3. Konfirmasi WhatsApp</span>
+                    </div>
+
+                    <!-- STEP 1: Keranjang + Data Pembeli -->
+                    <div id="checkoutStep1">
+                        <div id="cartItemsList" class="mb-3"></div>
+
+                        <!-- Promo Code -->
+                        <div class="card bg-light border-0 p-3 mb-3">
+                            <label class="form-label small fw-bold mb-1">Punya Kode Promo?</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="promoCodeInput" class="form-control text-uppercase" placeholder="Masukkan kode promo (misal: FASHION10)">
+                                <button class="btn btn-dark" type="button" onclick="applyPromoCode()">Gunakan</button>
+                            </div>
+                            <small id="promoFeedback" class="mt-1 d-block"></small>
+                        </div>
+
+                        <!-- Ringkasan Harga -->
+                        <div class="border rounded-3 p-3 mb-3 bg-white">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Subtotal</span>
+                                <span id="summarySubtotal">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-success mb-1">
+                                <span>Diskon Promo</span>
+                                <span id="summaryDiscount">- Rp 0</span>
+                            </div>
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between fw-bold fs-6">
+                                <span>Total Pembayaran</span>
+                                <span class="text-accent" id="summaryTotal">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Form Data Pembeli -->
+                        <h6 class="fw-bold mb-2">Data Penerima & Pengiriman</h6>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small">Nama Lengkap *</label>
+                                <input type="text" id="custName" class="form-control form-control-sm" required placeholder="Nama penerima">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Nomor WhatsApp *</label>
+                                <input type="tel" id="custPhone" class="form-control form-control-sm" required placeholder="0812xxxxxxxx">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small">Email (Opsional untuk bukti pesanan)</label>
+                                <input type="email" id="custEmail" class="form-control form-control-sm" placeholder="email@contoh.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small">Alamat Pengiriman Lengkap *</label>
+                                <textarea id="custAddress" class="form-control form-control-sm" rows="2" required placeholder="Nama jalan, nomor rumah, kecamatan, kota, kode pos"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-3">
+                            <button class="btn btn-accent py-2" onclick="goToStep2()">Lanjut Bayar <i class="bi bi-arrow-right ms-1"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Pilih Metode Pembayaran (QRIS / E-Wallet / Bank) -->
+                    <div id="checkoutStep2" class="d-none">
+                        <div class="alert alert-info py-2 small">
+                            <i class="bi bi-shield-check me-1"></i> Pilih metode pembayaran non-tunai (QRIS, E-Wallet, atau Transfer Bank).
+                        </div>
+                        <div id="paymentMethodsContainer" class="d-flex flex-column gap-2 mb-3"></div>
+                        <div id="selectedPaymentDetail" class="card border-dark p-3 mb-3 d-none bg-light"></div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary w-50" onclick="backToStep1()"><i class="bi bi-arrow-left me-1"></i> Kembali</button>
+                            <button class="btn btn-accent w-50" id="btnConfirmPaid" onclick="submitOrderAndOpenWA()">Sudah Bayar & Konfirmasi WA</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: Ringkasan Sukses & Kode Pesanan -->
+                    <div id="checkoutStep3" class="d-none text-center py-3">
+                        <div class="display-4 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+                        <h5 class="fw-bold">Pesanan Berhasil Dibuat!</h5>
+                        <p class="small text-muted mb-2">Simpan kode pesanan Anda untuk melacak status pengiriman:</p>
+                        <div class="d-inline-block bg-dark text-white px-4 py-2 rounded-3 fw-bold fs-5 mb-3" id="finalOrderCode">ORD-XXXXXX</div>
+                        <p class="small text-muted">Jika WhatsApp tidak terbuka otomatis, klik tombol di bawah ini:</p>
+                        <a href="#" target="_blank" id="manualWaLink" class="btn btn-success"><i class="bi bi-whatsapp me-1"></i> Kirim Bukti ke WhatsApp Admin</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL WISHLIST -->
+    <div class="modal fade" id="wishlistModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-heart-fill text-danger me-2"></i>Wishlist Saya</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="wishlistItemsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LACAK PESANAN -->
+    <div class="modal fade" id="trackOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-search me-2"></i>Cek Status Pesanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label small fw-bold">Masukkan Kode Pesanan atau Nomor WhatsApp</label>
+                    <div class="input-group mb-3">
+                        <input type="text" id="trackQueryInput" class="form-control" placeholder="Contoh: ORD-829104 atau 0812...">
+                        <button class="btn btn-accent" onclick="searchOrders()">Cari</button>
+                    </div>
+                    <div id="trackResultsArea"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AKUN PELANGGAN (Login / Register / Ganti Password Wajib) -->
+    <div class="modal fade" id="authModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="authModalTitle">Akun Pelanggan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Tab Login & Daftar -->
+                    <div id="authFormsWrapper">
+                        <ul class="nav nav-pills nav-fill mb-3">
+                            <li class="nav-item">
+                                <button class="nav-link active" id="tabLoginBtn" onclick="switchAuthTab('login')">Masuk</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" id="tabRegBtn" onclick="switchAuthTab('register')">Daftar Baru</button>
+                            </li>
+                        </ul>
+
+                        <!-- Login Form -->
+                        <form id="loginForm" onsubmit="handleCustomerLogin(event)">
+                            <div class="mb-2">
+                                <label class="form-label small">Email</label>
+                                <input type="email" id="loginEmail" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Password</label>
+                                <input type="password" id="loginPassword" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-accent w-100">Masuk ke Akun</button>
+                        </form>
+
+                        <!-- Register Form -->
+                        <form id="registerForm" class="d-none" onsubmit="handleCustomerRegister(event)">
+                            <div class="mb-2">
+                                <label class="form-label small">Nama Lengkap</label>
+                                <input type="text" id="regName" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">Nomor WhatsApp</label>
+                                <input type="tel" id="regPhone" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">Email</label>
+                                <input type="email" id="regEmail" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Password</label>
+                                <input type="password" id="regPassword" class="form-control" minlength="6" required>
+                            </div>
+                            <button type="submit" class="btn btn-dark w-100">Daftar Sekarang</button>
+                        </form>
+                    </div>
+
+                    <!-- Force Change Password Form (Jika direset oleh Owner) -->
+                    <form id="forceChangePassForm" class="d-none" onsubmit="handleForcePasswordChange(event)">
+                        <div class="alert alert-warning small">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Password sementara Anda baru saja direset oleh Owner. Silakan buat password baru untuk melanjutkan.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Password Baru (Min. 6 Karakter)</label>
+                            <input type="password" id="newCustomerPassword" class="form-control" minlength="6" required>
+                        </div>
+                        <button type="submit" class="btn btn-accent w-100">Simpan Password Baru</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // KONFIGURASI SUPABASE (Isi dengan URL dan Anon Key proyek Supabase Anda)
+        const SUPABASE_URL = '';
+        const SUPABASE_ANON_KEY = '';
+        const sb = (SUPABASE_URL && SUPABASE_ANON_KEY)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        // STATE APLIKASI
+        let storeSettings = {
+            store_name: 'AURELIA FASHION STUDIO',
+            store_tagline: 'Koleksi Fashion Modern & Elegan Setiap Hari',
+            logo_url: '',
+            primary_color: '#1f2937',
+            accent_color: '#be185d',
+            whatsapp_number: '6281234567890',
+            announcement_text: 'SELAMAT DATANG DI TOKO FASHION KAMI!',
+            announcement_speed: 22,
+            hero_title: 'Gaya Minimalis, Kesan Maksimal',
+            hero_subtitle: 'Temukan pilihan busana kasual hingga formal dengan bahan premium.'
+        };
+        let allProducts = [];
+        let paymentMethods = [];
+        let activeCategory = 'Semua';
+        let cart = JSON.parse(localStorage.getItem('fashion_cart') || '[]');
+        let wishlist = JSON.parse(localStorage.getItem('fashion_wishlist') || '[]');
+        let appliedPromo = null;
+        let selectedPayment = null;
+        let currentUser = null;
+        let currentProfile = null;
+
+        const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+
+        // INISIALISASI
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateBadges();
+            if (!sb) {
+                document.getElementById('marqueeText1').textContent = storeSettings.announcement_text + '   •   ';
+                document.getElementById('marqueeText2').textContent = storeSettings.announcement_text + '   •   ';
+                document.getElementById('productGrid').innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-warning text-center my-3">
+                            Konfigurasi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> pada <code>index.html</code> masih kosong.
+                        </div>
+                    </div>`;
+                return;
+            }
+            await loadStoreSettings();
+            await loadProducts();
+            await loadPaymentMethods();
+            await checkUserSession();
+        });
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileActionBar').classList.toggle('show');
+        }
+
+        // LOAD PENGATURAN TOKO & TEMA
+        async function loadStoreSettings() {
+            const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
+            if (data) {
+                storeSettings = { ...storeSettings, ...data };
+            }
+            document.documentElement.style.setProperty('--primary-color', storeSettings.primary_color);
+            document.documentElement.style.setProperty('--accent-color', storeSettings.accent_color);
+            document.documentElement.style.setProperty('--marquee-speed', (storeSettings.announcement_speed || 22) + 's');
+
+            document.title = storeSettings.store_name + ' — Online Store';
+            document.getElementById('navStoreName').textContent = storeSettings.store_name;
+            document.getElementById('navStoreTagline').textContent = storeSettings.store_tagline;
+            document.getElementById('footerStoreName').textContent = storeSettings.store_name;
+            document.getElementById('heroTitle').textContent = storeSettings.hero_title;
+            document.getElementById('heroSubtitle').textContent = storeSettings.hero_subtitle;
+            document.getElementById('marqueeText1').textContent = storeSettings.announcement_text + '   •   ';
+            document.getElementById('marqueeText2').textContent = storeSettings.announcement_text + '   •   ';
+
+            const logoBox = document.getElementById('navLogoContainer');
+            if (storeSettings.logo_url) {
+                logoBox.innerHTML = `<img src="${storeSettings.logo_url}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
+            } else {
+                logoBox.textContent = storeSettings.store_name.substring(0, 2).toUpperCase();
+            }
+        }
+
+        // LOAD PRODUK
+        async function loadProducts() {
+            const { data, error } = await sb.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+            if (error) {
+                document.getElementById('productGrid').innerHTML = `<div class="col-12"><div class="alert alert-danger">Gagal memuat produk: ${error.message}</div></div>`;
+                return;
+            }
+            allProducts = data || [];
+            renderCategories();
+            filterProducts();
+        }
+
+        function renderCategories() {
+            const cats = ['Semua', ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+            const container = document.getElementById('categoryButtons');
+            container.innerHTML = cats.map(c => `
+                <button class="btn btn-sm ${c === activeCategory ? 'btn-dark active' : 'btn-outline-dark'}" onclick="setCategory('${c}', this)">${c}</button>
+            `).join('');
+        }
+
+        function setCategory(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll('#categoryButtons .btn').forEach(b => {
+                b.classList.remove('btn-dark', 'active');
+                b.classList.add('btn-outline-dark');
+            });
+            btn.classList.remove('btn-outline-dark');
+            btn.classList.add('btn-dark', 'active');
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const stockOnly = document.getElementById('inStockOnly').checked;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = allProducts.filter(p => {
+                const matchCat = activeCategory === 'Semua' || p.category === activeCategory;
+                const matchQ = p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+                const matchStock = !stockOnly || p.stock > 0;
+                return matchCat && matchQ && matchStock;
+            });
+
+            if (sortBy === 'price_asc') filtered.sort((a, b) => a.price - b.price);
+            if (sortBy === 'price_desc') filtered.sort((a, b) => b.price - a.price);
+
+            const grid = document.getElementById('productGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">Tidak ada produk fashion yang cocok dengan pencarian Anda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const isWish = wishlist.includes(p.id);
+                const img = p.image_url || 'https://placehold.co/600x750?text=Fashion+Item';
+                return `
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="product-card">
+                        <div class="product-img-wrap">
+                            <img src="${img}" alt="${p.name}" loading="lazy">
+                            <button class="wishlist-btn" onclick="toggleWishlist('${p.id}')" title="Simpan ke Wishlist">
+                                <i class="bi ${isWish ? 'bi-heart-fill text-danger' : 'bi-heart'}"></i>
+                            </button>
+                            <span class="stock-badge">${p.stock > 0 ? 'Stok: ' + p.stock : 'Habis'}</span>
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <span class="text-muted small mb-1">${p.category}</span>
+                            <h6 class="fw-bold mb-1 text-truncate" title="${p.name}">${p.name}</h6>
+                            <div class="fw-extrabold text-accent mb-2">${formatRp(p.price)}</div>
+                            <div class="mt-auto d-flex flex-column gap-1">
+                                <button class="btn btn-outline-dark btn-sm w-100" onclick="openProductDetail('${p.id}')">Pilih Ukuran & Detail</button>
+                                ${p.example_url ? `<a href="${p.example_url}" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-sm w-100 border"><i class="bi bi-eye me-1"></i>Lihat Contoh</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // DETAIL PRODUK & PILIH UKURAN
+        function openProductDetail(id) {
+            const p = allProducts.find(x => x.id === id);
+            if (!p) return;
+            const sizes = (p.sizes || 'All Size').split(',').map(s => s.trim()).filter(Boolean);
+            const img = p.image_url || 'https://placehold.co/600x750?text=Fashion+Item';
+
+            document.getElementById('detailModalTitle').textContent = p.name;
+            document.getElementById('detailModalBody').innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <img src="${img}" class="img-fluid rounded-3 w-100" style="object-fit:cover; max-height:360px;">
+                    </div>
+                    <div class="col-md-7 d-flex flex-column">
+                        <span class="badge bg-secondary align-self-start mb-2">${p.category}</span>
+                        <h4 class="fw-bold text-accent mb-2">${formatRp(p.price)}</h4>
+                        <p class="small text-muted">${p.description || 'Produk fashion berkualitas tinggi dengan desain modern.'}</p>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Pilih Ukuran:</label>
+                            <select id="detailSizeSelect" class="form-select form-select-sm w-auto">
+                                ${sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="small text-muted mb-3">Tersedia: <strong>${p.stock} pcs</strong></div>
+                        <div class="mt-auto d-flex gap-2">
+                            <button class="btn btn-accent flex-grow-1" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}')">
+                                <i class="bi bi-bag-plus me-1"></i> ${p.stock > 0 ? 'Tambah ke Keranjang' : 'Stok Habis'}
+                            </button>
+                            ${p.example_url ? `<a href="${p.example_url}" target="_blank" class="btn btn-outline-dark">Lihat Contoh</a>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('productDetailModal')).show();
+        }
+
+        // WISHLIST
+        function toggleWishlist(id) {
+            if (wishlist.includes(id)) {
+                wishlist = wishlist.filter(item => item !== id);
+            } else {
+                wishlist.push(id);
+            }
+            localStorage.setItem('fashion_wishlist', JSON.stringify(wishlist));
+            updateBadges();
+            filterProducts();
+        }
+
+        function openWishlistModal() {
+            const list = document.getElementById('wishlistItemsList');
+            const items = allProducts.filter(p => wishlist.includes(p.id));
+            if (items.length === 0) {
+                list.innerHTML = `<p class="text-center text-muted py-3">Belum ada produk di wishlist Anda.</p>`;
+            } else {
+                list.innerHTML = items.map(p => `
+                    <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="${p.image_url || 'https://placehold.co/100'}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;">
+                            <div>
+                                <div class="fw-bold small">${p.name}</div>
+                                <div class="text-accent small fw-semibold">${formatRp(p.price)}</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-accent btn-sm" onclick="bootstrap.Modal.getInstance(document.getElementById('wishlistModal')).hide(); openProductDetail('${p.id}')">Pilih</button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="toggleWishlist('${p.id}'); openWishlistModal();"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            new bootstrap.Modal(document.getElementById('wishlistModal')).show();
+        }
+
+        // KERANJANG (LOCALSTORAGE)
+        function addToCart(productId) {
+            const prod = allProducts.find(p => p.id === productId);
+            if (!prod || prod.stock <= 0) return;
+            const size = document.getElementById('detailSizeSelect')?.value || 'All Size';
+            const key = `${productId}_${size}`;
+            const existing = cart.find(c => c.key === key);
+            if (existing) {
+                if (existing.qty < prod.stock) existing.qty += 1;
+            } else {
+                cart.push({
+                    key,
+                    product_id: prod.id,
+                    name: prod.name,
+                    price: prod.price,
+                    size,
+                    qty: 1,
+                    image_url: prod.image_url
+                });
+            }
+            saveCart();
+            bootstrap.Modal.getInstance(document.getElementById('productDetailModal'))?.hide();
+            openCartModal();
+        }
+
+        function saveCart() {
+            localStorage.setItem('fashion_cart', JSON.stringify(cart));
+            updateBadges();
+        }
+
+        function updateBadges() {
+            document.getElementById('wishlistCount').textContent = wishlist.length;
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('cartCount').textContent = totalQty;
+        }
+
+        function updateCartQty(key, delta) {
+            const idx = cart.findIndex(c => c.key === key);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function openCartModal() {
+            backToStep1();
+            renderCart();
+            if (currentProfile) {
+                if (!document.getElementById('custName').value) document.getElementById('custName').value = currentProfile.full_name || '';
+                if (!document.getElementById('custPhone').value) document.getElementById('custPhone').value = currentProfile.phone || '';
+                if (!document.getElementById('custEmail').value) document.getElementById('custEmail').value = currentProfile.email || '';
+            }
+            new bootstrap.Modal(document.getElementById('cartModal')).show();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsList');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-4 text-muted">Keranjang belanja masih kosong.</div>`;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="d-flex align-items-center justify-content-between border-bottom py-2">
+                        <div>
+                            <div class="fw-bold small">${item.name}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">Ukuran: ${item.size} • ${formatRp(item.price)}</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="updateCartQty('${item.key}', -1)">-</button>
+                            <span class="small fw-bold">${item.qty}</span>
+                            <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="updateCartQty('${item.key}', 1)">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            const discount = appliedPromo ? Math.round(subtotal * (appliedPromo.discount_percent / 100)) : 0;
+            const total = Math.max(0, subtotal - discount);
+
+            document.getElementById('summarySubtotal').textContent = formatRp(subtotal);
+            document.getElementById('summaryDiscount').textContent = `- ${formatRp(discount)}`;
+            document.getElementById('summaryTotal').textContent = formatRp(total);
+            return { subtotal, discount, total };
+        }
+
+        async function applyPromoCode() {
+            const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+            const fb = document.getElementById('promoFeedback');
+            if (!code) return;
+
+            const { data } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).maybeSingle();
+            if (!data) {
+                appliedPromo = null;
+                fb.className = 'mt-1 d-block text-danger small';
+                fb.textContent = 'Kode promo tidak valid atau sudah tidak aktif.';
+            } else {
+                appliedPromo = data;
+                fb.className = 'mt-1 d-block text-success small fw-bold';
+                fb.textContent = `Kode ${data.code} diterapkan! Diskon ${data.discount_percent}%.`;
+            }
+            calculateTotals();
+        }
+
+        // METODE PEMBAYARAN & STEP CHECKOUT
+        async function loadPaymentMethods() {
+            const { data } = await sb.from('payment_methods').select('*').eq('is_active', true).order('created_at', { ascending: true });
+            paymentMethods = data || [];
+        }
+
+        function goToStep2() {
+            if (cart.length === 0) return alert('Keranjang belanja Anda masih kosong.');
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            if (!name || !phone || !address) {
+                return alert('Mohon lengkapi Nama, Nomor WhatsApp, dan Alamat Pengiriman.');
+            }
+
+            document.getElementById('checkoutStep1').classList.add('d-none');
+            document.getElementById('checkoutStep2').classList.remove('d-none');
+            document.getElementById('checkoutStep3').classList.add('d-none');
+
+            document.getElementById('stepBadge1').className = 'text-muted';
+            document.getElementById('stepBadge2').className = 'text-accent';
+            document.getElementById('stepBadge3').className = 'text-muted';
+
+            renderPaymentOptions();
+        }
+
+        function backToStep1() {
+            document.getElementById('checkoutStep1').classList.remove('d-none');
+            document.getElementById('checkoutStep2').classList.add('d-none');
+            document.getElementById('checkoutStep3').classList.add('d-none');
+
+            document.getElementById('stepBadge1').className = 'text-accent';
+            document.getElementById('stepBadge2').className = 'text-muted';
+            document.getElementById('stepBadge3').className = 'text-muted';
+        }
+
+        function renderPaymentOptions() {
+            const container = document.getElementById('paymentMethodsContainer');
+            if (paymentMethods.length === 0) {
+                container.innerHTML = `<div class="alert alert-warning small">Belum ada metode pembayaran aktif yang diatur admin.</div>`;
+                return;
+            }
+            container.innerHTML = paymentMethods.map(pm => `
+                <div class="border rounded-3 p-3 cursor-pointer payment-option-card" style="cursor:pointer;" onclick="selectPaymentMethod('${pm.id}')">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-dark text-uppercase me-1">${pm.type}</span>
+                            <strong class="small">${pm.provider_name}</strong>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectPaymentMethod(id) {
+            selectedPayment = paymentMethods.find(p => p.id === id);
+            if (!selectedPayment) return;
+            const { total } = calculateTotals();
+            const box = document.getElementById('selectedPaymentDetail');
+            box.classList.remove('d-none');
+            box.innerHTML = `
+                <h6 class="fw-bold mb-1">${selectedPayment.provider_name}</h6>
+                <div class="small mb-2">Total Transfer: <strong class="text-accent fs-6">${formatRp(total)}</strong></div>
+                ${selectedPayment.account_number ? `<div class="small">Nomor Rekening / Tujuan: <strong>${selectedPayment.account_number}</strong> (a.n. ${selectedPayment.account_holder || '-'})</div>` : ''}
+                ${selectedPayment.qris_image_url ? `<div class="text-center my-2"><img src="${selectedPayment.qris_image_url}" alt="QRIS" class="img-fluid rounded border" style="max-height:240px;"></div>` : ''}
+                ${selectedPayment.instructions ? `<div class="small text-muted mt-1">${selectedPayment.instructions}</div>` : ''}
+            `;
+        }
+
+        async function submitOrderAndOpenWA() {
+            if (!selectedPayment) return alert('Silakan pilih salah satu metode pembayaran terlebih dahulu.');
+            const btn = document.getElementById('btnConfirmPaid');
+            btn.disabled = true;
+            btn.textContent = 'Memproses Pesanan...';
+
+            const { subtotal, discount, total } = calculateTotals();
+            const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+            const custName = document.getElementById('custName').value.trim();
+            const custPhone = document.getElementById('custPhone').value.trim();
+            const custEmail = document.getElementById('custEmail').value.trim();
+            const custAddress = document.getElementById('custAddress').value.trim();
+
+            const payload = {
+                order_code: orderCode,
+                user_id: currentUser ? currentUser.id : null,
+                customer_name: custName,
+                customer_email: custEmail,
+                customer_phone: custPhone,
+                shipping_address: custAddress,
+                items: cart,
+                subtotal,
+                discount_amount: discount,
+                promo_code: appliedPromo ? appliedPromo.code : '',
+                total_amount: total,
+                payment_method_name: selectedPayment.provider_name,
+                payment_details: selectedPayment.account_number || 'QRIS',
+                status: 'Menunggu Verifikasi Pembayaran'
+            };
+
+            const { error } = await sb.from('orders').insert([payload]);
+            btn.disabled = false;
+            btn.textContent = 'Sudah Bayar & Konfirmasi WA';
+
+            if (error) {
+                return alert('Gagal menyimpan pesanan: ' + error.message);
+            }
+
+            // Susun pesan WhatsApp
+            const itemsText = cart.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${formatRp(i.price * i.qty)}`).join('\n');
+            const waMsg = `Halo *${storeSettings.store_name}*, saya sudah melakukan pembayaran pesanan:%0A%0A` +
+                `*Kode Pesanan:* ${orderCode}%0A` +
+                `*Nama:* ${encodeURIComponent(custName)}%0A` +
+                `*No. WA:* ${encodeURIComponent(custPhone)}%0A` +
+                `*Alamat:* ${encodeURIComponent(custAddress)}%0A%0A` +
+                `*Detail Produk:*%0A${encodeURIComponent(itemsText)}%0A%0A` +
+                `*Metode Bayar:* ${encodeURIComponent(selectedPayment.provider_name)}%0A` +
+                `*Total Bayar:* ${encodeURIComponent(formatRp(total))}%0A%0A` +
+                `Mohon segera diproses. Terima kasih!`;
+
+            let adminWa = (storeSettings.whatsapp_number || '6281234567890').replace(/[^0-9]/g, '');
+            if (adminWa.startsWith('0')) adminWa = '62' + adminWa.slice(1);
+            const waUrl = `https://wa.me/${adminWa}?text=${waMsg}`;
+
+            // Kosongkan keranjang
+            cart = [];
+            saveCart();
+
+            // Tampilkan Step 3
+            document.getElementById('checkoutStep2').classList.add('d-none');
+            document.getElementById('checkoutStep3').classList.remove('d-none');
+            document.getElementById('stepBadge2').className = 'text-muted';
+            document.getElementById('stepBadge3').className = 'text-success';
+            document.getElementById('finalOrderCode').textContent = orderCode;
+            document.getElementById('manualWaLink').href = waUrl;
+
+            window.open(waUrl, '_blank');
+        }
+
+        // LACAK PESANAN
+        function openTrackOrderModal() {
+            document.getElementById('trackResultsArea').innerHTML = '';
+            new bootstrap.Modal(document.getElementById('trackOrderModal')).show();
+        }
+
+        async function searchOrders() {
+            const q = document.getElementById('trackQueryInput').value.trim();
+            if (!q) return;
+            const area = document.getElementById('trackResultsArea');
+            area.innerHTML = `<div class="text-center small text-muted">Mencari pesanan...</div>`;
+
+            const { data, error } = await sb.from('orders')
+                .select('*')
+                .or(`order_code.ilike.%${q}%,customer_phone.ilike.%${q}%`)
+                .order('created_at', { ascending: false });
+
+            if (error || !data || data.length === 0) {
+                area.innerHTML = `<div class="alert alert-warning small">Pesanan tidak ditemukan. Periksa kembali kode pesanan atau nomor WhatsApp Anda.</div>`;
+                return;
+            }
+
+            area.innerHTML = data.map(o => `
+                <div class="card border p-3 mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold text-accent">${o.order_code}</span>
+                        <span class="badge bg-dark">${o.status}</span>
+                    </div>
+                    <div class="small text-muted mb-1">Penerima: ${o.customer_name} • ${new Date(o.created_at).toLocaleDateString('id-ID')}</div>
+                    <div class="small fw-bold">Total: ${formatRp(o.total_amount)} (${o.payment_method_name})</div>
+                    ${o.admin_note ? `<div class="small text-info mt-1"><i class="bi bi-info-circle me-1"></i>Catatan Admin: ${o.admin_note}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // AUTENTIKASI PELANGGAN
+        async function checkUserSession() {
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) return;
+            currentUser = session.user;
+            const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+            currentProfile = prof;
+
+            const navArea = document.getElementById('authNavArea');
+            navArea.innerHTML = `
+                <div class="dropdown">
+                    <button class="btn btn-dark btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-check me-1"></i> ${prof?.full_name || 'Akun'}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        ${(prof?.role === 'admin' || prof?.role === 'owner') ? `<li><a class="dropdown-item fw-bold text-accent" href="admin.html"><i class="bi bi-speedometer2 me-1"></i>Dashboard Admin</a></li><li><hr class="dropdown-divider"></li>` : ''}
+                        <li><button class="dropdown-item text-danger" onclick="logoutCustomer()">Keluar</button></li>
+                    </ul>
+                </div>
+            `;
+
+            if (prof && prof.must_change_password) {
+                openAuthModal();
+                document.getElementById('authFormsWrapper').classList.add('d-none');
+                document.getElementById('forceChangePassForm').classList.remove('d-none');
+            }
+        }
+
+        function openAuthModal() {
+            document.getElementById('authFormsWrapper').classList.remove('d-none');
+            document.getElementById('forceChangePassForm').classList.add('d-none');
+            new bootstrap.Modal(document.getElementById('authModal')).show();
+        }
+
+        function switchAuthTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('tabLoginBtn').classList.add('active');
+                document.getElementById('tabRegBtn').classList.remove('active');
+                document.getElementById('loginForm').classList.remove('d-none');
+                document.getElementById('registerForm').classList.add('d-none');
+            } else {
+                document.getElementById('tabRegBtn').classList.add('active');
+                document.getElementById('tabLoginBtn').classList.remove('active');
+                document.getElementById('registerForm').classList.remove('d-none');
+                document.getElementById('loginForm').classList.add('d-none');
+            }
+        }
+
+        async function handleCustomerLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) return alert('Login gagal: ' + error.message);
+            bootstrap.Modal.getInstance(document.getElementById('authModal')).hide();
+            await checkUserSession();
+        }
+
+        async function handleCustomerRegister(e) {
+            e.preventDefault();
+            const full_name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            const { error } = await sb.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name, phone, plain_password: password } }
+            });
+            if (error) return alert('Pendaftaran gagal: ' + error.message);
+            alert('Pendaftaran berhasil! Silakan masuk menggunakan akun Anda.');
+            switchAuthTab('login');
+        }
+
+        async function handleForcePasswordChange(e) {
+            e.preventDefault();
+            const newPassword = document.getElementById('newCustomerPassword').value;
+            const { error } = await sb.auth.updateUser({ password: newPassword });
+            if (error) return alert('Gagal memperbarui password: ' + error.message);
+
+            await sb.from('profiles').update({
+                plain_password: newPassword,
+                must_change_password: false
+            }).eq('id', currentUser.id);
+
+            alert('Password baru berhasil disimpan!');
+            bootstrap.Modal.getInstance(document.getElementById('authModal')).hide();
+            await checkUserSession();
+        }
+
+        async function logoutCustomer() {
+            await sb.auth.signOut();
+            location.reload();
+        }
+    </script>
+</body>
+</html>
