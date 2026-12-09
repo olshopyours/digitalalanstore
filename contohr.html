@@ -661,9 +661,20 @@ function renderProducts(){
         </div>
         <div class="price">${formatRp(p.price)} ${p.old_price > p.price ? `<small>${formatRp(p.old_price)}</small>` : ''}</div>
       </div>
-      <button onclick="${outOfStock ? '' : `addProductToCart(${p.id})`}" ${outOfStock?'disabled':''} style="background:${outOfStock?'#9CA3AF':(inCart?'#16A34A':'var(--dark)')};color:#fff;border:none;padding:10px 14px;border-radius:999px;font-weight:800;cursor:${outOfStock?'not-allowed':'pointer'};width:100%;font-size:12.5px">
-        ${outOfStock ? '🚫 Stok Habis' : (inCart ? `✅ Di Keranjang (${inCart.qty}) +1` : '🛒 Tambah ke Keranjang')}
-      </button>
+      ${outOfStock ? `
+        <button disabled style="background:#9CA3AF;color:#fff;border:none;padding:10px 14px;border-radius:999px;font-weight:800;cursor:not-allowed;width:100%;font-size:12.5px">
+          🚫 Stok Habis
+        </button>
+      ` : `
+        <div style="display:flex;gap:6px;width:100%">
+          <button onclick="addProductToCart(${p.id})" style="flex:1;background:${inCart?'#16A34A':'#F3F4F6'};color:${inCart?'#fff':'var(--dark)'};border:1.5px solid ${inCart?'#16A34A':'#E5E7EB'};padding:9px 8px;border-radius:999px;font-weight:800;cursor:pointer;font-size:11.5px">
+            ${inCart ? `✅ (${inCart.qty}) +1` : '🛒 + Keranjang'}
+          </button>
+          <button onclick="buyNowDirect(${p.id})" style="flex:1.25;background:var(--red);color:#fff;border:none;padding:9px 10px;border-radius:999px;font-weight:800;cursor:pointer;font-size:11.5px;box-shadow:0 3px 10px rgba(0,0,0,.12)">
+            ⚡ Beli Langsung
+          </button>
+        </div>
+      `}
     </div>`;
   }).join('');
 }
@@ -701,7 +712,8 @@ function renderWishlist(){
         <b style="color:var(--red)">${formatRp(p.price)}</b>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <button onclick="addProductToCart(${p.id});toggleWishlist(false)" style="background:var(--dark);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">+ Keranjang</button>
+        <button onclick="toggleWishlist(false);buyNowDirect(${p.id})" style="background:var(--red);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">⚡ Checkout</button>
+        <button onclick="addProductToCart(${p.id})" style="background:var(--dark);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">+ Keranjang</button>
         <button onclick="toggleWishlistItem(${p.id})" style="background:#FEE2E2;color:#DC2626;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">Hapus</button>
       </div>
     </div>
@@ -733,6 +745,28 @@ function addProductToCart(id){
   saveBrowserState();
   renderProducts();
   updateCart();
+}
+
+function buyNowDirect(id){
+  if(!validUser){
+    showToast('⚠️ Cek username Roblox dulu di Langkah 1! Biar gak salah kirim.');
+    const inp = document.getElementById('usernameInput');
+    inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    inp.focus();
+    inp.style.borderColor = '#EF4444';
+    return;
+  }
+  const prod = allProducts.find(p => p.id === id);
+  if(!prod || Number(prod.stock) <= 0) return;
+
+  const idx = cart.findIndex(c => c.id === id);
+  if(idx < 0){
+    cart.push({id: prod.id, name: prod.name, icon: prod.icon, image_url: prod.image_url, description: prod.description, price: prod.price, qty: 1});
+    saveBrowserState();
+    renderProducts();
+    updateCart();
+  }
+  openCheckoutStep1();
 }
 
 function changeCartQty(idx, delta){
