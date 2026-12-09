@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARMYTIX - Official Concert Ticket Partner</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -289,8 +288,8 @@
 <!-- TOP BAR INFINITY LOOP -->
 <div class="topbar">
   <div class="marquee-track" id="marqueeTrack">
-    <div class="marquee-item">💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo dari Admin • Cicilan 0% 3x</div>
-    <div class="marquee-item">💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo dari Admin • Cicilan 0% 3x</div>
+    <div class="marquee-item">💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo ARMY10 • Cicilan 0% 3x</div>
+    <div class="marquee-item">💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo ARMY10 • Cicilan 0% 3x</div>
   </div>
 </div>
 
@@ -399,10 +398,10 @@
     <div>
       <h4>Kontak Admin</h4>
       <a href="#" id="footerWaLink" target="_blank">WhatsApp Admin Official</a>
-      <a href="admin.html">Portal Admin</a>
+      <a href="#concert">Katalog Konser</a>
     </div>
   </div>
-  <p style="text-align:center;margin-top:30px;color:#64748B;font-size:12px">© 2026 Official Ticketing System • Powered by Supabase</p>
+  <p style="text-align:center;margin-top:30px;color:#64748B;font-size:12px">© 2026 ARMYTIX Official Ticketing System</p>
 </footer>
 
 <!-- MODAL PILIH KATEGORI TIKET -->
@@ -637,36 +636,165 @@
 
 <script>
 // ============================================================================
-// KONFIGURASI SUPABASE
+// STANDALONE STORAGE & DATA BAWAAN (TANPA SUPABASE / ADMIN.HTML)
 // ============================================================================
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
-// Isi SUPABASE_URL dan SUPABASE_ANON_KEY di atas sesuai project Supabase Anda.
-const _noopChain = {
-  select: () => _noopChain,
-  insert: () => _noopChain,
-  update: () => _noopChain,
-  delete: () => _noopChain,
-  eq: () => _noopChain,
-  in: () => _noopChain,
-  or: () => _noopChain,
-  order: () => _noopChain,
-  single: () => Promise.resolve({ data: null, error: { message: 'Supabase belum dikonfigurasi' } }),
-  then: (resolve) => resolve({ data: [], error: { message: 'Supabase belum dikonfigurasi' } })
-};
-const sb = (SUPABASE_URL && SUPABASE_ANON_KEY)
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : {
-      from: () => _noopChain,
-      rpc: () => Promise.resolve({ data: { success: false, message: 'Supabase belum dikonfigurasi' }, error: { message: 'Supabase belum dikonfigurasi' } })
-    };
+const DEFAULT_PRODUCTS = [
+  {
+    id: 1,
+    name: "BTS - Permission To Dance in Jakarta Day 1",
+    category: "jakarta",
+    location: "Gelora Bung Karno, Jakarta",
+    event_date: "14 Nov 2026",
+    price: 1250000,
+    strike_price: 1750000,
+    stock: 23,
+    rating: 4.9,
+    description: "Hari pertama, opening paling pecah!",
+    emoji: "💜🎤",
+    tag: "HOT",
+    is_active: true,
+    ticket_tiers: [
+      { name: "CAT 4 (Tribune)", price: 1250000, desc: "Akses tribun reguler Day 1" },
+      { name: "CAT 2 (Festival)", price: 2250000, desc: "Standing area dekat panggung" },
+      { name: "VIP Soundcheck", price: 3850000, desc: "Termasuk sesi Soundcheck & Lanyard Eksklusif" }
+    ]
+  },
+  {
+    id: 2,
+    name: "BTS - Permission To Dance in Jakarta Day 2",
+    category: "jakarta",
+    location: "Gelora Bung Karno, Jakarta",
+    event_date: "15 Nov 2026",
+    price: 1250000,
+    strike_price: 1750000,
+    stock: 148,
+    rating: 5.0,
+    description: "Day 2 biasanya ada surprise song!",
+    emoji: "💜🌙",
+    tag: "BEST SELLER",
+    is_active: true,
+    ticket_tiers: [
+      { name: "CAT 4 (Tribune)", price: 1250000, desc: "Akses tribun reguler Day 2" },
+      { name: "CAT 2 (Festival)", price: 2250000, desc: "Standing area dekat panggung" },
+      { name: "VIP Soundcheck", price: 3850000, desc: "Termasuk sesi Soundcheck & Lanyard Eksklusif" }
+    ]
+  },
+  {
+    id: 3,
+    name: "BTS - Yet To Come in Seoul",
+    category: "seoul",
+    location: "Busan Asiad Stadium, Seoul",
+    event_date: "21 Mar 2026",
+    price: 2100000,
+    strike_price: 2600000,
+    stock: 89,
+    rating: 4.9,
+    description: "Konser di kampung halaman BTS.",
+    emoji: "🇰🇷🎆",
+    tag: "OFFICIAL",
+    is_active: true,
+    ticket_tiers: [
+      { name: "General R-Seat", price: 2100000, desc: "Kursi bernomor zona R" },
+      { name: "VIP Standing", price: 3600000, desc: "Area depan main stage + Soundcheck" }
+    ]
+  },
+  {
+    id: 4,
+    name: "BTS - Fanmeet in Tokyo",
+    category: "tokyo",
+    location: "Tokyo Dome, Tokyo",
+    event_date: "05 Apr 2026",
+    price: 1850000,
+    strike_price: 2200000,
+    stock: 12,
+    rating: 4.9,
+    description: "Fanmeet + hi-touch, super intim.",
+    emoji: "🇯🇵💌",
+    tag: "LIMITED",
+    is_active: true,
+    ticket_tiers: [
+      { name: "Regular Dome Seat", price: 1850000, desc: "Kursi resmi Tokyo Dome" },
+      { name: "VIP Hi-Touch", price: 3200000, desc: "Kursi baris depan + sesi Hi-Touch" }
+    ]
+  },
+  {
+    id: 5,
+    name: "BTS - Online Concert Global",
+    category: "online",
+    location: "Online via Weverse",
+    event_date: "20 Des 2026",
+    price: 350000,
+    strike_price: 550000,
+    stock: 999,
+    rating: 4.8,
+    description: "Nonton dari rumah, bisa replay 7 hari.",
+    emoji: "💻💜",
+    tag: "MURAH",
+    is_active: true,
+    ticket_tiers: [
+      { name: "HD Single-View", price: 350000, desc: "Streaming HD 1 layar + Replay 7 hari" },
+      { name: "4K Multi-View (6 Cam)", price: 550000, desc: "Streaming 4K 6 kamera anggota + Replay" }
+    ]
+  },
+  {
+    id: 6,
+    name: "BTS - ARMY Day Special Jakarta",
+    category: "jakarta",
+    location: "ICE BSD, Tangerang",
+    event_date: "09 Jun 2026",
+    price: 850000,
+    strike_price: 1100000,
+    stock: 210,
+    rating: 5.0,
+    description: "Spesial ulang tahun ARMY, banyak games.",
+    emoji: "🎂💜",
+    tag: "NEW",
+    is_active: true,
+    ticket_tiers: [
+      { name: "Festival ARMY", price: 850000, desc: "Akses penuh acara & photobooth" },
+      { name: "VIP Anniversary", price: 1500000, desc: "Merchandise kit eksklusif + kursi depan" }
+    ]
+  }
+];
+
+const DEFAULT_PAYMENTS = [
+  {
+    id: 1,
+    type: "QRIS",
+    provider_name: "QRIS All Payment (Dana / GoPay / OVO / BCA / Mandiri)",
+    account_number: "ID1026008899123",
+    account_holder: "ARMYTIX OFFICIAL",
+    instructions: "Scan kode QRIS atau bayar melalui e-wallet/mobile banking pilihan Anda, lalu klik Sudah Bayar."
+  },
+  {
+    id: 2,
+    type: "Transfer Bank",
+    provider_name: "Bank BCA",
+    account_number: "8830123456",
+    account_holder: "ARMYTIX INDONESIA",
+    instructions: "Transfer tepat sesuai total tagihan ke rekening BCA di atas, lalu klik Sudah Bayar."
+  },
+  {
+    id: 3,
+    type: "DANA / E-Wallet",
+    provider_name: "DANA & GoPay",
+    account_number: "081234567890",
+    account_holder: "ARMYTIX OFFICIAL",
+    instructions: "Kirim saldo sesuai nominal tagihan, simpan bukti transfer, lalu klik Sudah Bayar."
+  }
+];
+
+const DEFAULT_PROMOS = [
+  { code: "ARMY10", discount_percent: 10, is_active: true },
+  { code: "BORAHAE10", discount_percent: 10, is_active: true }
+];
 
 // ============================================================================
 // STATE APLIKASI
 // ============================================================================
 let storeSettings = {
   store_name: 'ARMYTIX',
-  announcement_text: '💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo dari Admin • Cicilan 0% 3x',
+  announcement_text: '💜 FREE LIGHTSTICK RENTAL untuk 100 pembeli pertama • Gunakan Kode Promo ARMY10 (Diskon 10%) • Cicilan 0% 3x',
   primary_color: '#FF4D8D',
   secondary_color: '#FFF0F5',
   bg_color: '#FFFFFF',
@@ -674,18 +802,23 @@ let storeSettings = {
   site_words: {}
 };
 
-let products = [];
-let paymentMethods = [];
+let products = JSON.parse(localStorage.getItem('armytix_products') || 'null') || DEFAULT_PRODUCTS;
+if(!localStorage.getItem('armytix_products')){
+  localStorage.setItem('armytix_products', JSON.stringify(products));
+}
+let paymentMethods = DEFAULT_PAYMENTS;
 let currentFilter = 'all';
 let cart = JSON.parse(localStorage.getItem('armytix_cart') || '[]');
 let wishlist = JSON.parse(localStorage.getItem('armytix_wishlist') || '[]');
 let currentUser = JSON.parse(localStorage.getItem('armytix_user') || 'null');
+let localUsers = JSON.parse(localStorage.getItem('armytix_users_db') || '[]');
+let localOrders = JSON.parse(localStorage.getItem('armytix_orders_db') || '[]');
 let pendingForceUser = null;
 
 let selectedProduct = null;
 let selectedTier = null;
 let modalQty = 1;
-let activePromo = null; // { code, discount_percent }
+let activePromo = null;
 
 let activeCheckoutOrder = null;
 let selectedPaymentMethod = null;
@@ -699,86 +832,24 @@ function showToast(msg){
 }
 
 // ============================================================================
-// INISIALISASI DATA DARI SUPABASE
+// INISIALISASI DATA LOKAL
 // ============================================================================
-async function initApp(){
+function initApp(){
   updateAuthUI();
   updateCartUI();
   updateWishlistUI();
-  await Promise.all([
-    loadStoreSettings(),
-    loadProducts(),
-    loadPaymentMethods()
-  ]);
-}
-
-async function loadStoreSettings(){
-  try {
-    const { data, error } = await (sb ? sb.from('store_settings').select('*').eq('id', 1).single();
-    if(data){
-      storeSettings = data;
-      // Terapkan Warna & Tema
-      document.documentElement.style.setProperty('--primary', data.primary_color || '#FF4D8D');
-      document.documentElement.style.setProperty('--secondary', data.secondary_color || '#FFF0F5');
-      document.documentElement.style.setProperty('--bg', data.bg_color || '#FFFFFF');
-      document.documentElement.style.setProperty('--border', data.secondary_color || '#FFE0EA');
-
-      if(data.bg_image_url){
-        document.body.style.backgroundImage = `url('${data.bg_image_url}')`;
-      } else {
-        document.body.style.backgroundImage = 'none';
-      }
-
-      // Nama Toko & Logo
-      const sName = data.store_name || 'ARMYTIX';
-      document.title = `${sName} - Official Concert Ticket`;
-      document.getElementById('storeNameText').innerHTML = `${sName} 💜`;
-      document.getElementById('footerStoreName').textContent = sName;
-      if(data.logo_url){
-        const img = document.getElementById('storeLogoImg');
-        img.src = data.logo_url;
-        img.style.display = 'block';
-      }
-
-      // Top Bar Infinity Marquee
-      const ann = data.announcement_text || '';
-      document.getElementById('marqueeTrack').innerHTML = `
-        <div class="marquee-item">${ann}</div>
-        <div class="marquee-item">${ann}</div>
-        <div class="marquee-item">${ann}</div>
-      `;
-
-      // Word Website Dinamis
-      const w = data.site_words || {};
-      if(w.hero_badge) document.getElementById('wordHeroBadge').textContent = w.hero_badge;
-      if(w.hero_title) document.getElementById('wordHeroTitle').textContent = w.hero_title;
-      if(w.hero_subtitle) document.getElementById('wordHeroSubtitle').textContent = w.hero_subtitle;
-      if(w.hero_cta) document.getElementById('wordHeroCta').textContent = w.hero_cta;
-      if(w.section_title) document.getElementById('wordSectionTitle').textContent = w.section_title;
-      if(w.section_subtitle) document.getElementById('wordSectionSubtitle').textContent = w.section_subtitle;
-      if(w.footer_desc) document.getElementById('wordFooterDesc').textContent = w.footer_desc;
-
-      // WhatsApp Link Footer
-      const waList = Array.isArray(data.wa_numbers) ? data.wa_numbers : ['6281234567890'];
-      if(waList.length > 0){
-        document.getElementById('footerWaLink').href = `https://wa.me/${waList[0]}`;
-      }
-    }
-  } catch(e){ console.error('Settings error:', e); }
-}
-
-async function loadProducts(){
-  const { data, error } = await (sb ? sb.from('products').select('*').eq('is_active', true).order('id', {ascending: true});
-  if(data){
-    products = data;
-    buildCategoryButtons();
-    renderConcerts();
+  buildCategoryButtons();
+  renderConcerts();
+  const waList = storeSettings.wa_numbers;
+  if(waList && waList.length > 0){
+    document.getElementById('footerWaLink').href = `https://wa.me/${waList[0]}`;
   }
 }
 
-async function loadPaymentMethods(){
-  const { data } = await (sb ? sb.from('payment_methods').select('*').eq('is_active', true).order('id', {ascending: true});
-  if(data) paymentMethods = data;
+function loadProducts(){
+  products = JSON.parse(localStorage.getItem('armytix_products') || 'null') || DEFAULT_PRODUCTS;
+  buildCategoryButtons();
+  renderConcerts();
 }
 
 function buildCategoryButtons(){
@@ -1048,22 +1119,17 @@ function toggleCart(open){
 // ============================================================================
 // KODE PROMO DARI SUPABASE (DISKON 10%)
 // ============================================================================
-async function applyPromo(){
+function applyPromo(){
   const code = document.getElementById('promoInput').value.trim().toUpperCase();
   if(!code){ showToast('Masukkan kode promo terlebih dahulu'); return; }
 
-  const { data, error } = await (sb ? sb.from('promo_codes')
-    .select('*')
-    .eq('code', code)
-    .eq('is_active', true)
-    .single();
-
-  if(data){
-    activePromo = data;
-    showToast(`🎉 Kode promo ${data.code} aktif! Diskon ${data.discount_percent}%`);
+  const found = DEFAULT_PROMOS.find(p => p.code === code && p.is_active);
+  if(found){
+    activePromo = found;
+    showToast(`🎉 Kode promo ${found.code} aktif! Diskon ${found.discount_percent}%`);
   } else {
     activePromo = null;
-    showToast('❌ Kode promo tidak valid atau sudah tidak aktif');
+    showToast('❌ Kode promo tidak valid (Coba: ARMY10)');
   }
   updateCartUI();
 }
@@ -1153,20 +1219,22 @@ async function proceedToPaymentStep(){
     order_status: 'Menunggu Pembayaran'
   };
 
-  const { data, error } = await (sb ? sb.from('orders').insert([orderPayload]).select().single();
-  if(error){
-    showToast('❌ Gagal membuat pesanan: ' + error.message);
-    return;
-  }
+  const data = {
+    id: Date.now(),
+    created_at: new Date().toISOString(),
+    ...orderPayload
+  };
+  localOrders.unshift(data);
+  localStorage.setItem('armytix_orders_db', JSON.stringify(localOrders));
 
-  // Kurangi stok produk di database
+  // Kurangi stok produk tersimpan
   for(const item of cart){
     const prod = products.find(p => p.id === item.product_id);
     if(prod){
-      const newStock = Math.max(0, prod.stock - item.qty);
-      await (sb ? sb.from('products').update({ stock: newStock }).eq('id', prod.id);
+      prod.stock = Math.max(0, prod.stock - item.qty);
     }
   }
+  localStorage.setItem('armytix_products', JSON.stringify(products));
 
   // Simpan kode unik ke localStorage agar mudah diakses pelanggan
   const savedCodes = JSON.parse(localStorage.getItem('armytix_unique_codes') || '[]');
@@ -1216,8 +1284,12 @@ async function selectPayMethod(id, el){
 
   if(activeCheckoutOrder && selectedPaymentMethod){
     const label = `${selectedPaymentMethod.type} - ${selectedPaymentMethod.provider_name}`;
-    await (sb ? sb.from('orders').update({ payment_method: label }).eq('id', activeCheckoutOrder.id);
     activeCheckoutOrder.payment_method = label;
+    const idx = localOrders.findIndex(o => o.id === activeCheckoutOrder.id);
+    if(idx >= 0){
+      localOrders[idx].payment_method = label;
+      localStorage.setItem('armytix_orders_db', JSON.stringify(localOrders));
+    }
   }
 }
 
@@ -1241,11 +1313,14 @@ function showPaymentDetail(pm){
 async function confirmAlreadyPaid(){
   if(!activeCheckoutOrder) return;
 
-  // Update status pembayaran di Supabase
-  await (sb ? sb.from('orders').update({
-    payment_status: 'Menunggu Verifikasi Admin',
-    order_status: 'Diproses'
-  }).eq('id', activeCheckoutOrder.id);
+  // Update status pembayaran secara lokal
+  activeCheckoutOrder.payment_status = 'Menunggu Verifikasi Admin';
+  activeCheckoutOrder.order_status = 'Diproses';
+  const ordIdx = localOrders.findIndex(o => o.id === activeCheckoutOrder.id);
+  if(ordIdx >= 0){
+    localOrders[ordIdx] = activeCheckoutOrder;
+    localStorage.setItem('armytix_orders_db', JSON.stringify(localOrders));
+  }
 
   // 1. Generate & Download PDF Invoice otomatis sebagai lampiran/bukti untuk pelanggan
   generateInvoicePDF(activeCheckoutOrder);
@@ -1417,9 +1492,9 @@ function switchAuthTab(tab){
   document.getElementById('authTitle').textContent = tab==='login' ? 'Masuk Akun Pelanggan' : 'Registrasi Akun Baru';
 }
 
-async function handleRegister(){
+function handleRegister(){
   const full_name = document.getElementById('regName').value.trim();
-  const email = document.getElementById('regEmail').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
   const phone = document.getElementById('regPhone').value.trim();
   const password = document.getElementById('regPass').value;
 
@@ -1428,27 +1503,31 @@ async function handleRegister(){
     return;
   }
 
-  const { data, error } = await sb.rpc('register_customer', {
-    p_full_name: full_name,
-    p_email: email,
-    p_phone: phone,
-    p_password: password
-  });
-
-  if(error || !data.success){
-    showToast('❌ ' + (data?.message || error?.message || 'Gagal mendaftar'));
+  if(localUsers.some(u => u.email === email)){
+    showToast('❌ Email sudah terdaftar, silakan login');
     return;
   }
 
-  currentUser = data.user;
+  const newUser = {
+    id: 'USR-' + Date.now(),
+    full_name,
+    email,
+    phone,
+    password,
+    must_change_password: false
+  };
+  localUsers.push(newUser);
+  localStorage.setItem('armytix_users_db', JSON.stringify(localUsers));
+
+  currentUser = newUser;
   localStorage.setItem('armytix_user', JSON.stringify(currentUser));
   updateAuthUI();
   closeModal('authModal');
   showToast('🎉 Registrasi berhasil! Selamat datang, ' + currentUser.full_name);
 }
 
-async function handleLogin(){
-  const email = document.getElementById('loginEmail').value.trim();
+function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const password = document.getElementById('loginPass').value;
 
   if(!email || !password){
@@ -1456,24 +1535,9 @@ async function handleLogin(){
     return;
   }
 
-  const { data, error } = await sb.rpc('login_user', {
-    p_email: email,
-    p_password: password
-  });
-
-  if(error || !data.success){
-    showToast('❌ ' + (data?.message || 'Email atau password salah'));
-    return;
-  }
-
-  const user = data.user;
-  if(user.must_change_password){
-    pendingForceUser = user;
-    document.getElementById('authTabs').style.display = 'none';
-    document.getElementById('loginForm').style.display = 'none';
-    document.getElementById('registerForm').style.display = 'none';
-    document.getElementById('forceChangePassForm').style.display = 'block';
-    document.getElementById('authTitle').textContent = 'Wajib Ganti Password';
+  const user = localUsers.find(u => u.email === email && u.password === password);
+  if(!user){
+    showToast('❌ Email atau password salah');
     return;
   }
 
@@ -1484,18 +1548,11 @@ async function handleLogin(){
   showToast('✅ Berhasil login sebagai ' + currentUser.full_name);
 }
 
-async function submitForcedPassword(){
+function submitForcedPassword(){
   const newPass = document.getElementById('newForcedPass').value.trim();
   if(newPass.length < 4){ showToast('Password minimal 4 karakter'); return; }
-
-  const { error } = await sb.rpc('change_user_password', {
-    p_user_id: pendingForceUser.id,
-    p_new_password: newPass
-  });
-
-  if(error){ showToast('Gagal mengganti password'); return; }
-
   pendingForceUser.must_change_password = false;
+  pendingForceUser.password = newPass;
   currentUser = pendingForceUser;
   pendingForceUser = null;
   localStorage.setItem('armytix_user', JSON.stringify(currentUser));
@@ -1519,15 +1576,11 @@ function openTrackModal(){
   document.getElementById('trackModal').classList.add('open');
 }
 
-async function checkOrderStatus(){
+function checkOrderStatus(){
   const code = document.getElementById('trackOrderInput').value.trim().toUpperCase();
   if(!code){ showToast('Masukkan nomor pesanan!'); return; }
 
-  const { data } = await (sb ? sb.from('orders')
-    .select('*')
-    .or(`order_number.eq.${code},unique_access_code.eq.${code}`)
-    .single();
-
+  const data = localOrders.find(o => o.order_number === code || o.unique_access_code === code);
   const res = document.getElementById('trackResult');
   if(!data){
     res.innerHTML = `<div style="padding:14px;background:#FEF2F2;color:#DC2626;border-radius:12px;font-size:13px;font-weight:700">Pesanan dengan kode "${code}" tidak ditemukan.</div>`;
@@ -1537,16 +1590,12 @@ async function checkOrderStatus(){
   res.innerHTML = renderOrderDetailCard(data);
 }
 
-async function openMyAccountModal(){
+function openMyAccountModal(){
   document.getElementById('myAccountModal').classList.add('open');
   const box = document.getElementById('myAccountContent');
 
   if(currentUser){
-    const { data: orders } = await (sb ? sb.from('orders')
-      .select('*')
-      .or(`customer_id.eq.${currentUser.id},buyer_email.eq.${currentUser.email}`)
-      .order('created_at', {ascending: false});
-
+    const orders = localOrders.filter(o => o.customer_id === currentUser.id || (o.buyer_email || '').toLowerCase() === currentUser.email.toLowerCase());
     box.innerHTML = `
       <div style="border:1px solid var(--border);padding:14px;border-radius:14px;margin-bottom:14px">
         <h4 style="margin-bottom:6px">👤 Profil Pelanggan</h4>
@@ -1556,16 +1605,16 @@ async function openMyAccountModal(){
           No. HP/WA: <b>${currentUser.phone || '-'}</b>
         </div>
       </div>
-      <h4 style="margin-bottom:8px">🎟️ Riwayat Pesanan Saya (${orders ? orders.length : 0})</h4>
-      ${orders && orders.length > 0 ? orders.map(o => renderOrderDetailCard(o)).join('') : '<p style="font-size:13px;color:#888">Belum ada pesanan pada akun ini.</p>'}
+      <h4 style="margin-bottom:8px">🎟️ Riwayat Pesanan Saya (${orders.length})</h4>
+      ${orders.length > 0 ? orders.map(o => renderOrderDetailCard(o)).join('') : '<p style="font-size:13px;color:#888">Belum ada pesanan pada akun ini.</p>'}
     `;
   } else {
     const savedCodes = JSON.parse(localStorage.getItem('armytix_unique_codes') || '[]');
     if(savedCodes.length > 0){
-      const { data: orders } = await (sb ? sb.from('orders').select('*').in('unique_access_code', savedCodes).order('created_at', {ascending: false});
+      const orders = localOrders.filter(o => savedCodes.includes(o.unique_access_code));
       box.innerHTML = `
         <p style="font-size:12px;color:#666;margin-bottom:10px">Menampilkan pesanan berdasarkan Kode Unik tersimpan di browser ini:</p>
-        ${orders && orders.length > 0 ? orders.map(o => renderOrderDetailCard(o)).join('') : ''}
+        ${orders.length > 0 ? orders.map(o => renderOrderDetailCard(o)).join('') : ''}
       `;
     } else {
       box.innerHTML = `<p style="font-size:13px;color:#666;text-align:center;padding:20px">Silakan login atau masukkan <b>Kode Unik</b> yang Anda dapatkan saat checkout di kolom atas untuk melihat detail akun & pesanan Anda.</p>`;
@@ -1573,11 +1622,11 @@ async function openMyAccountModal(){
   }
 }
 
-async function lookupByUniqueCode(){
+function lookupByUniqueCode(){
   const uCode = document.getElementById('uniqueCodeInput').value.trim().toUpperCase();
   if(!uCode){ showToast('Masukkan Kode Unik!'); return; }
 
-  const { data } = await (sb ? sb.from('orders').select('*').eq('unique_access_code', uCode).single();
+  const data = localOrders.find(o => o.unique_access_code === uCode);
   const box = document.getElementById('myAccountContent');
   if(!data){
     box.innerHTML = `<div style="padding:14px;background:#FEF2F2;color:#DC2626;border-radius:12px;font-size:13px">Kode unik tidak ditemukan.</div>`;
