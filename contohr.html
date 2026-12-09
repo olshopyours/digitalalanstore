@@ -1423,6 +1423,8 @@ renderWishlist();
 updateCart();
 updateAuthUI();
 syncFromSupabase();
+document.addEventListener('visibilitychange', () => { if(!document.hidden) syncFromSupabase(); });
+window.addEventListener('focus', () => { syncFromSupabase(); });
 </script>
 </body>
 </html>

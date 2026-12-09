@@ -670,6 +670,7 @@ function applyPresetTheme(primary, secondary, bg){
 
 async function saveBrandSettings(){
   const payload = {
+    id: 1,
     store_name: document.getElementById('sStoreName').value.trim() || 'ROBUXSTORE',
     store_icon: document.getElementById('sStoreIcon').value.trim() || '🎮',
     topbar_text: document.getElementById('sTopbarText').value.trim(),
@@ -677,10 +678,16 @@ async function saveBrandSettings(){
     logo_url: document.getElementById('sLogoUrl').value.trim(),
     primary_color: document.getElementById('sPrimaryColor').value,
     secondary_color: document.getElementById('sSecondaryColor').value,
-    bg_color: document.getElementById('sBgColor').value
+    bg_color: document.getElementById('sBgColor').value,
+    updated_at: new Date().toISOString()
   };
-  await sb.from('rbx_v4_store_settings').update(payload).eq('id', 1);
-  loadSettings();
+  const { error } = await sb.from('rbx_v4_store_settings').upsert(payload, { onConflict: 'id' });
+  if(error){
+    alert('❌ Gagal menyimpan ke Supabase: ' + error.message);
+    return;
+  }
+  localStorage.setItem('rbx_v4_settings_cache', JSON.stringify(payload));
+  await loadSettings();
   showToast('✅ Logo, Nama Toko & Tema berhasil disimpan!');
 }
 
