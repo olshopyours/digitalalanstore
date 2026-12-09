@@ -9,7 +9,8 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   :root{--red:#E2231A;--dark:#121212;--grey:#6B7280;--bg:#F6F6F6;--green:#16A34A;--yellow:#FFC107;--marquee-speed:22s}
-  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--dark);background-size:cover;background-position:center;background-attachment:fixed}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--dark);background-size:cover;background-position:center;background-attachment:fixed;overflow-x:hidden}
+
   /* TOPBAR INFINITY LOOP */
   .topbar{background:var(--dark);color:#fff;padding:8px 0;font-size:12px;font-weight:700;overflow:hidden;white-space:nowrap;position:relative}
   .topbar-track{display:inline-flex;width:max-content;animation:marqueeLoop var(--marquee-speed) linear infinite}
@@ -18,19 +19,28 @@
   .topbar span{color:#FFD166}
   @keyframes marqueeLoop{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
+  /* HEADER & HIDE BAR MENU (COLLAPSIBLE TOP BAR NAV) */
   header{background:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:12px 0}
   .head{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-  .logo{font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .head-top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:220px}
+  .logo{font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
   .logo img{height:34px;width:34px;object-fit:contain;border-radius:8px}
   .logo i{color:var(--red);font-style:normal}
-  .search{flex:1;min-width:180px;max-width:340px;display:flex;background:#F1F1F1;border-radius:999px;padding:4px 4px 4px 14px}
+  .search{flex:1;min-width:180px;max-width:360px;display:flex;background:#F1F1F1;border-radius:999px;padding:4px 4px 4px 14px}
   .search input{flex:1;border:none;background:transparent;outline:none;font-family:inherit;font-size:13px;width:100%}
   .search button{background:var(--dark);color:#fff;border:none;padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:12px}
+
+  /* TOMBOL & PANEL HIDE BAR MENU */
+  .hidebar-toggle{background:var(--dark);color:#fff;border:none;padding:9px 14px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:.2s}
+  .hidebar-toggle:hover{opacity:.9}
+  .hidebar-toggle .mini-badge{background:var(--red);color:#fff;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:900}
+  .hidebar-menu{max-width:1100px;margin:0 auto;padding:0 16px;overflow:hidden;max-height:0;opacity:0;transition:max-height .32s ease, opacity .25s ease, padding .25s ease}
+  .hidebar-menu.open{max-height:240px;opacity:1;padding-top:12px;padding-bottom:4px;border-top:1px solid #F1F5F9;margin-top:10px}
   .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .nav-pill{background:#F3F4F6;color:var(--dark);border:none;padding:9px 13px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s;position:relative}
+  .nav-pill{background:#F3F4F6;color:var(--dark);border:none;padding:9px 14px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;position:relative}
   .nav-pill:hover{background:#E5E7EB}
   .nav-pill .badge-dot{background:var(--red);color:#fff;min-width:18px;height:18px;padding:0 5px;border-radius:999px;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
-  .cart-btn{background:var(--red);color:#fff;border:none;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer;position:relative;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+  .cart-btn{background:var(--red);color:#fff;border:none;padding:9px 16px;border-radius:999px;font-weight:800;cursor:pointer;position:relative;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
   .cart-btn span{background:#fff;color:var(--red);min-width:20px;height:20px;padding:0 5px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
 
   .wrap{max-width:1100px;margin:0 auto;padding:16px}
@@ -39,6 +49,7 @@
     .hero{grid-template-columns:1fr;padding:20px}
     .hero h1{font-size:28px}
     .search{order:3;max-width:100%;flex-basis:100%}
+    .head-top-row{flex-basis:100%}
   }
   .hero h1{font-size:38px;line-height:1.05}
   .hero h1 em{color:#FFD166;font-style:normal}
@@ -55,7 +66,7 @@
   /* CHECK USERNAME */
   .check-box{background:linear-gradient(135deg,#FFF7ED,#FFFBEB);border:2px dashed #F59E0B;border-radius:16px;padding:18px}
   .check-row{display:flex;gap:10px;flex-wrap:wrap}
-  .check-row input{flex:1;min-width:220px;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:16px;font-weight:700;outline:none;background:#fff}
+  .check-row input{flex:1;min-width:200px;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:16px;font-weight:700;outline:none;background:#fff}
   .check-row input:focus{border-color:var(--dark)}
   .check-row button{background:var(--dark);color:#fff;border:none;padding:14px 22px;border-radius:12px;font-weight:900;cursor:pointer}
   .check-row button:disabled{opacity:.5}
@@ -78,7 +89,7 @@
   .stock-filter{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
   .stock-filter select{padding:8px 12px;border-radius:999px;border:2px solid #eee;font-family:inherit;font-weight:700;background:#fff;outline:none}
 
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}}
   @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:450px){.grid{grid-template-columns:1fr}}
   .product{border:2px solid #eee;border-radius:16px;padding:16px;text-align:center;transition:.2s;position:relative;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
@@ -155,19 +166,28 @@
 
 <header>
   <div class="head">
-    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" id="brandLogo">
-      <span>ROBUX<i>STORE</i> 🎮</span>
+    <div class="head-top-row">
+      <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" id="brandLogo">
+        <span>ROBUX<i>STORE</i> 🎮</span>
+      </div>
+      <button class="hidebar-toggle" id="hidebarToggleBtn" onclick="toggleHideBar()" aria-expanded="false">
+        <span id="hidebarIcon">☰</span> Menu
+        <span class="mini-badge" id="menuTotalBadge">0</span>
+      </button>
     </div>
     <div class="search">
       <input id="searchInput" placeholder="Cari gamepass, gift card..." oninput="renderProducts()">
       <button onclick="renderProducts()">🔍 Cari</button>
     </div>
+  </div>
+  <!-- HIDE BAR MENU (COLLAPSIBLE) -->
+  <div class="hidebar-menu" id="hidebarMenu">
     <div class="nav-actions">
-      <button class="nav-pill" onclick="openModal('trackModal')">📦 Cek Pesanan</button>
-      <button class="nav-pill" onclick="openModal('myAccountModal')">🔑 Akun Saya</button>
-      <button class="nav-pill" id="authNavBtn" onclick="openAuthModal()">👤 Masuk / Daftar</button>
-      <button class="nav-pill" onclick="toggleWishlist(true)">❤️ <span class="badge-dot" id="wishCount">0</span></button>
-      <button class="cart-btn" onclick="toggleCart(true)">🛒 Keranjang <span id="cartCount">0</span></button>
+      <button class="nav-pill" onclick="openModal('trackModal');toggleHideBar(false)">📦 Cek Pesanan</button>
+      <button class="nav-pill" onclick="openModal('myAccountModal');toggleHideBar(false)">🔑 Akun Saya</button>
+      <button class="nav-pill" id="authNavBtn" onclick="openAuthModal();toggleHideBar(false)">👤 Masuk / Daftar</button>
+      <button class="nav-pill" onclick="toggleWishlist(true);toggleHideBar(false)">❤️ <span class="badge-dot" id="wishCount">0</span></button>
+      <button class="cart-btn" onclick="toggleCart(true);toggleHideBar(false)">🛒 Keranjang <span id="cartCount">0</span></button>
     </div>
   </div>
 </header>
@@ -299,12 +319,12 @@
   <div class="drawer-body" id="wishBody"></div>
 </div>
 
-<!-- CHECKOUT MODAL (2 TAHAP: TAHAP 1 DATA PEMBELI -> TAHAP 2 METODE PEMBAYARAN -> SUDAH BAYAR WA + EMAIL INVOICE) -->
+<!-- CHECKOUT MODAL -->
 <div class="modal" id="checkoutModal">
   <div class="modal-head">
     <div>
       <h3 style="font-size:17px">💳 Checkout Pesanan</h3>
-      <div style="display:flex;gap:6px;margin-top:6px">
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
         <span class="step-pill active" id="coStepPill1">1. Data Pembeli</span>
         <span class="step-pill" id="coStepPill2">2. Metode Pembayaran</span>
         <span class="step-pill" id="coStepPill3">3. Invoice & Konfirmasi</span>
@@ -313,7 +333,6 @@
     <button onclick="closeModal('checkoutModal')" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button>
   </div>
   <div class="modal-body">
-    <!-- STEP 1: DATA PEMBELI SAJA -->
     <div id="coStep1">
       <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:12px;border-radius:12px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
         <img id="coAvatarImg" src="" style="width:46px;height:46px;border-radius:50%;background:#fff;object-fit:cover">
@@ -344,7 +363,6 @@
       <button class="btn-primary" onclick="proceedToPaymentStep()">💳 Bayar Sekarang (Pilih Metode Pembayaran) →</button>
     </div>
 
-    <!-- STEP 2: METODE PEMBAYARAN (MUNCUL SETELAH KLIK BAYAR) -->
     <div id="coStep2" style="display:none">
       <div style="background:#FFFBEB;border:1px solid #FDE68A;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:12px">
         <b>Total yang harus dibayar:</b> <span style="color:var(--red);font-weight:900;font-size:16px" id="coStep2Total">Rp 0</span><br>
@@ -358,7 +376,6 @@
       </div>
     </div>
 
-    <!-- STEP 3: INVOICE & KODE UNIK AKUN SAYA -->
     <div id="coStep3" style="display:none;text-align:center">
       <div style="font-size:48px;margin-bottom:6px">🎉</div>
       <h3 style="font-size:18px;color:var(--green)">Pesanan & Invoice Berhasil Dibuat!</h3>
@@ -389,7 +406,7 @@
   </div>
 </div>
 
-<!-- MODAL AKUN SAYA (VIA KODE UNIK RANDOM SAAT PESANAN ATAU LOGIN) -->
+<!-- MODAL AKUN SAYA -->
 <div class="modal" id="myAccountModal">
   <div class="modal-head"><h3>🔑 Akun Saya & Riwayat Pesanan</h3><button onclick="closeModal('myAccountModal')" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
   <div class="modal-body">
@@ -440,13 +457,28 @@
 
 <script>
 // ============================================================================
-// KONFIGURASI SUPABASE (GANTI URL & ANON KEY SESUAI PROJECT SUPABASE ANDA)
+// KONFIGURASI SUPABASE & API KEY PUBLIK ROBLOX
 // ============================================================================
 const SUPABASE_URL = 'https://gchvsvygcotzvxfrdivh.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdjaHZzdnlnY290enZ4ZnJkaXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ3NjQ4NDUsImV4cCI6MjA4MDM0MDg0NX0.r9_2H-s1e2d3f4g5h6j7k8l9z0x1c2v3b4n5m6q7w8e';
+const ROBLOX_PUBLIC_API_KEY = 'yj1qQNP0Rkiftxq15C8OSfdrU4CjkFersk4R2dImKxL61zObZXlKaGJHY2lPaUpTVXpJMU5pSXNJbXRwWkNJNkluTnBaeTB5TURJeExUQTNMVEV6VkRFNE9qVXhPalE1V2lJc0luUjVjQ0k2SWtwWFZDSjkuZXlKaGRXUWlPaUpTYjJKc2IzaEpiblJsY201aGJDSXNJbWx6Y3lJNklrTnNiM1ZrUVhWMGFHVnVkR2xqWVhScGIyNVRaWEoyYVdObElpd2lZbUZ6WlVGd2FVdGxlU0k2SW5scU1YRlJUbEF3VW10cFpuUjRjVEUxUXpoUFUyWmtjbFUwUTJwclJtVnljMnMwVWpKa1NXMUxlRXcyTVhwUFlpSXNJbTkzYm1WeVNXUWlPaUk0TnpFeE9UazRNRFV3SWl3aVpYaHdJam94TnprMk9EUTJOalkxTENKcFlYUWlPakUzT1RZNE5ETXdOalVzSW01aVppSTZNVGM1TmpnME16QTJOWDAuaF9QUDlyd01Za0dJTk1DLVpydldtOXJBWl9XUUdsMG4tNHlUSm95TlVxN2t0NlN1ckpadWM1RmVlMVhqU2xjQ2FsMHA5MkhlWEZqMmRxbXdPa1p0NEE2WmY3TmVHYmJUb0cxQk91emhHcGFNeDY0OXJHMnBqcEJ0UFR3R05ucVpiNWVTaVloZXV4dkR5RUY3MDZfZ3BpbHFlaEZTdGtzRlY1V0luczF2V0RDSHhxLUh6NmlhZEhkanA1TE9HeTRsU2Y2S3VGOW9SXzJaZWQ4VWJjMElzQkpWeEVFQTFvTTVoR1daOWVIdmRZU0tXdHR0N3lwYThxN05TZlNOMmRVejFXcEk1bkVkWmlSUmZrVlhOMDB4ZVgxTS1TLUFHRDhHUk9NTmdYb1V3UnpjQk1xQzV1RU1YMkNOcVAwREtDZnRrb1FXQmJjckR2RHh5dVhRTENScEJn';
+
 const sb = (typeof window.supabase !== 'undefined' && SUPABASE_URL.startsWith('http'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
+
+// ============================================================================
+// TOGGLE HIDE BAR MENU (TOP NAV COLLAPSIBLE)
+// ============================================================================
+function toggleHideBar(forceState){
+  const menu = document.getElementById('hidebarMenu');
+  const btn = document.getElementById('hidebarToggleBtn');
+  const icon = document.getElementById('hidebarIcon');
+  const isOpen = typeof forceState === 'boolean' ? forceState : !menu.classList.contains('open');
+  menu.classList.toggle('open', isOpen);
+  btn.setAttribute('aria-expanded', String(isOpen));
+  icon.textContent = isOpen ? '✕' : '☰';
+}
 
 // ============================================================================
 // DATA DEFAULT & STATE (TERSIMPAN DI BROWSER + SINKRON SUPABASE)
@@ -510,6 +542,12 @@ function formatRp(n){ return "Rp " + Number(n || 0).toLocaleString('id-ID'); }
 function saveBrowserState(){
   localStorage.setItem('rbx_cart', JSON.stringify(cart));
   localStorage.setItem('rbx_wishlist', JSON.stringify(wishlist));
+  updateMenuTotalBadge();
+}
+function updateMenuTotalBadge(){
+  const totalCart = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('menuTotalBadge');
+  if(badge) badge.textContent = totalCart + wishlist.length;
 }
 
 // ============================================================================
@@ -518,14 +556,12 @@ function saveBrowserState(){
 async function syncFromSupabase(){
   if(!sb) return;
   try {
-    // 1. Settings
     const { data: sData } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
     if(sData){
       storeSettings = {...storeSettings, ...sData};
       localStorage.setItem('rbx_settings_cache', JSON.stringify(storeSettings));
       applyStoreSettings();
     }
-    // 2. Products
     const { data: pData } = await sb.from('products').select('*').order('id', {ascending:true});
     if(pData && pData.length > 0){
       allProducts = pData;
@@ -533,7 +569,6 @@ async function syncFromSupabase(){
       renderProducts();
       renderWishlist();
     }
-    // 3. Payment Methods
     const { data: pmData } = await sb.from('payment_methods').select('*').order('id', {ascending:true});
     if(pmData && pmData.length > 0){
       paymentMethods = pmData;
@@ -556,7 +591,6 @@ function applyStoreSettings(){
     document.body.style.backgroundImage = 'none';
   }
 
-  // Logo & Nama Toko
   const logoEl = document.getElementById('brandLogo');
   const sName = storeSettings.store_name || 'ROBUXSTORE';
   const half = Math.ceil(sName.length / 2);
@@ -565,7 +599,6 @@ function applyStoreSettings(){
   logoEl.innerHTML = `${storeSettings.logo_url ? `<img src="${storeSettings.logo_url}" alt="Logo">` : ''}<span>${firstPart}<i>${secondPart}</i> ${storeSettings.store_icon || '🎮'}</span>`;
   document.title = `${sName} - Gamepass & Gift Card Legal`;
 
-  // Topbar infinity loop
   const tbText = storeSettings.topbar_text || '✅ 100% LEGAL • Via Gamepass Resmi Roblox';
   document.getElementById('topbarTrack').innerHTML = `
     <div class="topbar-item">${tbText}</div>
@@ -574,7 +607,6 @@ function applyStoreSettings(){
     <div class="topbar-item">${tbText}</div>
   `;
 
-  // Custom Website Words
   const w = storeSettings.site_words || {};
   if(w.hero_badge) document.getElementById('w_hero_badge').textContent = w.hero_badge;
   if(w.hero_title) document.getElementById('w_hero_title').innerHTML = w.hero_title;
@@ -655,6 +687,7 @@ function toggleWishlistItem(id, e){
 function renderWishlist(){
   document.getElementById('wishCount').textContent = wishlist.length;
   document.getElementById('wishHead').textContent = wishlist.length;
+  updateMenuTotalBadge();
   const items = allProducts.filter(p => wishlist.includes(p.id));
   if(items.length === 0){
     document.getElementById('wishBody').innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:48px">❤️</div><h3 style="margin:10px 0">Wishlist masih kosong</h3><p style="color:#888;font-size:13px">Klik ikon hati di produk untuk menyimpannya di browser.</p></div>`;
@@ -730,8 +763,14 @@ function removeItem(idx){
 }
 
 // ============================================================================
-// PENCARIAN USERNAME ROBLOX (API PUBLIK LEGAL ROBLOX / ROPROXY)
+// PENCARIAN USERNAME ROBLOX MENGGUNAKAN API KEY PUBLIK ROBLOX
 // ============================================================================
+function robloxHeaders(withJson = false){
+  const h = { 'x-api-key': ROBLOX_PUBLIC_API_KEY };
+  if(withJson) h['Content-Type'] = 'application/json';
+  return h;
+}
+
 async function checkUsername(){
   let username = document.getElementById('usernameInput').value.trim().replace(/^@+/, '');
   if(!username) return showError('Masukkan username Roblox dulu!');
@@ -745,23 +784,44 @@ async function checkUsername(){
   document.getElementById('checkBtn').textContent = '⏳ Mengecek...';
 
   try {
-    // Endpoint 1: users.roproxy.com (Mirror resmi publik Roblox Users API)
-    const res = await fetch('https://users.roproxy.com/v1/usernames/users', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
-    });
-    const json = await res.json();
-    if(!json.data || json.data.length === 0) throw new Error('NOT_FOUND');
+    let user = null;
+    try {
+      const resDirect = await fetch('https://users.roblox.com/v1/usernames/users', {
+        method: 'POST',
+        headers: robloxHeaders(true),
+        body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
+      });
+      if(resDirect.ok){
+        const jDirect = await resDirect.json();
+        if(jDirect.data && jDirect.data.length > 0) user = jDirect.data[0];
+        else throw new Error('NOT_FOUND');
+      }
+    } catch(errDirect){
+      if(errDirect.message === 'NOT_FOUND') throw errDirect;
+    }
 
-    const user = json.data[0];
-    const [detailRes, thumbRes] = await Promise.all([
-      fetch(`https://users.roproxy.com/v1/users/${user.id}`),
-      fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`)
-    ]);
-    const detail = await detailRes.json();
-    const thumbJson = await thumbRes.json();
-    const avatarUrl = (thumbJson.data && thumbJson.data[0]) ? thumbJson.data[0].imageUrl : '';
+    if(!user){
+      const resProxy = await fetch('https://users.roproxy.com/v1/usernames/users', {
+        method: 'POST',
+        headers: robloxHeaders(true),
+        body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
+      });
+      const jsonProxy = await resProxy.json();
+      if(!jsonProxy.data || jsonProxy.data.length === 0) throw new Error('NOT_FOUND');
+      user = jsonProxy.data[0];
+    }
+
+    let detail = {};
+    let avatarUrl = '';
+    try {
+      const [detailRes, thumbRes] = await Promise.all([
+        fetch(`https://users.roproxy.com/v1/users/${user.id}`, { headers: robloxHeaders() }),
+        fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`, { headers: robloxHeaders() })
+      ]);
+      detail = await detailRes.json();
+      const thumbJson = await thumbRes.json();
+      avatarUrl = (thumbJson.data && thumbJson.data[0]) ? thumbJson.data[0].imageUrl : '';
+    } catch(eSub){}
 
     validUser = {
       name: user.name,
@@ -775,13 +835,12 @@ async function checkUsername(){
     if(e.message === 'NOT_FOUND'){
       showInvalid(username);
     } else {
-      // Fallback Endpoint 2
       try {
-        const res2 = await fetch(`https://api.roproxy.com/users/get-by-username?username=${encodeURIComponent(username)}`);
+        const res2 = await fetch(`https://api.roproxy.com/users/get-by-username?username=${encodeURIComponent(username)}`, { headers: robloxHeaders() });
         if(!res2.ok) throw new Error('NOT_FOUND');
         const user2 = await res2.json();
         if(!user2.Id) throw new Error('NOT_FOUND');
-        const thumbRes2 = await fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user2.Id}&size=150x150&format=Png&isCircular=true`);
+        const thumbRes2 = await fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user2.Id}&size=150x150&format=Png&isCircular=true`, { headers: robloxHeaders() });
         const thumbJson2 = await thumbRes2.json();
         validUser = {
           name: user2.Username,
@@ -805,7 +864,7 @@ async function checkUsername(){
 function showValid(){
   const box = document.getElementById('resultBox');
   box.classList.add('show', 'valid'); box.classList.remove('invalid');
-  document.getElementById('resultAvatar').innerHTML = validUser.avatar ? `<img src="${validUser.avatar}" alt="avatar">` : '✅';
+  document.getElementById('resultAvatar').innerHTML = validUser.avatar ? `<img src="${validUser.avatar}}" alt="avatar">` : '✅';
   document.getElementById('resultName').textContent = '@' + validUser.name;
   document.getElementById('resultBadge').innerHTML = '<span class="badge-valid">✅ VALID - USERNAME DITEMUKAN</span>';
   document.getElementById('resultDesc').textContent = `Halo ${validUser.displayName}! Avatar di samping ini bener kamu bukan? Kalau bener, langsung pilih produk di bawah.`;
@@ -875,12 +934,13 @@ function clearCheck(){
 }
 
 // ============================================================================
-// KERANJANG & PROMO (10% DIGENERATE ADMIN DI SUPABASE)
+// KERANJANG & PROMO
 // ============================================================================
 function updateCart(){
   const count = cart.reduce((s, i) => s + i.qty, 0);
   document.getElementById('cartCount').textContent = count;
   document.getElementById('cartHead').textContent = count;
+  updateMenuTotalBadge();
 
   if(cart.length === 0){
     document.getElementById('cartBody').innerHTML = `<div style="text-align:center;padding:30px 10px"><div style="font-size:50px">🛒</div><h3 style="margin:10px 0">Keranjang kosong</h3><p style="color:#888;font-size:13px">Cek username dulu, baru pilih produk ya!</p></div>`;
@@ -914,7 +974,7 @@ function updateCart(){
   document.getElementById('discTotal').textContent = '- ' + formatRp(disc);
   document.getElementById('adminTotal').textContent = formatRp(admin);
   document.getElementById('grandTotal').textContent = formatRp(grand);
-  document.getElementById('cartUser').textContent = validUser ? `@${validUser.name} (ID: ${validUser.id}) - ${validUser.displayName}` : 'Belum ada username valid';
+  document.getElementById('cartUser').textContent = validUser ? `@${validUser.name}} (ID: ${validUser.id}) - ${validUser.displayName}` : 'Belum ada username valid';
 
   const btn = document.getElementById('checkoutBtn');
   if(!validUser){
@@ -933,7 +993,6 @@ async function applyPromo(){
   const code = document.getElementById('promoInput').value.trim().toUpperCase();
   if(!code) return showToast('Masukkan kode promo terlebih dahulu');
 
-  // Cek di Supabase promo_codes
   if(sb){
     const { data } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).maybeSingle();
     if(data){
@@ -944,7 +1003,6 @@ async function applyPromo(){
       return;
     }
   }
-  // Fallback lokal ROBUX10
   if(code === 'ROBUX10'){
     promoDisc = 0.10;
     appliedPromoCode = 'ROBUX10';
@@ -958,10 +1016,7 @@ async function applyPromo(){
 }
 
 // ============================================================================
-// ALUR CHECKOUT 2 LANGKAH:
-// 1. ISI DATA PEMBELI (username, email, nomor WhatsApp, username IG) -> KLIK BAYAR
-// 2. MUNCUL METODE PEMBAYARAN (QRIS, Bank, E-Wallet) -> KLIK "SUDAH BAYAR"
-// 3. GENERATE NOMOR PESANAN + KODE UNIK AKUN SAYA + INVOICE KE EMAIL + WA ADMIN
+// CHECKOUT 2 TAHAP
 // ============================================================================
 function getTotals(){
   const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -1090,7 +1145,6 @@ async function confirmAlreadyPaid(){
     order_status: 'Menunggu Konfirmasi'
   };
 
-  // Simpan ke Supabase & kurangi stok produk
   if(sb){
     try {
       await sb.from('orders').insert([orderPayload]);
@@ -1105,12 +1159,10 @@ async function confirmAlreadyPaid(){
     } catch(e){ console.error(e); }
   }
 
-  // Simpan juga ke riwayat lokal browser sebagai cadangan
   const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
   localOrders.unshift({...orderPayload, created_at: new Date().toISOString()});
   localStorage.setItem('rbx_local_orders', JSON.stringify(localOrders));
 
-  // Kirim Invoice ke Email Pembeli (Mailto / Endpoint Invoice)
   const itemLines = cart.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`).join('\n');
   const invoiceBody = `INVOICE RESMI ${storeSettings.store_name || 'ROBUXSTORE'}\n` +
     `====================================\n` +
@@ -1123,7 +1175,6 @@ async function confirmAlreadyPaid(){
     `Status      : Menunggu Konfirmasi Admin\n` +
     `====================================\nTerima kasih telah berbelanja!`;
 
-  // Siapkan pesan WhatsApp Admin
   const waList = storeSettings.wa_numbers || [];
   const adminWa = (waList[0] && waList[0].number) ? waList[0].number.replace(/\D/g, '') : '6281234567890';
   const waMsg = encodeURIComponent(
@@ -1141,7 +1192,6 @@ async function confirmAlreadyPaid(){
   );
   const waUrl = `https://wa.me/${adminWa}?text=${waMsg}`;
 
-  // Trigger pengiriman invoice email otomatis (via mailto hidden iframe / link + buka WhatsApp)
   try {
     const mailUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Invoice Pesanan ' + orderNo + ' - ' + (storeSettings.store_name || 'ROBUXSTORE'))}&body=${encodeURIComponent(invoiceBody)}`;
     const a = document.createElement('a');
@@ -1152,7 +1202,6 @@ async function confirmAlreadyPaid(){
     a.remove();
   } catch(e){}
 
-  // Tampilkan Step 3 Invoice
   document.getElementById('coStep2').style.display = 'none';
   document.getElementById('coStep3').style.display = 'block';
   document.getElementById('coStepPill2').classList.remove('active');
@@ -1166,10 +1215,8 @@ async function confirmAlreadyPaid(){
   document.getElementById('invTotal').textContent = formatRp(totals.grand);
   document.getElementById('reopenWaBtn').onclick = () => window.open(waUrl, '_blank');
 
-  // Buka WhatsApp Admin
   window.open(waUrl, '_blank');
 
-  // Kosongkan keranjang
   cart = [];
   promoDisc = 0;
   appliedPromoCode = '';
@@ -1181,7 +1228,7 @@ async function confirmAlreadyPaid(){
 }
 
 // ============================================================================
-// CEK PESANAN & AKUN SAYA (KODE UNIK RANDOM)
+// CEK PESANAN & AKUN SAYA
 // ============================================================================
 async function trackOrder(){
   const code = document.getElementById('trackOrderInput').value.trim().toUpperCase();

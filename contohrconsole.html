@@ -111,9 +111,7 @@
       </div>
     </div>
 
-    <!-- ====================================================================== -->
     <!-- A. KELOLA PRODUK -->
-    <!-- ====================================================================== -->
     <section class="section-panel active" id="panelProducts">
       <div class="card">
         <h2 id="prodFormTitle">➕ Tambah / Edit Produk</h2>
@@ -164,9 +162,7 @@
       </div>
     </section>
 
-    <!-- ====================================================================== -->
     <!-- B. LOGO, TEMA & WHATSAPP ADMIN -->
-    <!-- ====================================================================== -->
     <section class="section-panel" id="panelBrand">
       <div class="card">
         <h2>🎨 Logo, Identitas Toko & Top Bar Pengumuman</h2>
@@ -225,9 +221,7 @@
       </div>
     </section>
 
-    <!-- ====================================================================== -->
     <!-- C. PEMBAYARAN & KODE PROMO 10% -->
-    <!-- ====================================================================== -->
     <section class="section-panel" id="panelPayments">
       <div class="card">
         <h2>💳 Tambah / Edit Metode Pembayaran (QRIS, DANA, GoPay, OVO, ShopeePay, Bank)</h2>
@@ -280,9 +274,7 @@
       </div>
     </section>
 
-    <!-- ====================================================================== -->
     <!-- D. PESANAN MASUK -->
-    <!-- ====================================================================== -->
     <section class="section-panel" id="panelOrders">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -298,9 +290,7 @@
       </div>
     </section>
 
-    <!-- ====================================================================== -->
-    <!-- E. KELOLA WEBSITE (WORDS & BACKGROUND) -->
-    <!-- ====================================================================== -->
+    <!-- E. KELOLA WEBSITE -->
     <section class="section-panel" id="panelWebsite">
       <div class="card">
         <h2>📝 Kelola Setiap Word / Teks Website</h2>
@@ -334,9 +324,7 @@
       </div>
     </section>
 
-    <!-- ====================================================================== -->
     <!-- KHUSUS OWNER (ADMIN2): MANAJEMEN AKUN PELANGGAN -->
-    <!-- ====================================================================== -->
     <section class="section-panel" id="panelCustomers">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
@@ -383,15 +371,11 @@ function showToast(msg){
   setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-// ============================================================================
-// LOGIN ADMIN1 & OWNER (ADMIN2)
-// ============================================================================
 async function adminLogin(){
   const email = document.getElementById('admEmail').value.trim().toLowerCase();
   const pass = document.getElementById('admPass').value;
   if(!email || !pass) return showToast('⚠️ Isi email dan password!');
 
-  // Cek di Supabase customer_accounts dengan role admin1 atau owner
   const { data } = await sb.from('customer_accounts')
     .select('*')
     .eq('email', email)
@@ -461,9 +445,6 @@ async function loadAllConsoleData(){
   showToast('✅ Data terbaru dimuat dari Supabase');
 }
 
-// ============================================================================
-// HELPER UPLOAD GAMBAR KE DATA URL / BASE64 TERKOMPRESI
-// ============================================================================
 function handleFileToBase64(input, targetInputId){
   const file = input.files[0];
   if(!file) return;
@@ -486,9 +467,7 @@ function handleFileToBase64(input, targetInputId){
   reader.readAsDataURL(file);
 }
 
-// ============================================================================
 // A. KELOLA PRODUK
-// ============================================================================
 async function loadProducts(){
   const { data } = await sb.from('products').select('*').order('id', {ascending:true});
   productsList = data || [];
@@ -577,9 +556,7 @@ function resetProductForm(){
   document.getElementById('pActive').value = 'true';
 }
 
-// ============================================================================
-// B. LOGO, EKSTRAK WARNA OTOMATIS & WHATSAPP ADMIN
-// ============================================================================
+// B. LOGO & TEMA
 async function loadSettings(){
   const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
   if(!data) return;
@@ -636,13 +613,11 @@ function uploadLogoAndExtractColors(input){
       document.getElementById('logoPreview').src = dataUrl;
       document.getElementById('logoPreview').style.display = 'block';
 
-      // Ekstrak warna dominan dari logo
       const pixels = ctx.getImageData(0, 0, 80, 80).data;
       const colorCounts = {};
       for(let i = 0; i < pixels.length; i += 16){
         const r = pixels[i], g = pixels[i+1], b = pixels[i+2], a = pixels[i+3];
         if(a < 128) continue;
-        // Abaikan putih/hitam murni untuk warna utama
         if((r > 240 && g > 240 && b > 240) || (r < 15 && g < 15 && b < 15)) continue;
         const key = `${Math.round(r/24)*24},${Math.round(g/24)*24},${Math.round(b/24)*24}`;
         colorCounts[key] = (colorCounts[key] || 0) + 1;
@@ -748,9 +723,7 @@ async function removeWaItem(idx){
   showToast('🗑️ Nomor WhatsApp dihapus');
 }
 
-// ============================================================================
-// C. PEMBAYARAN & KODE PROMO 10%
-// ============================================================================
+// C. PEMBAYARAN & PROMO
 async function loadPayments(){
   const { data } = await sb.from('payment_methods').select('*').order('id', {ascending:true});
   paymentsList = data || [];
@@ -852,9 +825,7 @@ async function deletePromo(id){
   loadPromos();
 }
 
-// ============================================================================
 // D. PESANAN MASUK
-// ============================================================================
 async function loadOrders(){
   const { data } = await sb.from('orders').select('*').order('created_at', {ascending:false});
   ordersList = data || [];
@@ -898,9 +869,7 @@ async function deleteOrder(id){
   showToast('🗑️ Pesanan dihapus');
 }
 
-// ============================================================================
-// E. KELOLA WEBSITE (WORDS & BACKGROUND)
-// ============================================================================
+// E. KELOLA WEBSITE
 async function saveWebsiteWords(){
   const site_words = {
     hero_badge: document.getElementById('w_in_hero_badge').value.trim(),
@@ -939,9 +908,7 @@ async function removeBgImage(){
   showToast('🗑️ Background website dihapus');
 }
 
-// ============================================================================
-// KHUSUS OWNER (ADMIN2): MANAJEMEN AKUN PELANGGAN
-// ============================================================================
+// OWNER (ADMIN2)
 async function loadCustomers(){
   const { data } = await sb.from('customer_accounts').select('*').eq('role', 'customer').order('created_at', {ascending:false});
   customersList = data || [];
@@ -978,7 +945,6 @@ async function resetCustomerPassword(id, name){
   alert(`✅ Password akun ${name} berhasil direset!\n\nPassword Sementara Baru: ${randomPass}\n\nPelanggan akan diwajibkan mengganti password ini pada login berikutnya.`);
 }
 
-// INIT
 if(adminSession) initConsoleUI();
 </script>
 </body>
