@@ -4,39 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROBUX STORE - Gamepass & Gift Card Legal</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  :root{--red:#E2231A;--dark:#121212;--grey:#6B7280;--bg:#F6F6F6;--green:#16A34A;--yellow:#FFC107}
-  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--dark)}
-  .topbar{background:var(--dark);color:#fff;text-align:center;padding:8px;font-size:12px;font-weight:700}
+  :root{--red:#E2231A;--dark:#121212;--grey:#6B7280;--bg:#F6F6F6;--green:#16A34A;--yellow:#FFC107;--marquee-speed:22s}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--dark);background-size:cover;background-position:center;background-attachment:fixed}
+  /* TOPBAR INFINITY LOOP */
+  .topbar{background:var(--dark);color:#fff;padding:8px 0;font-size:12px;font-weight:700;overflow:hidden;white-space:nowrap;position:relative}
+  .topbar-track{display:inline-flex;width:max-content;animation:marqueeLoop var(--marquee-speed) linear infinite}
+  .topbar:hover .topbar-track{animation-play-state:paused}
+  .topbar-item{padding-right:60px;display:inline-flex;align-items:center;gap:8px}
   .topbar span{color:#FFD166}
-  header{background:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:14px 0}
-  .head{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:18px;align-items:center;justify-content:space-between}
-  .logo{font-size:26px;font-weight:900}.logo i{color:var(--red);font-style:normal}
-  .search{flex:1;max-width:450px;display:flex;background:#F1F1F1;border-radius:999px;padding:4px 4px 4px 14px}
-  .search input{flex:1;border:none;background:transparent;outline:none;font-family:inherit}
-  .search button{background:var(--dark);color:#fff;border:none;padding:9px 18px;border-radius:999px;font-weight:800;cursor:pointer}
-  .cart-btn{background:var(--red);color:#fff;border:none;padding:11px 18px;border-radius:999px;font-weight:800;cursor:pointer;position:relative}
-  .cart-btn span{background:#fff;color:var(--red);position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+  @keyframes marqueeLoop{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  header{background:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:12px 0}
+  .head{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .logo{font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .logo img{height:34px;width:34px;object-fit:contain;border-radius:8px}
+  .logo i{color:var(--red);font-style:normal}
+  .search{flex:1;min-width:180px;max-width:340px;display:flex;background:#F1F1F1;border-radius:999px;padding:4px 4px 4px 14px}
+  .search input{flex:1;border:none;background:transparent;outline:none;font-family:inherit;font-size:13px;width:100%}
+  .search button{background:var(--dark);color:#fff;border:none;padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:12px}
+  .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .nav-pill{background:#F3F4F6;color:var(--dark);border:none;padding:9px 13px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s;position:relative}
+  .nav-pill:hover{background:#E5E7EB}
+  .nav-pill .badge-dot{background:var(--red);color:#fff;min-width:18px;height:18px;padding:0 5px;border-radius:999px;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+  .cart-btn{background:var(--red);color:#fff;border:none;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer;position:relative;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+  .cart-btn span{background:#fff;color:var(--red);min-width:20px;height:20px;padding:0 5px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+
   .wrap{max-width:1100px;margin:0 auto;padding:16px}
   .hero{background:var(--dark);color:#fff;border-radius:20px;padding:28px;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center;overflow:hidden;position:relative}
-  @media(max-width:800px){.hero{grid-template-columns:1fr}.search{display:none}}
-  .hero h1{font-size:38px;line-height:1}
+  @media(max-width:800px){
+    .hero{grid-template-columns:1fr;padding:20px}
+    .hero h1{font-size:28px}
+    .search{order:3;max-width:100%;flex-basis:100%}
+  }
+  .hero h1{font-size:38px;line-height:1.05}
   .hero h1 em{color:#FFD166;font-style:normal}
-  .hero p{opacity:.8;margin:12px 0;line-height:1.6;font-size:14px}
+  .hero p{opacity:.85;margin:12px 0;line-height:1.6;font-size:14px}
   .hero-badges{display:flex;gap:8px;flex-wrap:wrap}
   .hero-badges span{background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800}
   .hero-card{background:#fff;color:#111;border-radius:16px;padding:18px;text-align:center}
-  .hero-card .avatar-big{width:90px;height:90px;border-radius:50%;background:#eee;margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px}
+  .hero-card .avatar-big{width:90px;height:90px;border-radius:50%;background:#eee;margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;border:3px solid #f3f4f6}
   .hero-card .avatar-big img{width:100%;height:100%;object-fit:cover}
-  .card{background:#fff;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .card{background:rgba(255,255,255,0.97);border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
   .card h2{font-size:19px;margin-bottom:4px}
   .card p.sub{color:var(--grey);font-size:13px;font-weight:600;margin-bottom:14px}
+
   /* CHECK USERNAME */
   .check-box{background:linear-gradient(135deg,#FFF7ED,#FFFBEB);border:2px dashed #F59E0B;border-radius:16px;padding:18px}
   .check-row{display:flex;gap:10px;flex-wrap:wrap}
-  .check-row input{flex:1;min-width:220px;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:16px;font-weight:700;outline:none}
+  .check-row input{flex:1;min-width:220px;padding:14px;border:2px solid #ddd;border-radius:12px;font-size:16px;font-weight:700;outline:none;background:#fff}
   .check-row input:focus{border-color:var(--dark)}
   .check-row button{background:var(--dark);color:#fff;border:none;padding:14px 22px;border-radius:12px;font-weight:900;cursor:pointer}
   .check-row button:disabled{opacity:.5}
@@ -50,39 +69,75 @@
   .result p{font-size:13px;color:#555}
   .badge-valid{background:#22C55E;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900}
   .badge-invalid{background:#EF4444;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900}
-  /* TABS */
-  .tabs{display:flex;gap:10px;margin-top:16px}
-  .tab{padding:11px 18px;border-radius:999px;border:2px solid #eee;background:#fff;font-weight:800;cursor:pointer}
+
+  /* TABS & FILTERS */
+  .tabs-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:10px 16px;border-radius:999px;border:2px solid #eee;background:#fff;font-weight:800;cursor:pointer;font-size:13px}
   .tab.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .stock-filter{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+  .stock-filter select{padding:8px 12px;border-radius:999px;border:2px solid #eee;font-family:inherit;font-weight:700;background:#fff;outline:none}
+
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
   @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
-  .product{border:2px solid #eee;border-radius:16px;padding:16px;text-align:center;cursor:pointer;transition:.2s;position:relative;background:#fff}
+  @media(max-width:450px){.grid{grid-template-columns:1fr}}
+  .product{border:2px solid #eee;border-radius:16px;padding:16px;text-align:center;transition:.2s;position:relative;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
   .product:hover{transform:translateY(-4px);border-color:var(--dark)}
   .product.selected{border-color:var(--red);background:#FFF5F5;box-shadow:0 8px 20px rgba(226,35,26,.15)}
-  .product .icon{font-size:48px}
+  .product.out-stock{opacity:.65}
+  .product .wish-btn{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #eee;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;z-index:2;transition:.2s}
+  .product .wish-btn:hover{transform:scale(1.1)}
+  .product .icon{font-size:48px;height:64px;display:flex;align-items:center;justify-content:center;margin-top:8px}
+  .product .icon img{max-height:64px;max-width:100%;border-radius:10px;object-fit:cover}
   .product h3{font-size:16px;margin:8px 0 4px}
   .product p{font-size:12px;color:var(--grey)}
-  .product .price{font-size:20px;font-weight:900;margin:10px 0 4px}
-  .product .price small{font-size:12px;color:#999;text-decoration:line-through;font-weight:600}
-  .product .tag{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px}
+  .product .meta-row{display:flex;justify-content:center;gap:8px;font-size:11px;font-weight:800;margin-top:6px;color:#555}
+  .product .price{font-size:19px;font-weight:900;margin:10px 0 8px}
+  .product .price small{font-size:12px;color:#999;text-decoration:line-through;font-weight:600;display:block}
+  .product .tag{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;z-index:2}
   .product .tag.green{background:var(--green)}
   .product .tag.yellow{background:var(--yellow);color:#111}
+
   .how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
   @media(max-width:700px){.how{grid-template-columns:1fr}}
   .how div{background:#F9FAFB;border-radius:12px;padding:14px}
   .how b{display:block;margin-bottom:4px}
   .how p{font-size:13px;color:#666;line-height:1.5}
-  /* CART */
-  .drawer{position:fixed;top:0;right:-420px;width:400px;max-width:94vw;height:100vh;background:#fff;z-index:100;transition:.3s;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+  .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:750px){.testi-grid{grid-template-columns:1fr}}
+
+  /* DRAWERS & MODALS */
+  .overlay-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:none;backdrop-filter:blur(2px)}
+  .overlay-bg.show{display:block}
+  .drawer{position:fixed;top:0;right:-440px;width:420px;max-width:95vw;height:100vh;background:#fff;z-index:100;transition:.3s;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
   .drawer.open{right:0}
   .drawer-head{padding:16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
   .drawer-body{flex:1;overflow-y:auto;padding:14px}
-  .cart-item{display:flex;gap:12px;padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:10px;align-items:center}
-  .cart-item .thumb{width:52px;height:52px;background:#F3F3F3;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px}
-  .drawer-foot{padding:16px;border-top:1px solid #eee}
-  .btn-primary{width:100%;background:var(--red);color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer}
-  .btn-primary:disabled{background:#ccc}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#111;color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;z-index:200;transition:.3s}
+  .cart-item{display:flex;gap:10px;padding:12px;border:1px solid #eee;border-radius:12px;margin-bottom:10px;align-items:center}
+  .cart-item .thumb{width:48px;height:48px;background:#F3F3F3;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden}
+  .cart-item .thumb img{width:100%;height:100%;object-fit:cover}
+  .qty-ctrl{display:inline-flex;align-items:center;gap:6px;background:#F3F4F6;border-radius:999px;padding:3px 8px;margin-top:4px}
+  .qty-ctrl button{border:none;background:#fff;width:22px;height:22px;border-radius:50%;font-weight:900;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .drawer-foot{padding:14px 16px;border-top:1px solid #eee;background:#FAFAFA}
+  .btn-primary{width:100%;background:var(--red);color:#fff;border:none;padding:14px;border-radius:12px;font-weight:900;font-size:14px;cursor:pointer}
+  .btn-primary:disabled{background:#ccc;cursor:not-allowed}
+  .btn-dark{width:100%;background:var(--dark);color:#fff;border:none;padding:13px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer}
+
+  .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.95);width:500px;max-width:94vw;max-height:90vh;background:#fff;border-radius:20px;z-index:110;display:none;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+  .modal.show{display:flex;transform:translate(-50%,-50%) scale(1)}
+  .modal-head{padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .modal-body{padding:18px 20px;overflow-y:auto;flex:1}
+  .form-group{margin-bottom:12px}
+  .form-group label{display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:#374151}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:2px solid #E5E7EB;border-radius:10px;font-family:inherit;font-size:14px;outline:none}
+  .form-group input:focus{border-color:var(--dark)}
+
+  .pay-card{border:2px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;transition:.2s}
+  .pay-card.active{border-color:var(--red);background:#FFF5F5}
+  .step-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:900;background:#F3F4F6;color:#6B7280}
+  .step-pill.active{background:var(--dark);color:#fff}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#111;color:#fff;padding:13px 22px;border-radius:999px;font-weight:800;z-index:200;transition:.3s;font-size:13px;text-align:center;max-width:90vw}
   .toast.show{transform:translateX(-50%) translateY(0)}
   .legal{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.6;color:#92400E;margin-top:16px}
   footer{max-width:1100px;margin:0 auto;padding:30px 16px;color:#888;font-size:13px;text-align:center}
@@ -90,24 +145,40 @@
 </head>
 <body>
 
-<div class="topbar">✅ 100% LEGAL • Via Gamepass Resmi Roblox • <span>Tidak ada biaya aktivasi ID</span> • Garansi uang kembali</div>
-
-<header><div class="head">
-  <div class="logo">ROBUX<i>STORE</i> 🎮</div>
-  <div class="search"><input id="searchInput" placeholder="Cari gamepass, gift card..."><button>🔍 Cari</button></div>
-  <div style="display:flex;gap:10px;align-items:center">
-    <span style="font-size:13px;font-weight:800">⭐ 4.9 • 12.400+ transaksi</span>
-    <button class="cart-btn" onclick="toggleCart(true)">🛒 Keranjang <span id="cartCount">0</span></button>
+<!-- TOPBAR INFINITY LOOP -->
+<div class="topbar" id="topbarWrap">
+  <div class="topbar-track" id="topbarTrack">
+    <div class="topbar-item">✅ 100% LEGAL • Via Gamepass Resmi Roblox • <span>Tidak ada biaya aktivasi ID</span> • Garansi uang kembali</div>
+    <div class="topbar-item">✅ 100% LEGAL • Via Gamepass Resmi Roblox • <span>Tidak ada biaya aktivasi ID</span> • Garansi uang kembali</div>
   </div>
-</div></header>
+</div>
+
+<header>
+  <div class="head">
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" id="brandLogo">
+      <span>ROBUX<i>STORE</i> 🎮</span>
+    </div>
+    <div class="search">
+      <input id="searchInput" placeholder="Cari gamepass, gift card..." oninput="renderProducts()">
+      <button onclick="renderProducts()">🔍 Cari</button>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-pill" onclick="openModal('trackModal')">📦 Cek Pesanan</button>
+      <button class="nav-pill" onclick="openModal('myAccountModal')">🔑 Akun Saya</button>
+      <button class="nav-pill" id="authNavBtn" onclick="openAuthModal()">👤 Masuk / Daftar</button>
+      <button class="nav-pill" onclick="toggleWishlist(true)">❤️ <span class="badge-dot" id="wishCount">0</span></button>
+      <button class="cart-btn" onclick="toggleCart(true)">🛒 Keranjang <span id="cartCount">0</span></button>
+    </div>
+  </div>
+</header>
 
 <div class="wrap">
   <!-- HERO -->
   <div class="hero">
     <div>
-      <span style="background:var(--red);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900">🎮 GAMEPASS RESMI • AMAN 100%</span>
-      <h1>Top Up Robux<br><em>Tanpa Takut</em><br>Salah Username</h1>
-      <p>Cek dulu username Roblox kamu, liat avatarnya, baru checkout. Kalo salah, gak akan bisa checkout. Jadi gak ada drama "bang salah kirim".</p>
+      <span id="w_hero_badge" style="background:var(--red);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900">🎮 GAMEPASS RESMI • AMAN 100%</span>
+      <h1 id="w_hero_title" style="margin-top:10px">Top Up Robux<br><em>Tanpa Takut</em><br>Salah Username</h1>
+      <p id="w_hero_desc">Cek dulu username Roblox kamu, liat avatarnya, baru checkout. Kalo salah, gak akan bisa checkout. Jadi gak ada drama "bang salah kirim".</p>
       <div class="hero-badges"><span>✅ Cek Username Live</span><span>✅ Via Gamepass Resmi</span><span>✅ Proses 1-5 Menit</span><span>✅ Garansi Refund</span></div>
     </div>
     <div class="hero-card">
@@ -120,8 +191,8 @@
 
   <!-- STEP 1 : CEK USERNAME -->
   <div class="card">
-    <h2>1️⃣ Langkah 1 - Cek Username Roblox Kamu</h2>
-    <p class="sub">Ini gratis. Wajib valid dulu baru bisa beli, biar gak salah kirim.</p>
+    <h2 id="w_step1_title">1️⃣ Langkah 1 - Cek Username Roblox Kamu</h2>
+    <p class="sub" id="w_step1_sub">Ini gratis. Wajib valid dulu baru bisa beli, biar gak salah kirim.</p>
     <div class="check-box">
       <label style="font-weight:900;font-size:14px">Username Roblox (tanpa @)</label>
       <div class="check-row" style="margin-top:8px">
@@ -145,12 +216,24 @@
 
   <!-- STEP 2 : PILIH PRODUK -->
   <div class="card">
-    <h2>2️⃣ Langkah 2 - Pilih Produk</h2>
-    <p class="sub">Semua produk dikirim via Gamepass resmi di game kami. Kamu beli Gamepass, Roblox yang kirim Robuxnya. Aman, tidak melanggar.</p>
-    <div class="tabs">
-      <button class="tab active" onclick="setTab('gamepass',this)">🎮 Gamepass Robux</button>
-      <button class="tab" onclick="setTab('giftcard',this)">🎁 Gift Card Roblox</button>
-      <button class="tab" onclick="setTab('gamepass-item',this)">🗡️ Gamepass Item / VIP</button>
+    <h2 id="w_step2_title">2️⃣ Langkah 2 - Pilih Produk</h2>
+    <p class="sub" id="w_step2_sub">Semua produk dikirim via Gamepass resmi di game kami. Kamu beli Gamepass, Roblox yang kirim Robuxnya. Aman, tidak melanggar.</p>
+    <div class="tabs-bar">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" onclick="setTab('gamepass',this)">🎮 Gamepass Robux</button>
+        <button class="tab" onclick="setTab('giftcard',this)">🎁 Gift Card Roblox</button>
+        <button class="tab" onclick="setTab('gamepass-item',this)">🗡️ Gamepass Item / VIP</button>
+        <button class="tab" onclick="setTab('all',this)">📦 Semua Produk</button>
+      </div>
+      <div class="stock-filter">
+        <span>Filter Stok:</span>
+        <select id="stockFilter" onchange="renderProducts()">
+          <option value="all">Semua Stok</option>
+          <option value="available">Tersedia (Stok > 0)</option>
+          <option value="low">Stok Terbatas (1 - 15)</option>
+          <option value="empty">Stok Habis (0)</option>
+        </select>
+      </div>
     </div>
     <div class="grid" id="productGrid"></div>
     <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:14px;margin-top:14px;font-size:13px;line-height:1.6">
@@ -175,7 +258,7 @@
   <div class="card">
     <h2>⭐ Kata Mereka Yang Udah Cek Username Dulu</h2>
     <p class="sub">4.9/5 dari 2.100+ review</p>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div class="testi-grid">
       <div style="background:#F9FAFB;padding:14px;border-radius:12px"><b>⭐⭐⭐⭐⭐ Rizky, 13</b><p style="font-size:13px;color:#555;margin-top:6px;line-height:1.5">"Untung ada cek avatar, ternyata username gue ada underscore-nya. Hampir salah kirim!"</p></div>
       <div style="background:#F9FAFB;padding:14px;border-radius:12px"><b>⭐⭐⭐⭐⭐ Salsa, 15</b><p style="font-size:13px;color:#555;margin-top:6px;line-height:1.5">"Proses cepet, 2 menit Robux masuk. Adminnya ramah."</p></div>
       <div style="background:#F9FAFB;padding:14px;border-radius:12px"><b>⭐⭐⭐⭐⭐ Bimo, 12</b><p style="font-size:13px;color:#555;margin-top:6px;line-height:1.5">"Awalnya mau ngetik asal, eh muncul invalid. Ternyata username gue typo."</p></div>
@@ -183,174 +266,545 @@
   </div>
 </div>
 
-<!-- CART -->
+<!-- OVERLAY -->
+<div class="overlay-bg" id="overlayBg" onclick="closeAllOverlays()"></div>
+
+<!-- CART DRAWER -->
 <div class="drawer" id="cartDrawer">
   <div class="drawer-head"><h3>🛒 Keranjang (<span id="cartHead">0</span>)</h3><button onclick="toggleCart(false)" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-foot">
-    <div style="background:#FFF7ED;border:1px dashed #F59E0B;border-radius:10px;padding:12px;font-size:13px;margin-bottom:10px">
+    <div style="background:#FFF7ED;border:1px dashed #F59E0B;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px">
       <b>👤 Dikirim ke:</b> <span id="cartUser">Belum ada username valid</span><br>
-      <span style="font-size:12px;color:#888">Pastikan avatar di atas bener ya, ini gak bisa diubah setelah bayar.</span>
+      <span style="font-size:11.5px;color:#888">Pastikan avatar di atas bener ya, ini gak bisa diubah setelah bayar.</span>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:10px"><input id="promoInput" placeholder="Kode: ROBUX10" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:8px"><button onclick="applyPromo()" style="background:#111;color:#fff;border:none;padding:11px 16px;border-radius:8px;font-weight:800;cursor:pointer">Pakai</button></div>
-    <div style="font-size:14px;line-height:1.9"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><b id="subTotal">Rp 0</b></div><div style="display:flex;justify-content:space-between"><span>Diskon</span><b style="color:#16A34A" id="discTotal">- Rp 0</b></div><div style="display:flex;justify-content:space-between"><span>Biaya Admin</span><b id="adminTotal">Rp 2.000</b></div><div style="display:flex;justify-content:space-between;font-size:16px;border-top:1px dashed #ddd;padding-top:8px"><span>Total</span><b style="color:var(--red)" id="grandTotal">Rp 0</b></div></div>
-    <button class="btn-primary" id="checkoutBtn" onclick="checkout()" disabled>🔒 Cek Username Dulu Untuk Checkout</button>
-    <p style="text-align:center;font-size:12px;color:#888;margin-top:8px">QRIS • VA • E-Wallet • Pulsa • COD</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input id="promoInput" placeholder="Kode Promo (Contoh: ROBUX10)" style="flex:1;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px">
+      <button onclick="applyPromo()" style="background:#111;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px">Pakai</button>
+    </div>
+    <div style="font-size:13.5px;line-height:1.85">
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><b id="subTotal">Rp 0</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Diskon Promo</span><b style="color:#16A34A" id="discTotal">- Rp 0</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Biaya Admin</span><b id="adminTotal">Rp 2.000</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:16px;border-top:1px dashed #ddd;padding-top:6px;margin-top:4px"><span>Total</span><b style="color:var(--red)" id="grandTotal">Rp 0</b></div>
+    </div>
+    <button class="btn-primary" style="margin-top:10px" id="checkoutBtn" onclick="openCheckoutStep1()" disabled>🔒 Cek Username Dulu Untuk Checkout</button>
+    <p style="text-align:center;font-size:11.5px;color:#888;margin-top:6px">QRIS • Transfer Bank • DANA • GoPay • OVO • ShopeePay</p>
+  </div>
+</div>
+
+<!-- WISHLIST DRAWER -->
+<div class="drawer" id="wishDrawer">
+  <div class="drawer-head"><h3>❤️ Wishlist Favorit (<span id="wishHead">0</span>)</h3><button onclick="toggleWishlist(false)" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
+  <div class="drawer-body" id="wishBody"></div>
+</div>
+
+<!-- CHECKOUT MODAL (2 TAHAP: TAHAP 1 DATA PEMBELI -> TAHAP 2 METODE PEMBAYARAN -> SUDAH BAYAR WA + EMAIL INVOICE) -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-head">
+    <div>
+      <h3 style="font-size:17px">💳 Checkout Pesanan</h3>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <span class="step-pill active" id="coStepPill1">1. Data Pembeli</span>
+        <span class="step-pill" id="coStepPill2">2. Metode Pembayaran</span>
+        <span class="step-pill" id="coStepPill3">3. Invoice & Konfirmasi</span>
+      </div>
+    </div>
+    <button onclick="closeModal('checkoutModal')" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button>
+  </div>
+  <div class="modal-body">
+    <!-- STEP 1: DATA PEMBELI SAJA -->
+    <div id="coStep1">
+      <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:12px;border-radius:12px;margin-bottom:14px;display:flex;align-items:center;gap:12px">
+        <img id="coAvatarImg" src="" style="width:46px;height:46px;border-radius:50%;background:#fff;object-fit:cover">
+        <div>
+          <b id="coRbxUser" style="font-size:14px">@username</b>
+          <p id="coRbxInfo" style="font-size:12px;color:#15803D">ID: -</p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Username Roblox (Terverifikasi)</label>
+        <input id="coUsername" readonly style="background:#F3F4F6;font-weight:800">
+      </div>
+      <div class="form-group">
+        <label>Email Aktif (Untuk Pengiriman Invoice Otomatis) *</label>
+        <input id="coEmail" type="email" placeholder="contoh@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>Nomor WhatsApp Aktif *</label>
+        <input id="coWa" type="tel" placeholder="081234567890">
+      </div>
+      <div class="form-group">
+        <label>Username Instagram (Opsional / Untuk Info Promo)</label>
+        <input id="coIg" placeholder="@username_ig">
+      </div>
+      <div style="background:#F9FAFB;padding:12px;border-radius:12px;margin-bottom:14px;font-size:13px">
+        <div style="display:flex;justify-content:space-between"><span>Total Tagihan:</span><b style="color:var(--red);font-size:16px" id="coStep1Total">Rp 0</b></div>
+      </div>
+      <button class="btn-primary" onclick="proceedToPaymentStep()">💳 Bayar Sekarang (Pilih Metode Pembayaran) →</button>
+    </div>
+
+    <!-- STEP 2: METODE PEMBAYARAN (MUNCUL SETELAH KLIK BAYAR) -->
+    <div id="coStep2" style="display:none">
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:12px">
+        <b>Total yang harus dibayar:</b> <span style="color:var(--red);font-weight:900;font-size:16px" id="coStep2Total">Rp 0</span><br>
+        Pilih salah satu metode pembayaran aktif di bawah ini:
+      </div>
+      <div id="paymentMethodsList"></div>
+      <div id="selectedPaymentDetail" style="display:none;background:#F8FAFC;border:2px solid #E2E8F0;border-radius:12px;padding:14px;margin-top:10px"></div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button onclick="backToStep1()" style="padding:13px 16px;border-radius:12px;border:2px solid #ddd;background:#fff;font-weight:800;cursor:pointer">← Ubah Data</button>
+        <button class="btn-primary" id="confirmPaidBtn" onclick="confirmAlreadyPaid()" style="flex:1;background:var(--green)">✅ Sudah Bayar & Konfirmasi WA</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: INVOICE & KODE UNIK AKUN SAYA -->
+    <div id="coStep3" style="display:none;text-align:center">
+      <div style="font-size:48px;margin-bottom:6px">🎉</div>
+      <h3 style="font-size:18px;color:var(--green)">Pesanan & Invoice Berhasil Dibuat!</h3>
+      <p style="font-size:13px;color:#555;margin:6px 0 14px">Invoice otomatis telah dikirim ke email <b id="invSentEmail">-</b> dan tab WhatsApp Admin telah dibuka.</p>
+      <div style="background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:14px;padding:14px;text-align:left;font-size:13px;line-height:1.8;margin-bottom:14px">
+        <div><b>No. Pesanan:</b> <span id="invOrderNo" style="color:var(--red);font-weight:900">-</span></div>
+        <div><b>Kode Unik Akun Saya:</b> <span id="invAccessCode" style="background:#111;color:#FFD166;padding:2px 8px;border-radius:6px;font-weight:900">-</span> <small>(Simpan kode ini untuk cek akun & pesanan!)</small></div>
+        <div><b>Username Roblox:</b> <span id="invRbx">-</span></div>
+        <div><b>Metode Pembayaran:</b> <span id="invPayMethod">-</span></div>
+        <div><b>Total Dibayar:</b> <b id="invTotal">-</b></div>
+      </div>
+      <button class="btn-primary" id="reopenWaBtn" style="background:#16A34A;margin-bottom:8px">📲 Buka WhatsApp Admin Lagi</button>
+      <button class="btn-dark" onclick="closeModal('checkoutModal')">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CEK PESANAN -->
+<div class="modal" id="trackModal">
+  <div class="modal-head"><h3>📦 Cek Status Pesanan</h3><button onclick="closeModal('trackModal')" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
+  <div class="modal-body">
+    <p style="font-size:13px;color:#666;margin-bottom:12px">Masukkan Kode / Nomor Pesanan kamu (Contoh: <b>RBX-2026XXXX</b>) untuk memeriksa status pembayaran dan pengiriman Robux.</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input id="trackOrderInput" placeholder="Masukkan Nomor Pesanan..." style="flex:1;padding:11px 13px;border:2px solid #ddd;border-radius:10px;font-weight:700">
+      <button onclick="trackOrder()" style="background:var(--dark);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800;cursor:pointer">Cek</button>
+    </div>
+    <div id="trackResult"></div>
+  </div>
+</div>
+
+<!-- MODAL AKUN SAYA (VIA KODE UNIK RANDOM SAAT PESANAN ATAU LOGIN) -->
+<div class="modal" id="myAccountModal">
+  <div class="modal-head"><h3>🔑 Akun Saya & Riwayat Pesanan</h3><button onclick="closeModal('myAccountModal')" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
+  <div class="modal-body">
+    <div style="background:#FFF7ED;border:1px solid #FDE68A;padding:12px;border-radius:12px;font-size:12.5px;margin-bottom:12px">
+      Masukkan <b>Kode Unik Akun</b> yang digenerate otomatis saat kamu selesai melakukan pemesanan untuk melihat profil & semua pesananmu.
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input id="accessCodeInput" placeholder="Contoh: ACC-8921XY" style="flex:1;padding:11px 13px;border:2px solid #ddd;border-radius:10px;font-weight:700;text-transform:uppercase">
+      <button onclick="lookupByAccessCode()" style="background:var(--red);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800;cursor:pointer">Lihat Akun</button>
+    </div>
+    <div id="myAccountResult"></div>
+  </div>
+</div>
+
+<!-- MODAL LOGIN / REGISTRASI / GANTI PASSWORD WAJIB -->
+<div class="modal" id="authModal">
+  <div class="modal-head"><h3 id="authModalTitle">👤 Masuk Akun Pelanggan</h3><button onclick="closeModal('authModal')" style="border:none;background:#eee;width:32px;height:32px;border-radius:50%;cursor:pointer">✕</button></div>
+  <div class="modal-body">
+    <div id="authTabs" style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="tab active" id="tabLoginBtn" onclick="switchAuthTab('login')" style="flex:1">Masuk (Login)</button>
+      <button class="tab" id="tabRegBtn" onclick="switchAuthTab('register')" style="flex:1">Daftar Baru</button>
+    </div>
+    <div id="loginForm">
+      <div class="form-group"><label>Email</label><input id="loginEmail" type="email" placeholder="email@kamu.com"></div>
+      <div class="form-group"><label>Password</label><input id="loginPass" type="password" placeholder="Masukkan password"></div>
+      <button class="btn-primary" onclick="doLogin()">Masuk Sekarang</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="form-group"><label>Nama Lengkap</label><input id="regName" placeholder="Nama lengkap kamu"></div>
+      <div class="form-group"><label>Email</label><input id="regEmail" type="email" placeholder="email@kamu.com"></div>
+      <div class="form-group"><label>Nomor WhatsApp / HP</label><input id="regPhone" type="tel" placeholder="081234567890"></div>
+      <div class="form-group"><label>Password</label><input id="regPass" type="password" placeholder="Buat password"></div>
+      <button class="btn-primary" onclick="doRegister()">Daftar Akun</button>
+    </div>
+    <div id="forceChangePassForm" style="display:none">
+      <div style="background:#FEF2F2;border:1px solid #FECACA;padding:12px;border-radius:10px;color:#991B1B;font-size:13px;margin-bottom:12px">
+        ⚠️ <b>Wajib Ganti Password!</b> Password akun Anda baru saja direset oleh Admin/Owner. Silakan buat password baru untuk melanjutkan.
+      </div>
+      <div class="form-group"><label>Password Baru</label><input id="newForcedPass" type="password" placeholder="Masukkan password baru"></div>
+      <button class="btn-primary" onclick="submitForcedPassword()">Simpan Password Baru</button>
+    </div>
+    <div id="loggedInProfileBox" style="display:none"></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<footer>© 2026 ROBUXSTORE - Toko Gamepass Legal • Bukan situs resmi Roblox • Roblox adalah merek dagang Roblox Corporation</footer>
+<footer id="w_footer_text">© 2026 ROBUXSTORE - Toko Gamepass Legal • Bukan situs resmi Roblox • Roblox adalah merek dagang Roblox Corporation</footer>
 
 <script>
-const productsData = {
-  gamepass: [
-    {id:1, name:"80 Robux", icon:"🪙", desc:"Gamepass 80 Robux", price:15000, old:20000, tag:"HEMAT", bonus:""},
-    {id:2, name:"400 Robux", icon:"💰", desc:"Gamepass 400 Robux", price:65000, old:85000, tag:"BEST SELLER", bonus:"+ Bonus 20 Robux"},
-    {id:3, name:"800 Robux", icon:"💎", desc:"Gamepass 800 Robux", price:125000, old:160000, tag:"", bonus:"+ Bonus 50 Robux"},
-    {id:4, name:"1.700 Robux", icon:"👑", desc:"Gamepass 1.700 Robux", price:255000, old:320000, tag:"PALING LARIS", bonus:"+ Bonus 150 Robux"},
-    {id:5, name:"4.500 Robux", icon:"🚀", desc:"Gamepass 4.500 Robux", price:650000, old:800000, tag:"", bonus:"+ Bonus 400 Robux"},
-    {id:6, name:"10.000 Robux", icon:"🏆", desc:"Gamepass 10.000 Robux", price:1350000, old:1650000, tag:"SULTAN", bonus:"+ Bonus 1000 Robux"},
-    {id:7, name:"170 Robux", icon:"🪙", desc:"Gamepass 170 Robux", price:28000, old:35000, tag:"", bonus:""},
-    {id:8, name:"1.000 Robux", icon:"💰", desc:"Gamepass 1.000 Robux", price:155000, old:195000, tag:"", bonus:"+ Bonus 80 Robux"},
-  ],
-  giftcard: [
-    {id:101, name:"Gift Card Rp 50.000", icon:"🎁", desc:"Kode Gift Card Resmi", price:52000, old:60000, tag:"RESMI", bonus:"Kode dikirim via email"},
-    {id:102, name:"Gift Card Rp 150.000", icon:"🎁", desc:"Kode Gift Card Resmi", price:155000, old:175000, tag:"BEST SELLER", bonus:"Kode dikirim via email"},
-    {id:103, name:"Gift Card Rp 300.000", icon:"🎁", desc:"Kode Gift Card Resmi", price:305000, old:340000, tag:"", bonus:"Kode dikirim via email"},
-    {id:104, name:"Gift Card $10 USD", icon:"🎁", desc:"Untuk akun US / Global", price:165000, old:190000, tag:"GLOBAL", bonus:"Kode dikirim via email"},
-  ],
-  "gamepass-item": [
-    {id:201, name:"VIP Permanent", icon:"⭐", desc:"Gamepass VIP di game kami", price:45000, old:90000, tag:"", bonus:"Akses VIP selamanya"},
-    {id:202, name:"2x Coins", icon:"⚡", desc:"Gamepass 2x Coins", price:35000, old:70000, tag:"", bonus:"Berlaku 30 hari"},
-    {id:203, name:"Pet Exclusive", icon:"🐉", desc:"Gamepass Pet Naga", price:55000, old:110000, tag:"LIMITED", bonus:"Pet langka"},
-    {id:204, name:"Speed + Fly", icon:"🦸", desc:"Gamepass Fly", price:75000, old:120000, tag:"", bonus:"Bisa terbang di game"},
-  ]
+// ============================================================================
+// KONFIGURASI SUPABASE (GANTI URL & ANON KEY SESUAI PROJECT SUPABASE ANDA)
+// ============================================================================
+const SUPABASE_URL = 'https://gchvsvygcotzvxfrdivh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdjaHZzdnlnY290enZ4ZnJkaXZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ3NjQ4NDUsImV4cCI6MjA4MDM0MDg0NX0.r9_2H-s1e2d3f4g5h6j7k8l9z0x1c2v3b4n5m6q7w8e';
+const sb = (typeof window.supabase !== 'undefined' && SUPABASE_URL.startsWith('http'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+// ============================================================================
+// DATA DEFAULT & STATE (TERSIMPAN DI BROWSER + SINKRON SUPABASE)
+// ============================================================================
+const defaultProducts = [
+  {id:1, name:"80 Robux", category:"gamepass", icon:"🪙", image_url:"", description:"Gamepass 80 Robux", price:15000, old_price:20000, stock:99, rating:5.0, tag:"HEMAT", bonus:"", is_active:true},
+  {id:2, name:"400 Robux", category:"gamepass", icon:"💰", image_url:"", description:"Gamepass 400 Robux", price:65000, old_price:85000, stock:50, rating:5.0, tag:"BEST SELLER", bonus:"+ Bonus 20 Robux", is_active:true},
+  {id:3, name:"800 Robux", category:"gamepass", icon:"💎", image_url:"", description:"Gamepass 800 Robux", price:125000, old_price:160000, stock:40, rating:4.9, tag:"", bonus:"+ Bonus 50 Robux", is_active:true},
+  {id:4, name:"1.700 Robux", category:"gamepass", icon:"👑", image_url:"", description:"Gamepass 1.700 Robux", price:255000, old_price:320000, stock:30, rating:5.0, tag:"PALING LARIS", bonus:"+ Bonus 150 Robux", is_active:true},
+  {id:5, name:"4.500 Robux", category:"gamepass", icon:"🚀", image_url:"", description:"Gamepass 4.500 Robux", price:650000, old_price:800000, stock:20, rating:4.9, tag:"", bonus:"+ Bonus 400 Robux", is_active:true},
+  {id:6, name:"10.000 Robux", category:"gamepass", icon:"🏆", image_url:"", description:"Gamepass 10.000 Robux", price:1350000, old_price:1650000, stock:10, rating:5.0, tag:"SULTAN", bonus:"+ Bonus 1000 Robux", is_active:true},
+  {id:7, name:"170 Robux", category:"gamepass", icon:"🪙", image_url:"", description:"Gamepass 170 Robux", price:28000, old_price:35000, stock:80, rating:4.8, tag:"", bonus:"", is_active:true},
+  {id:8, name:"1.000 Robux", category:"gamepass", icon:"💰", image_url:"", description:"Gamepass 1.000 Robux", price:155000, old_price:195000, stock:35, rating:4.9, tag:"", bonus:"+ Bonus 80 Robux", is_active:true},
+  {id:101, name:"Gift Card Rp 50.000", category:"giftcard", icon:"🎁", image_url:"", description:"Kode Gift Card Resmi", price:52000, old_price:60000, stock:25, rating:5.0, tag:"RESMI", bonus:"Kode dikirim via email", is_active:true},
+  {id:102, name:"Gift Card Rp 150.000", category:"giftcard", icon:"🎁", image_url:"", description:"Kode Gift Card Resmi", price:155000, old_price:175000, stock:15, rating:5.0, tag:"BEST SELLER", bonus:"Kode dikirim via email", is_active:true},
+  {id:103, name:"Gift Card Rp 300.000", category:"giftcard", icon:"🎁", image_url:"", description:"Kode Gift Card Resmi", price:305000, old_price:340000, stock:10, rating:4.9, tag:"", bonus:"Kode dikirim via email", is_active:true},
+  {id:104, name:"Gift Card $10 USD", category:"giftcard", icon:"🎁", image_url:"", description:"Untuk akun US / Global", price:165000, old_price:190000, stock:12, rating:4.9, tag:"GLOBAL", bonus:"Kode dikirim via email", is_active:true},
+  {id:201, name:"VIP Permanent", category:"gamepass-item", icon:"⭐", image_url:"", description:"Gamepass VIP di game kami", price:45000, old_price:90000, stock:50, rating:5.0, tag:"", bonus:"Akses VIP selamanya", is_active:true},
+  {id:202, name:"2x Coins", category:"gamepass-item", icon:"⚡", image_url:"", description:"Gamepass 2x Coins", price:35000, old_price:70000, stock:50, rating:4.8, tag:"", bonus:"Berlaku 30 hari", is_active:true},
+  {id:203, name:"Pet Exclusive", category:"gamepass-item", icon:"🐉", image_url:"", description:"Gamepass Pet Naga", price:55000, old_price:110000, stock:15, rating:5.0, tag:"LIMITED", bonus:"Pet langka", is_active:true},
+  {id:204, name:"Speed + Fly", category:"gamepass-item", icon:"🦸", image_url:"", description:"Gamepass Fly", price:75000, old_price:120000, stock:30, rating:4.9, tag:"", bonus:"Bisa terbang di game", is_active:true}
+];
+
+const defaultPayments = [
+  {id:1, type:'QRIS', provider_name:'QRIS All Payment', account_number:'QRIS-INSTAN', account_holder:'ROBUXSTORE', qris_image_url:'', instructions:'Scan QRIS menggunakan Dana, GoPay, OVO, ShopeePay, atau Mobile Banking.', is_active:true},
+  {id:2, type:'DANA', provider_name:'DANA', account_number:'081234567890', account_holder:'ROBUXSTORE', qris_image_url:'', instructions:'Transfer ke nomor DANA di atas sesuai total pembayaran.', is_active:true},
+  {id:3, type:'GoPay', provider_name:'GoPay', account_number:'081234567890', account_holder:'ROBUXSTORE', qris_image_url:'', instructions:'Transfer ke nomor GoPay di atas sesuai total pembayaran.', is_active:true},
+  {id:4, type:'OVO', provider_name:'OVO', account_number:'081234567890', account_holder:'ROBUXSTORE', qris_image_url:'', instructions:'Transfer ke nomor OVO di atas sesuai total pembayaran.', is_active:true},
+  {id:5, type:'ShopeePay', provider_name:'ShopeePay', account_number:'081234567890', account_holder:'ROBUXSTORE', qris_image_url:'', instructions:'Transfer ke nomor ShopeePay di atas sesuai total pembayaran.', is_active:true},
+  {id:6, type:'Bank', provider_name:'Bank BCA', account_number:'1234567890', account_holder:'PT ROBUXSTORE', qris_image_url:'', instructions:'Transfer ke rekening BCA di atas.', is_active:true}
+];
+
+let allProducts = JSON.parse(localStorage.getItem('rbx_products_cache') || 'null') || defaultProducts;
+let paymentMethods = JSON.parse(localStorage.getItem('rbx_payments_cache') || 'null') || defaultPayments;
+let storeSettings = JSON.parse(localStorage.getItem('rbx_settings_cache') || 'null') || {
+  store_name: 'ROBUXSTORE',
+  store_icon: '🎮',
+  logo_url: '',
+  topbar_text: '✅ 100% LEGAL • Via Gamepass Resmi Roblox • Tidak ada biaya aktivasi ID • Garansi uang kembali',
+  topbar_speed: 22,
+  primary_color: '#E2231A',
+  secondary_color: '#121212',
+  bg_color: '#F6F6F6',
+  bg_image_url: '',
+  admin_fee: 2000,
+  wa_numbers: [{label:'Admin Utama', number:'6281234567890'}],
+  site_words: {}
 };
 
-let currentTab='gamepass';
-let cart=[];
-let promoDisc=0;
-let validUser=null; // {name, displayName, id, created, avatar}
+let currentTab = 'gamepass';
+let cart = JSON.parse(localStorage.getItem('rbx_cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('rbx_wishlist') || '[]');
+let promoDisc = 0;
+let appliedPromoCode = '';
+let validUser = null;
+let selectedPayment = null;
+let currentCustomer = JSON.parse(localStorage.getItem('rbx_customer') || 'null');
+let pendingForceUser = null;
 
-function formatRp(n){ return "Rp " + n.toLocaleString('id-ID'); }
+function formatRp(n){ return "Rp " + Number(n || 0).toLocaleString('id-ID'); }
+function saveBrowserState(){
+  localStorage.setItem('rbx_cart', JSON.stringify(cart));
+  localStorage.setItem('rbx_wishlist', JSON.stringify(wishlist));
+}
 
+// ============================================================================
+// SINKRONISASI DATA DARI SUPABASE
+// ============================================================================
+async function syncFromSupabase(){
+  if(!sb) return;
+  try {
+    // 1. Settings
+    const { data: sData } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
+    if(sData){
+      storeSettings = {...storeSettings, ...sData};
+      localStorage.setItem('rbx_settings_cache', JSON.stringify(storeSettings));
+      applyStoreSettings();
+    }
+    // 2. Products
+    const { data: pData } = await sb.from('products').select('*').order('id', {ascending:true});
+    if(pData && pData.length > 0){
+      allProducts = pData;
+      localStorage.setItem('rbx_products_cache', JSON.stringify(allProducts));
+      renderProducts();
+      renderWishlist();
+    }
+    // 3. Payment Methods
+    const { data: pmData } = await sb.from('payment_methods').select('*').order('id', {ascending:true});
+    if(pmData && pmData.length > 0){
+      paymentMethods = pmData;
+      localStorage.setItem('rbx_payments_cache', JSON.stringify(paymentMethods));
+    }
+  } catch(err){
+    console.warn('Mode fallback lokal aktif:', err);
+  }
+}
+
+function applyStoreSettings(){
+  document.documentElement.style.setProperty('--red', storeSettings.primary_color || '#E2231A');
+  document.documentElement.style.setProperty('--dark', storeSettings.secondary_color || '#121212');
+  document.documentElement.style.setProperty('--bg', storeSettings.bg_color || '#F6F6F6');
+  document.documentElement.style.setProperty('--marquee-speed', (storeSettings.topbar_speed || 22) + 's');
+
+  if(storeSettings.bg_image_url){
+    document.body.style.backgroundImage = `url('${storeSettings.bg_image_url}')`;
+  } else {
+    document.body.style.backgroundImage = 'none';
+  }
+
+  // Logo & Nama Toko
+  const logoEl = document.getElementById('brandLogo');
+  const sName = storeSettings.store_name || 'ROBUXSTORE';
+  const half = Math.ceil(sName.length / 2);
+  const firstPart = sName.slice(0, half);
+  const secondPart = sName.slice(half);
+  logoEl.innerHTML = `${storeSettings.logo_url ? `<img src="${storeSettings.logo_url}" alt="Logo">` : ''}<span>${firstPart}<i>${secondPart}</i> ${storeSettings.store_icon || '🎮'}</span>`;
+  document.title = `${sName} - Gamepass & Gift Card Legal`;
+
+  // Topbar infinity loop
+  const tbText = storeSettings.topbar_text || '✅ 100% LEGAL • Via Gamepass Resmi Roblox';
+  document.getElementById('topbarTrack').innerHTML = `
+    <div class="topbar-item">${tbText}</div>
+    <div class="topbar-item">${tbText}</div>
+    <div class="topbar-item">${tbText}</div>
+    <div class="topbar-item">${tbText}</div>
+  `;
+
+  // Custom Website Words
+  const w = storeSettings.site_words || {};
+  if(w.hero_badge) document.getElementById('w_hero_badge').textContent = w.hero_badge;
+  if(w.hero_title) document.getElementById('w_hero_title').innerHTML = w.hero_title;
+  if(w.hero_desc) document.getElementById('w_hero_desc').textContent = w.hero_desc;
+  if(w.step1_title) document.getElementById('w_step1_title').textContent = w.step1_title;
+  if(w.step1_sub) document.getElementById('w_step1_sub').textContent = w.step1_sub;
+  if(w.step2_title) document.getElementById('w_step2_title').textContent = w.step2_title;
+  if(w.step2_sub) document.getElementById('w_step2_sub').textContent = w.step2_sub;
+  if(w.footer_text) document.getElementById('w_footer_text').textContent = w.footer_text;
+}
+
+// ============================================================================
+// PRODUK, KATEGORI, STOK & WISHLIST
+// ============================================================================
 function setTab(tab, el){
-  currentTab=tab;
-  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  currentTab = tab;
+  document.querySelectorAll('#categoryTabs .tab').forEach(b=>b.classList.remove('active'));
   el.classList.add('active');
   renderProducts();
 }
+
 function renderProducts(){
-  let list = productsData[currentTab];
-  document.getElementById('productGrid').innerHTML = list.map(p=>{
-    let inCart = cart.find(c=>c.id===p.id);
-    return `<div class="product ${inCart?'selected':''}" onclick="toggleProduct(${p.id})">
-      ${p.tag?`<span class="tag ${p.tag==='BEST SELLER'?'green':p.tag==='SULTAN'?'yellow':''}">${p.tag}</span>`:''}
-      <div class="icon">${p.icon}</div>
-      <h3>${p.name}</h3>
-      <p>${p.desc}<br>${p.bonus?`<b style="color:#16A34A">${p.bonus}</b>`:''}</p>
-      <div class="price">${formatRp(p.price)} <small>${formatRp(p.old)}</small></div>
-      <button style="background:${inCart?'#16A34A':'#111'};color:#fff;border:none;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer;width:100%">${inCart?'✅ Ditambahkan - Klik untuk hapus':'🛒 Tambah'}</button>
-    </div>`
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const stockMode = document.getElementById('stockFilter').value;
+
+  let list = allProducts.filter(p => p.is_active !== false);
+  if(currentTab !== 'all') list = list.filter(p => p.category === currentTab);
+  if(q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.description||'').toLowerCase().includes(q));
+  if(stockMode === 'available') list = list.filter(p => Number(p.stock) > 0);
+  else if(stockMode === 'low') list = list.filter(p => Number(p.stock) > 0 && Number(p.stock) <= 15);
+  else if(stockMode === 'empty') list = list.filter(p => Number(p.stock) <= 0);
+
+  if(list.length === 0){
+    document.getElementById('productGrid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#888">Tidak ada produk yang sesuai filter saat ini.</div>`;
+    return;
+  }
+
+  document.getElementById('productGrid').innerHTML = list.map(p => {
+    const inCart = cart.find(c => c.id === p.id);
+    const isWished = wishlist.includes(p.id);
+    const outOfStock = Number(p.stock) <= 0;
+    return `<div class="product ${inCart?'selected':''} ${outOfStock?'out-stock':''}">
+      ${p.tag ? `<span class="tag ${p.tag==='BEST SELLER'?'green':p.tag==='SULTAN'?'yellow':''}">${p.tag}</span>` : ''}
+      <button class="wish-btn" onclick="toggleWishlistItem(${p.id}, event)" title="Simpan ke Wishlist">${isWished ? '❤️' : '🤍'}</button>
+      <div onclick="${outOfStock ? `showToast('❌ Maaf, stok ${p.name} sedang habis')` : `addProductToCart(${p.id})`}" style="cursor:${outOfStock?'not-allowed':'pointer'}">
+        <div class="icon">${p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : (p.icon || '🪙')}</div>
+        <h3>${p.name}</h3>
+        <p>${p.description || ''}<br>${p.bonus ? `<b style="color:#16A34A">${p.bonus}</b>` : ''}</p>
+        <div class="meta-row">
+          <span>⭐ ${Number(p.rating || 5).toFixed(1)}</span>
+          <span>•</span>
+          <span style="color:${outOfStock?'#EF4444':'#16A34A'}">${outOfStock ? 'Stok Habis' : `Stok: ${p.stock}`}</span>
+        </div>
+        <div class="price">${formatRp(p.price)} ${p.old_price > p.price ? `<small>${formatRp(p.old_price)}</small>` : ''}</div>
+      </div>
+      <button onclick="${outOfStock ? '' : `addProductToCart(${p.id})`}" ${outOfStock?'disabled':''} style="background:${outOfStock?'#9CA3AF':(inCart?'#16A34A':'var(--dark)')};color:#fff;border:none;padding:10px 14px;border-radius:999px;font-weight:800;cursor:${outOfStock?'not-allowed':'pointer'};width:100%;font-size:12.5px">
+        ${outOfStock ? '🚫 Stok Habis' : (inCart ? `✅ Di Keranjang (${inCart.qty}) +1` : '🛒 Tambah ke Keranjang')}
+      </button>
+    </div>`;
   }).join('');
 }
-function toggleProduct(id){
-  if(!validUser){
-    showToast('⚠️ Cek username dulu! Biar gak salah kirim.');
-    document.getElementById('usernameInput').focus();
-    document.getElementById('usernameInput').style.borderColor='#EF4444';
-    return;
+
+function toggleWishlistItem(id, e){
+  if(e) e.stopPropagation();
+  const idx = wishlist.indexOf(id);
+  if(idx >= 0){
+    wishlist.splice(idx, 1);
+    showToast('💔 Dihapus dari Wishlist');
+  } else {
+    wishlist.push(id);
+    showToast('❤️ Disimpan ke Wishlist');
   }
-  let all = [...productsData.gamepass, ...productsData.giftcard, ...productsData["gamepass-item"]];
-  let prod = all.find(p=>p.id===id);
-  let idx = cart.findIndex(c=>c.id===id);
-  if(idx>=0){ cart.splice(idx,1); showToast('Dihapus dari keranjang'); }
-  else { cart.push({...prod, qty:1}); showToast(`✅ ${prod.name} ditambah untuk @${validUser.name}`); }
-  renderProducts(); updateCart();
+  saveBrowserState();
+  renderProducts();
+  renderWishlist();
 }
 
-// ===== CEK USERNAME - API RESMI ROBLOX VIA ROPROXY (CORS FRIENDLY) =====
-async function checkUsername(){
-  let username = document.getElementById('usernameInput').value.trim();
-  // Bersihkan @ kalo user ngetik @
-  username = username.replace('@','');
-  if(!username){
-    showError('Masukkan username dulu!');
+function renderWishlist(){
+  document.getElementById('wishCount').textContent = wishlist.length;
+  document.getElementById('wishHead').textContent = wishlist.length;
+  const items = allProducts.filter(p => wishlist.includes(p.id));
+  if(items.length === 0){
+    document.getElementById('wishBody').innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:48px">❤️</div><h3 style="margin:10px 0">Wishlist masih kosong</h3><p style="color:#888;font-size:13px">Klik ikon hati di produk untuk menyimpannya di browser.</p></div>`;
     return;
   }
-  if(username.length < 3 || username.length > 20){
-    showError('Username Roblox itu 3-20 karakter ya!');
-    return;
-  }
-  if(!/^[a-zA-Z0-9_]+$/.test(username)){
-    showError('Username hanya boleh huruf, angka, dan underscore (_). Tanpa spasi.');
-    return;
-  }
+  document.getElementById('wishBody').innerHTML = items.map(p => `
+    <div class="cart-item">
+      <div class="thumb">${p.image_url ? `<img src="${p.image_url}">` : (p.icon || '🪙')}</div>
+      <div style="flex:1">
+        <b style="font-size:14px">${p.name}</b>
+        <p style="font-size:12px;color:#888">Stok: ${p.stock} • ⭐ ${p.rating || 5.0}</p>
+        <b style="color:var(--red)">${formatRp(p.price)}</b>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button onclick="addProductToCart(${p.id});toggleWishlist(false)" style="background:var(--dark);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">+ Keranjang</button>
+        <button onclick="toggleWishlistItem(${p.id})" style="background:#FEE2E2;color:#DC2626;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
 
-  document.getElementById('checkLoading').style.display='block';
-  document.getElementById('checkError').style.display='none';
+function addProductToCart(id){
+  if(!validUser){
+    showToast('⚠️ Cek username Roblox dulu di Langkah 1! Biar gak salah kirim.');
+    document.getElementById('usernameInput').focus();
+    document.getElementById('usernameInput').style.borderColor = '#EF4444';
+    return;
+  }
+  const prod = allProducts.find(p => p.id === id);
+  if(!prod || Number(prod.stock) <= 0) return;
+
+  const idx = cart.findIndex(c => c.id === id);
+  if(idx >= 0){
+    if(cart[idx].qty >= Number(prod.stock)){
+      showToast(`⚠️ Maksimal stok tersedia hanya ${prod.stock}`);
+      return;
+    }
+    cart[idx].qty += 1;
+    showToast(`✅ Jumlah ${prod.name} ditambah (${cart[idx].qty})`);
+  } else {
+    cart.push({id: prod.id, name: prod.name, icon: prod.icon, image_url: prod.image_url, description: prod.description, price: prod.price, qty: 1});
+    showToast(`✅ ${prod.name} ditambah untuk @${validUser.name}`);
+  }
+  saveBrowserState();
+  renderProducts();
+  updateCart();
+}
+
+function changeCartQty(idx, delta){
+  const item = cart[idx];
+  if(!item) return;
+  const prod = allProducts.find(p => p.id === item.id);
+  const maxStock = prod ? Number(prod.stock) : 99;
+  const newQty = item.qty + delta;
+  if(newQty <= 0){
+    cart.splice(idx, 1);
+  } else if(newQty > maxStock){
+    showToast(`⚠️ Stok maksimal ${maxStock}`);
+    return;
+  } else {
+    item.qty = newQty;
+  }
+  saveBrowserState();
+  renderProducts();
+  updateCart();
+}
+
+function removeItem(idx){
+  cart.splice(idx, 1);
+  saveBrowserState();
+  renderProducts();
+  updateCart();
+}
+
+// ============================================================================
+// PENCARIAN USERNAME ROBLOX (API PUBLIK LEGAL ROBLOX / ROPROXY)
+// ============================================================================
+async function checkUsername(){
+  let username = document.getElementById('usernameInput').value.trim().replace(/^@+/, '');
+  if(!username) return showError('Masukkan username Roblox dulu!');
+  if(username.length < 3 || username.length > 20) return showError('Username Roblox itu 3-20 karakter ya!');
+  if(!/^[a-zA-Z0-9_]+$/.test(username)) return showError('Username hanya boleh huruf, angka, dan underscore (_). Tanpa spasi.');
+
+  document.getElementById('checkLoading').style.display = 'block';
+  document.getElementById('checkError').style.display = 'none';
   document.getElementById('resultBox').classList.remove('show');
-  document.getElementById('checkBtn').disabled=true;
-  document.getElementById('checkBtn').textContent='⏳ Mengecek...';
+  document.getElementById('checkBtn').disabled = true;
+  document.getElementById('checkBtn').textContent = '⏳ Mengecek...';
 
   try {
-    // 1. Cari User ID dari username - pakai roproxy (mirror resmi Roblox API yang boleh CORS)
-    let res = await fetch('https://users.roproxy.com/v1/usernames/users', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({usernames:[username], excludeBannedUsers:false})
+    // Endpoint 1: users.roproxy.com (Mirror resmi publik Roblox Users API)
+    const res = await fetch('https://users.roproxy.com/v1/usernames/users', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({usernames: [username], excludeBannedUsers: false})
     });
-    let json = await res.json();
-    if(!json.data || json.data.length===0){
-      throw new Error('NOT_FOUND');
-    }
-    let user = json.data[0];
-    // 2. Ambil detail user
-    let detailRes = await fetch(`https://users.roproxy.com/v1/users/${user.id}`);
-    let detail = await detailRes.json();
-    // 3. Ambil avatar headshot
-    let thumbRes = await fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`);
-    let thumbJson = await thumbRes.json();
-    let avatarUrl = thumbJson.data && thumbJson.data[0] ? thumbJson.data[0].imageUrl : '';
+    const json = await res.json();
+    if(!json.data || json.data.length === 0) throw new Error('NOT_FOUND');
+
+    const user = json.data[0];
+    const [detailRes, thumbRes] = await Promise.all([
+      fetch(`https://users.roproxy.com/v1/users/${user.id}`),
+      fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`)
+    ]);
+    const detail = await detailRes.json();
+    const thumbJson = await thumbRes.json();
+    const avatarUrl = (thumbJson.data && thumbJson.data[0]) ? thumbJson.data[0].imageUrl : '';
 
     validUser = {
       name: user.name,
-      displayName: user.displayName,
+      displayName: user.displayName || user.name,
       id: user.id,
-      created: detail.created ? new Date(detail.created).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) : '-',
-      avatar: avatarUrl,
-      desc: detail.description || 'Tidak ada deskripsi'
+      created: detail.created ? new Date(detail.created).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : '-',
+      avatar: avatarUrl
     };
     showValid();
   } catch(e){
-    if(e.message==='NOT_FOUND'){
+    if(e.message === 'NOT_FOUND'){
       showInvalid(username);
     } else {
-      // Fallback kalau roproxy lagi down - coba API kedua
+      // Fallback Endpoint 2
       try {
-        let res2 = await fetch(`https://api.roproxy.com/users/get-by-username?username=${encodeURIComponent(username)}`);
+        const res2 = await fetch(`https://api.roproxy.com/users/get-by-username?username=${encodeURIComponent(username)}`);
         if(!res2.ok) throw new Error('NOT_FOUND');
-        let user2 = await res2.json();
+        const user2 = await res2.json();
         if(!user2.Id) throw new Error('NOT_FOUND');
-        let thumbRes2 = await fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user2.Id}&size=150x150&format=Png&isCircular=true`);
-        let thumbJson2 = await thumbRes2.json();
-        validUser = {name:user2.Username, displayName:user2.Username, id:user2.Id, created:'-', avatar: thumbJson2.data[0]?.imageUrl || '', desc:''};
+        const thumbRes2 = await fetch(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user2.Id}&size=150x150&format=Png&isCircular=true`);
+        const thumbJson2 = await thumbRes2.json();
+        validUser = {
+          name: user2.Username,
+          displayName: user2.Username,
+          id: user2.Id,
+          created: '-',
+          avatar: thumbJson2.data?.[0]?.imageUrl || ''
+        };
         showValid();
       } catch(e2){
-        showInvalid(username, true);
+        showInvalid(username, e2.message !== 'NOT_FOUND');
       }
     }
   } finally {
-    document.getElementById('checkLoading').style.display='none';
-    document.getElementById('checkBtn').disabled=false;
-    document.getElementById('checkBtn').textContent='🔍 Cek Username';
+    document.getElementById('checkLoading').style.display = 'none';
+    document.getElementById('checkBtn').disabled = false;
+    document.getElementById('checkBtn').textContent = '🔍 Cek Username';
   }
 }
 
 function showValid(){
-  let box = document.getElementById('resultBox');
-  box.classList.add('show'); box.classList.add('valid'); box.classList.remove('invalid');
+  const box = document.getElementById('resultBox');
+  box.classList.add('show', 'valid'); box.classList.remove('invalid');
   document.getElementById('resultAvatar').innerHTML = validUser.avatar ? `<img src="${validUser.avatar}" alt="avatar">` : '✅';
   document.getElementById('resultName').textContent = '@' + validUser.name;
   document.getElementById('resultBadge').innerHTML = '<span class="badge-valid">✅ VALID - USERNAME DITEMUKAN</span>';
@@ -359,29 +813,27 @@ function showValid(){
   document.getElementById('resultDate').textContent = validUser.created;
   document.getElementById('resultDisplay').textContent = validUser.displayName;
 
-  // Update hero card
   document.getElementById('heroAvatar').innerHTML = validUser.avatar ? `<img src="${validUser.avatar}">` : '✅';
   document.getElementById('heroName').textContent = '@' + validUser.name;
   document.getElementById('heroId').textContent = `ID: ${validUser.id} • ${validUser.displayName}`;
   document.getElementById('heroBadge').textContent = '✅ VALID';
   document.getElementById('heroBadge').style.background = '#22C55E';
   document.getElementById('heroBadge').style.color = '#fff';
-
   document.getElementById('usernameInput').style.borderColor = '#22C55E';
-  showToast(`✅ Valid! Halo @${validUser.name} 👋`);
+
+  showToast(`✅ Valid! Halo @${validUser.name} (${validUser.displayName}) 👋`);
   updateCart();
   renderProducts();
-  document.getElementById('productGrid').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
-function showInvalid(username, isError=false){
+function showInvalid(username, isServerBusy=false){
   validUser = null;
-  let box = document.getElementById('resultBox');
-  box.classList.add('show'); box.classList.add('invalid'); box.classList.remove('valid');
+  const box = document.getElementById('resultBox');
+  box.classList.add('show', 'invalid'); box.classList.remove('valid');
   document.getElementById('resultAvatar').textContent = '❌';
   document.getElementById('resultName').textContent = '@' + username;
   document.getElementById('resultBadge').innerHTML = '<span class="badge-invalid">❌ INVALID - TIDAK DITEMUKAN</span>';
-  document.getElementById('resultDesc').textContent = isError ? 'Server Roblox lagi sibuk, coba lagi 10 detik lagi.' : 'Username ini tidak ditemukan di Roblox. Coba cek lagi hurufnya, mungkin typo atau kurang underscore (_).';
+  document.getElementById('resultDesc').textContent = isServerBusy ? 'Server Roblox lagi sibuk, coba klik Cek Username lagi.' : 'Username ini tidak ditemukan di Roblox. Coba cek lagi hurufnya, mungkin typo atau kurang underscore (_).';
   document.getElementById('resultId').textContent = '-';
   document.getElementById('resultDate').textContent = '-';
   document.getElementById('resultDisplay').textContent = '-';
@@ -392,82 +844,582 @@ function showInvalid(username, isError=false){
   document.getElementById('heroBadge').textContent = '❌ INVALID';
   document.getElementById('heroBadge').style.background = '#EF4444';
   document.getElementById('heroBadge').style.color = '#fff';
-
   document.getElementById('usernameInput').style.borderColor = '#EF4444';
+
   showToast('❌ Username tidak ditemukan, coba lagi');
-  updateCart(); renderProducts();
+  updateCart();
+  renderProducts();
 }
+
 function showError(msg){
-  let el = document.getElementById('checkError');
-  el.style.display='block'; el.textContent = '⚠️ ' + msg;
+  const el = document.getElementById('checkError');
+  el.style.display = 'block';
+  el.textContent = '⚠️ ' + msg;
 }
+
 function clearCheck(){
-  validUser=null;
-  document.getElementById('usernameInput').value='';
-  document.getElementById('usernameInput').style.borderColor='#ddd';
+  validUser = null;
+  document.getElementById('usernameInput').value = '';
+  document.getElementById('usernameInput').style.borderColor = '#ddd';
   document.getElementById('resultBox').classList.remove('show');
-  document.getElementById('checkError').style.display='none';
-  document.getElementById('heroAvatar').textContent='🕵️';
-  document.getElementById('heroName').textContent='Belum dicek';
-  document.getElementById('heroId').textContent='Masukkan username di bawah untuk cek';
-  document.getElementById('heroBadge').textContent='MENUNGGU VERIFIKASI';
-  document.getElementById('heroBadge').style.background='#eee';
-  document.getElementById('heroBadge').style.color='#111';
-  cart=[]; updateCart(); renderProducts();
+  document.getElementById('checkError').style.display = 'none';
+  document.getElementById('heroAvatar').textContent = '🕵️';
+  document.getElementById('heroName').textContent = 'Belum dicek';
+  document.getElementById('heroId').textContent = 'Masukkan username di bawah untuk cek';
+  document.getElementById('heroBadge').textContent = 'MENUNGGU VERIFIKASI';
+  document.getElementById('heroBadge').style.background = '#eee';
+  document.getElementById('heroBadge').style.color = '#111';
+  updateCart();
+  renderProducts();
   showToast('Direset, silakan cek username baru');
 }
 
-// CART
-function toggleCart(open){ document.getElementById('cartDrawer').classList.toggle('open', open); }
+// ============================================================================
+// KERANJANG & PROMO (10% DIGENERATE ADMIN DI SUPABASE)
+// ============================================================================
 function updateCart(){
-  let count = cart.reduce((s,i)=>s+i.qty,0);
-  document.getElementById('cartCount').textContent=count;
-  document.getElementById('cartHead').textContent=count;
-  if(cart.length===0){
-    document.getElementById('cartBody').innerHTML=`<div style="text-align:center;padding:30px 10px"><div style="font-size:50px">🛒</div><h3 style="margin:10px 0">Keranjang kosong</h3><p style="color:#888;font-size:13px">Cek username dulu, baru pilih produk ya!</p></div>`;
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartHead').textContent = count;
+
+  if(cart.length === 0){
+    document.getElementById('cartBody').innerHTML = `<div style="text-align:center;padding:30px 10px"><div style="font-size:50px">🛒</div><h3 style="margin:10px 0">Keranjang kosong</h3><p style="color:#888;font-size:13px">Cek username dulu, baru pilih produk ya!</p></div>`;
   } else {
-    document.getElementById('cartBody').innerHTML = cart.map((item,idx)=>`
+    document.getElementById('cartBody').innerHTML = cart.map((item, idx) => `
       <div class="cart-item">
-        <div class="thumb">${item.icon}</div>
-        <div style="flex:1"><b style="font-size:14px">${item.name}</b><p style="font-size:12px;color:#888">${item.desc}</p><b style="color:var(--red)">${formatRp(item.price)}</b></div>
-        <button onclick="removeItem(${idx})" style="border:none;background:none;color:#EF4444;font-weight:800;cursor:pointer">✕</button>
+        <div class="thumb">${item.image_url ? `<img src="${item.image_url}">` : (item.icon || '🪙')}</div>
+        <div style="flex:1">
+          <b style="font-size:14px">${item.name}</b>
+          <p style="font-size:12px;color:#888">${formatRp(item.price)} / item</p>
+          <div class="qty-ctrl">
+            <button onclick="changeCartQty(${idx}, -1)">-</button>
+            <span style="font-size:12px;font-weight:800;min-width:18px;text-align:center">${item.qty}</span>
+            <button onclick="changeCartQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <b style="color:var(--red);font-size:13px;display:block">${formatRp(item.price * item.qty)}</b>
+          <button onclick="removeItem(${idx})" style="border:none;background:none;color:#EF4444;font-weight:800;cursor:pointer;font-size:12px;margin-top:6px">Hapus</button>
+        </div>
       </div>
     `).join('');
   }
-  let sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
-  let disc = Math.round(sub*promoDisc);
-  let admin = cart.length?2000:0;
-  document.getElementById('subTotal').textContent=formatRp(sub);
-  document.getElementById('discTotal').textContent='- '+formatRp(disc);
-  document.getElementById('adminTotal').textContent=formatRp(admin);
-  document.getElementById('grandTotal').textContent=formatRp(sub - disc + admin);
+
+  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const disc = Math.round(sub * promoDisc);
+  const admin = cart.length ? Number(storeSettings.admin_fee ?? 2000) : 0;
+  const grand = Math.max(0, sub - disc + admin);
+
+  document.getElementById('subTotal').textContent = formatRp(sub);
+  document.getElementById('discTotal').textContent = '- ' + formatRp(disc);
+  document.getElementById('adminTotal').textContent = formatRp(admin);
+  document.getElementById('grandTotal').textContent = formatRp(grand);
   document.getElementById('cartUser').textContent = validUser ? `@${validUser.name} (ID: ${validUser.id}) - ${validUser.displayName}` : 'Belum ada username valid';
-  let btn = document.getElementById('checkoutBtn');
-  if(!validUser){ btn.disabled=true; btn.textContent='🔒 Cek Username Dulu Untuk Checkout'; }
-  else if(cart.length===0){ btn.disabled=true; btn.textContent='🛒 Pilih Produk Dulu'; }
-  else { btn.disabled=false; btn.textContent=`💳 Checkout - Kirim ke @${validUser.name}`; }
-}
-function removeItem(idx){ cart.splice(idx,1); renderProducts(); updateCart(); }
-function applyPromo(){
-  let code=document.getElementById('promoInput').value.trim().toUpperCase();
-  if(code==='ROBUX10'){ promoDisc=0.10; showToast('🎉 Diskon 10% berhasil!'); }
-  else if(code==='WELCOME'){ promoDisc=0.05; showToast('🎉 Diskon 5% berhasil!'); }
-  else { promoDisc=0; showToast('❌ Kode salah, coba ROBUX10'); }
-  updateCart();
-}
-function checkout(){
-  if(!validUser || cart.length===0) return;
-  let total=document.getElementById('grandTotal').textContent;
-  let items = cart.map(c=>`${c.name} (${formatRp(c.price)})`).join('\n');
-  alert(`✅ Pesanan Dibuat!\n\nUntuk: @${validUser.name} (ID: ${validUser.id})\n\n${items}\n\nTotal: ${total}\n\nLangkah selanjutnya:\n1. Selesaikan pembayaran\n2. Kami kirim link Gamepass ke WhatsApp / Email kamu\n3. Klik link & klaim Gamepass di game kami\n4. Robux masuk otomatis via Roblox\n\nTerima kasih! 🎮`);
-  cart=[]; updateCart(); renderProducts(); toggleCart(false);
-}
-function showToast(msg){
-  let t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2500);
+
+  const btn = document.getElementById('checkoutBtn');
+  if(!validUser){
+    btn.disabled = true;
+    btn.textContent = '🔒 Cek Username Dulu Untuk Checkout';
+  } else if(cart.length === 0){
+    btn.disabled = true;
+    btn.textContent = '🛒 Pilih Produk Dulu';
+  } else {
+    btn.disabled = false;
+    btn.textContent = `💳 Lanjut Isi Data Checkout →`;
+  }
 }
 
-renderProducts(); updateCart();
+async function applyPromo(){
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  if(!code) return showToast('Masukkan kode promo terlebih dahulu');
+
+  // Cek di Supabase promo_codes
+  if(sb){
+    const { data } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).maybeSingle();
+    if(data){
+      promoDisc = (Number(data.discount_percent) || 10) / 100;
+      appliedPromoCode = data.code;
+      showToast(`🎉 Kode ${data.code} aktif! Diskon ${data.discount_percent}%`);
+      updateCart();
+      return;
+    }
+  }
+  // Fallback lokal ROBUX10
+  if(code === 'ROBUX10'){
+    promoDisc = 0.10;
+    appliedPromoCode = 'ROBUX10';
+    showToast('🎉 Diskon 10% berhasil diterapkan!');
+  } else {
+    promoDisc = 0;
+    appliedPromoCode = '';
+    showToast('❌ Kode promo tidak valid atau sudah kadaluarsa');
+  }
+  updateCart();
+}
+
+// ============================================================================
+// ALUR CHECKOUT 2 LANGKAH:
+// 1. ISI DATA PEMBELI (username, email, nomor WhatsApp, username IG) -> KLIK BAYAR
+// 2. MUNCUL METODE PEMBAYARAN (QRIS, Bank, E-Wallet) -> KLIK "SUDAH BAYAR"
+// 3. GENERATE NOMOR PESANAN + KODE UNIK AKUN SAYA + INVOICE KE EMAIL + WA ADMIN
+// ============================================================================
+function getTotals(){
+  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const disc = Math.round(sub * promoDisc);
+  const admin = cart.length ? Number(storeSettings.admin_fee ?? 2000) : 0;
+  return { sub, disc, admin, grand: Math.max(0, sub - disc + admin) };
+}
+
+function openCheckoutStep1(){
+  if(!validUser || cart.length === 0) return;
+  toggleCart(false);
+
+  document.getElementById('coStep1').style.display = 'block';
+  document.getElementById('coStep2').style.display = 'none';
+  document.getElementById('coStep3').style.display = 'none';
+  document.getElementById('coStepPill1').classList.add('active');
+  document.getElementById('coStepPill2').classList.remove('active');
+  document.getElementById('coStepPill3').classList.remove('active');
+
+  document.getElementById('coAvatarImg').src = validUser.avatar || '';
+  document.getElementById('coRbxUser').textContent = '@' + validUser.name;
+  document.getElementById('coRbxInfo').textContent = `Display Name: ${validUser.displayName} • ID: ${validUser.id}`;
+  document.getElementById('coUsername').value = validUser.name;
+
+  if(currentCustomer){
+    document.getElementById('coEmail').value = currentCustomer.email || '';
+    document.getElementById('coWa').value = currentCustomer.phone || '';
+  }
+  document.getElementById('coStep1Total').textContent = formatRp(getTotals().grand);
+  openModal('checkoutModal');
+}
+
+function proceedToPaymentStep(){
+  const email = document.getElementById('coEmail').value.trim();
+  const wa = document.getElementById('coWa').value.trim();
+  if(!email || !email.includes('@')) return showToast('⚠️ Masukkan email aktif untuk pengiriman invoice!');
+  if(!wa || wa.length < 9) return showToast('⚠️ Masukkan nomor WhatsApp yang valid!');
+
+  document.getElementById('coStep1').style.display = 'none';
+  document.getElementById('coStep2').style.display = 'block';
+  document.getElementById('coStepPill1').classList.remove('active');
+  document.getElementById('coStepPill2').classList.add('active');
+
+  const totals = getTotals();
+  document.getElementById('coStep2Total').textContent = formatRp(totals.grand);
+
+  const activeMethods = paymentMethods.filter(m => m.is_active !== false);
+  selectedPayment = activeMethods[0] || null;
+
+  document.getElementById('paymentMethodsList').innerHTML = activeMethods.map((m, idx) => `
+    <div class="pay-card ${idx===0?'active':''}" onclick="selectPaymentMethod(${m.id}, this)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <span style="background:var(--dark);color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px">${m.type}</span>
+          <b style="font-size:14px;margin-left:6px">${m.provider_name}</b>
+        </div>
+        <span style="font-size:12px;color:var(--red);font-weight:800">Pilih</span>
+      </div>
+    </div>
+  `).join('');
+
+  if(selectedPayment) renderSelectedPaymentDetail(selectedPayment);
+}
+
+function selectPaymentMethod(id, el){
+  selectedPayment = paymentMethods.find(m => m.id === id);
+  document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(selectedPayment) renderSelectedPaymentDetail(selectedPayment);
+}
+
+function renderSelectedPaymentDetail(m){
+  const box = document.getElementById('selectedPaymentDetail');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <b style="font-size:14px;display:block;margin-bottom:6px">Instruksi Pembayaran (${m.provider_name}):</b>
+    ${m.qris_image_url ? `<div style="text-align:center;margin:10px 0"><img src="${m.qris_image_url}" style="max-width:210px;border-radius:12px;border:2px solid #ddd" alt="QRIS"></div>` : ''}
+    ${m.account_number && m.type !== 'QRIS' ? `<div style="background:#fff;padding:10px;border-radius:8px;border:1px solid #ddd;margin:6px 0;font-size:13px">
+      <div>Nomor Rekening / E-Wallet: <b style="font-size:15px;color:var(--red)">${m.account_number}</b></div>
+      <div>Atas Nama: <b>${m.account_holder || '-'}</b></div>
+    </div>` : ''}
+    <p style="font-size:12.5px;color:#475569;line-height:1.5">${m.instructions || 'Silakan transfer sesuai nominal total di atas, lalu klik tombol Sudah Bayar.'}</p>
+  `;
+}
+
+function backToStep1(){
+  document.getElementById('coStep2').style.display = 'none';
+  document.getElementById('coStep1').style.display = 'block';
+  document.getElementById('coStepPill2').classList.remove('active');
+  document.getElementById('coStepPill1').classList.add('active');
+}
+
+async function confirmAlreadyPaid(){
+  if(!selectedPayment) return showToast('Pilih metode pembayaran terlebih dahulu!');
+  const btn = document.getElementById('confirmPaidBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Memproses Pesanan & Invoice...';
+
+  const email = document.getElementById('coEmail').value.trim();
+  const wa = document.getElementById('coWa').value.trim();
+  const ig = document.getElementById('coIg').value.trim();
+  const totals = getTotals();
+
+  const orderNo = 'RBX-' + new Date().getFullYear() + Math.floor(100000 + Math.random() * 900000);
+  const randomCode = 'ACC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  const orderPayload = {
+    order_number: orderNo,
+    account_access_code: randomCode,
+    customer_id: currentCustomer ? currentCustomer.id : null,
+    roblox_username: validUser.name,
+    roblox_id: String(validUser.id),
+    roblox_display_name: validUser.displayName,
+    roblox_avatar: validUser.avatar || '',
+    buyer_email: email,
+    buyer_whatsapp: wa,
+    buyer_ig: ig,
+    items: cart,
+    subtotal: totals.sub,
+    discount: totals.disc,
+    admin_fee: totals.admin,
+    total_amount: totals.grand,
+    promo_code: appliedPromoCode,
+    payment_method: `${selectedPayment.type} - ${selectedPayment.provider_name}`,
+    payment_status: 'Menunggu Verifikasi Admin',
+    order_status: 'Menunggu Konfirmasi'
+  };
+
+  // Simpan ke Supabase & kurangi stok produk
+  if(sb){
+    try {
+      await sb.from('orders').insert([orderPayload]);
+      for(const item of cart){
+        const p = allProducts.find(x => x.id === item.id);
+        if(p){
+          const newStock = Math.max(0, Number(p.stock) - Number(item.qty));
+          p.stock = newStock;
+          await sb.from('products').update({stock: newStock}).eq('id', p.id);
+        }
+      }
+    } catch(e){ console.error(e); }
+  }
+
+  // Simpan juga ke riwayat lokal browser sebagai cadangan
+  const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
+  localOrders.unshift({...orderPayload, created_at: new Date().toISOString()});
+  localStorage.setItem('rbx_local_orders', JSON.stringify(localOrders));
+
+  // Kirim Invoice ke Email Pembeli (Mailto / Endpoint Invoice)
+  const itemLines = cart.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`).join('\n');
+  const invoiceBody = `INVOICE RESMI ${storeSettings.store_name || 'ROBUXSTORE'}\n` +
+    `====================================\n` +
+    `No. Pesanan : ${orderNo}\n` +
+    `Kode Akun   : ${randomCode}\n` +
+    `Username    : @${validUser.name} (ID: ${validUser.id})\n` +
+    `Metode Bayar: ${orderPayload.payment_method}\n` +
+    `Item        :\n${itemLines}\n` +
+    `Total Bayar : ${formatRp(totals.grand)}\n` +
+    `Status      : Menunggu Konfirmasi Admin\n` +
+    `====================================\nTerima kasih telah berbelanja!`;
+
+  // Siapkan pesan WhatsApp Admin
+  const waList = storeSettings.wa_numbers || [];
+  const adminWa = (waList[0] && waList[0].number) ? waList[0].number.replace(/\D/g, '') : '6281234567890';
+  const waMsg = encodeURIComponent(
+    `Halo Admin ${storeSettings.store_name || 'ROBUXSTORE'}! Saya *SUDAH BAYAR* pesanan berikut:\n\n` +
+    `🧾 *No. Pesanan:* ${orderNo}\n` +
+    `🔑 *Kode Akun:* ${randomCode}\n` +
+    `🎮 *Username Roblox:* @${validUser.name} (ID: ${validUser.id})\n` +
+    `📧 *Email Invoice:* ${email}\n` +
+    `📱 *WhatsApp:* ${wa}\n` +
+    `📸 *Instagram:* ${ig || '-'}\n\n` +
+    `🛒 *Detail Pesanan:*\n${itemLines}\n\n` +
+    `💳 *Metode:* ${orderPayload.payment_method}\n` +
+    `💰 *Total Bayar:* ${formatRp(totals.grand)}\n\n` +
+    `Mohon segera diproses ya Min, terima kasih! 🙏`
+  );
+  const waUrl = `https://wa.me/${adminWa}?text=${waMsg}`;
+
+  // Trigger pengiriman invoice email otomatis (via mailto hidden iframe / link + buka WhatsApp)
+  try {
+    const mailUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Invoice Pesanan ' + orderNo + ' - ' + (storeSettings.store_name || 'ROBUXSTORE'))}&body=${encodeURIComponent(invoiceBody)}`;
+    const a = document.createElement('a');
+    a.href = mailUrl;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch(e){}
+
+  // Tampilkan Step 3 Invoice
+  document.getElementById('coStep2').style.display = 'none';
+  document.getElementById('coStep3').style.display = 'block';
+  document.getElementById('coStepPill2').classList.remove('active');
+  document.getElementById('coStepPill3').classList.add('active');
+
+  document.getElementById('invSentEmail').textContent = email;
+  document.getElementById('invOrderNo').textContent = orderNo;
+  document.getElementById('invAccessCode').textContent = randomCode;
+  document.getElementById('invRbx').textContent = `@${validUser.name} (${validUser.displayName})`;
+  document.getElementById('invPayMethod').textContent = orderPayload.payment_method;
+  document.getElementById('invTotal').textContent = formatRp(totals.grand);
+  document.getElementById('reopenWaBtn').onclick = () => window.open(waUrl, '_blank');
+
+  // Buka WhatsApp Admin
+  window.open(waUrl, '_blank');
+
+  // Kosongkan keranjang
+  cart = [];
+  promoDisc = 0;
+  appliedPromoCode = '';
+  saveBrowserState();
+  updateCart();
+  renderProducts();
+  btn.disabled = false;
+  btn.textContent = '✅ Sudah Bayar & Konfirmasi WA';
+}
+
+// ============================================================================
+// CEK PESANAN & AKUN SAYA (KODE UNIK RANDOM)
+// ============================================================================
+async function trackOrder(){
+  const code = document.getElementById('trackOrderInput').value.trim().toUpperCase();
+  const resBox = document.getElementById('trackResult');
+  if(!code) return showToast('Masukkan nomor pesanan!');
+  resBox.innerHTML = '<p style="font-size:13px">⏳ Mencari pesanan...</p>';
+
+  let order = null;
+  if(sb){
+    const { data } = await sb.from('orders').select('*').eq('order_number', code).maybeSingle();
+    order = data;
+  }
+  if(!order){
+    const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
+    order = localOrders.find(o => o.order_number === code);
+  }
+  if(!order){
+    resBox.innerHTML = `<div style="background:#FEF2F2;color:#991B1B;padding:12px;border-radius:10px;font-size:13px">❌ Pesanan dengan kode <b>${code}</b> tidak ditemukan.</div>`;
+    return;
+  }
+  resBox.innerHTML = `
+    <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:12px;padding:14px;font-size:13px;line-height:1.8">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:15px;color:var(--red)">${order.order_number}</b>
+        <span style="background:#DCFCE7;color:#166534;padding:3px 10px;border-radius:999px;font-weight:800;font-size:11px">${order.order_status}</span>
+      </div>
+      <div><b>Status Pembayaran:</b> ${order.payment_status}</div>
+      <div><b>Username Roblox:</b> @${order.roblox_username}</div>
+      <div><b>Metode Pembayaran:</b> ${order.payment_method}</div>
+      <div><b>Total:</b> <b>${formatRp(order.total_amount)}</b></div>
+      <div><b>Kode Akun Saya:</b> <code>${order.account_access_code}</code></div>
+    </div>
+  `;
+}
+
+async function lookupByAccessCode(){
+  const code = document.getElementById('accessCodeInput').value.trim().toUpperCase();
+  const resBox = document.getElementById('myAccountResult');
+  if(!code) return showToast('Masukkan kode unik akun!');
+  resBox.innerHTML = '<p style="font-size:13px">⏳ Memuat data akun & pesanan...</p>';
+
+  let orders = [];
+  if(sb){
+    const { data } = await sb.from('orders').select('*').eq('account_access_code', code).order('created_at', {ascending:false});
+    if(data) orders = data;
+  }
+  if(orders.length === 0){
+    const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
+    orders = localOrders.filter(o => o.account_access_code === code);
+  }
+
+  if(orders.length === 0){
+    resBox.innerHTML = `<div style="background:#FEF2F2;color:#991B1B;padding:12px;border-radius:10px;font-size:13px">❌ Tidak ditemukan data akun untuk kode <b>${code}</b>.</div>`;
+    return;
+  }
+
+  const latest = orders[0];
+  resBox.innerHTML = `
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px">
+      <b>👤 Profil Pembeli (Kode: ${code})</b>
+      <div style="margin-top:4px">Username Roblox: <b>@${latest.roblox_username}</b></div>
+      <div>Email: <b>${latest.buyer_email}</b> • WA: <b>${latest.buyer_whatsapp}</b></div>
+    </div>
+    <b style="font-size:13px;display:block;margin-bottom:8px">Riwayat Pesanan (${orders.length}):</b>
+    ${orders.map(o => `
+      <div style="border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12.5px">
+        <div style="display:flex;justify-content:space-between"><b>${o.order_number}</b><span style="color:var(--green);font-weight:800">${o.order_status}</span></div>
+        <div>Item: ${(o.items||[]).map(i=>`${i.name} (${i.qty}x)`).join(', ')}</div>
+        <div>Total: <b>${formatRp(o.total_amount)}</b> • Bayar: ${o.payment_status}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ============================================================================
+// REGISTRASI, LOGIN, LOGOUT & WAJIB GANTI PASSWORD
+// ============================================================================
+function updateAuthUI(){
+  const btn = document.getElementById('authNavBtn');
+  if(currentCustomer){
+    btn.innerHTML = `👤 ${currentCustomer.full_name.split(' ')[0]}`;
+    btn.style.background = '#DCFCE7';
+    btn.style.color = '#166534';
+  } else {
+    btn.innerHTML = `👤 Masuk / Daftar`;
+    btn.style.background = '#F3F4F6';
+    btn.style.color = 'var(--dark)';
+  }
+}
+
+function openAuthModal(){
+  document.getElementById('forceChangePassForm').style.display = 'none';
+  if(currentCustomer){
+    document.getElementById('authModalTitle').textContent = '👤 Profil Akun Pelanggan';
+    document.getElementById('authTabs').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'none';
+    const box = document.getElementById('loggedInProfileBox');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;margin-bottom:14px">
+        <div><b>Nama:</b> ${currentCustomer.full_name}</div>
+        <div><b>Email:</b> ${currentCustomer.email}</div>
+        <div><b>No. HP / WA:</b> ${currentCustomer.phone}</div>
+        <div><b>Kode Unik Akun:</b> <code>${currentCustomer.account_access_code || '-'}</code></div>
+      </div>
+      <button class="btn-primary" onclick="doLogout()" style="background:#DC2626">🚪 Logout / Keluar Akun</button>
+    `;
+  } else {
+    document.getElementById('authModalTitle').textContent = '👤 Masuk / Registrasi Pelanggan';
+    document.getElementById('authTabs').style.display = 'flex';
+    document.getElementById('loggedInProfileBox').style.display = 'none';
+    switchAuthTab('login');
+  }
+  openModal('authModal');
+}
+
+function switchAuthTab(tab){
+  document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegBtn').classList.toggle('active', tab === 'register');
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+async function doRegister(){
+  const full_name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('regPhone').value.trim();
+  const password_plain = document.getElementById('regPass').value;
+
+  if(!full_name || !email || !phone || !password_plain) return showToast('⚠️ Lengkapi semua kolom pendaftaran!');
+  const account_access_code = 'ACC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  if(sb){
+    const { data, error } = await sb.from('customer_accounts').insert([{
+      full_name, email, phone, password_plain, role: 'customer', must_change_password: false, account_access_code
+    }]).select().single();
+    if(error) return showToast('❌ Gagal daftar: ' + error.message);
+    currentCustomer = data;
+  } else {
+    currentCustomer = {id: Date.now(), full_name, email, phone, password_plain, role:'customer', account_access_code};
+  }
+  localStorage.setItem('rbx_customer', JSON.stringify(currentCustomer));
+  updateAuthUI();
+  closeModal('authModal');
+  showToast(`✅ Selamat datang, ${full_name}!`);
+}
+
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  if(!email || !pass) return showToast('⚠️ Isi email dan password!');
+
+  if(!sb) return showToast('⚠️ Koneksi Supabase belum aktif');
+  const { data, error } = await sb.from('customer_accounts').select('*').eq('email', email).eq('password_plain', pass).maybeSingle();
+  if(error || !data) return showToast('❌ Email atau password salah!');
+
+  if(data.must_change_password){
+    pendingForceUser = data;
+    document.getElementById('authTabs').style.display = 'none';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('forceChangePassForm').style.display = 'block';
+    return;
+  }
+
+  currentCustomer = data;
+  localStorage.setItem('rbx_customer', JSON.stringify(currentCustomer));
+  updateAuthUI();
+  closeModal('authModal');
+  showToast(`✅ Berhasil masuk sebagai ${data.full_name}`);
+}
+
+async function submitForcedPassword(){
+  const newPass = document.getElementById('newForcedPass').value;
+  if(!newPass || newPass.length < 4) return showToast('⚠️ Password minimal 4 karakter!');
+  if(!pendingForceUser || !sb) return;
+
+  const { data, error } = await sb.from('customer_accounts')
+    .update({password_plain: newPass, must_change_password: false})
+    .eq('id', pendingForceUser.id)
+    .select().single();
+
+  if(error) return showToast('❌ Gagal memperbarui password');
+  currentCustomer = data;
+  pendingForceUser = null;
+  localStorage.setItem('rbx_customer', JSON.stringify(currentCustomer));
+  updateAuthUI();
+  closeModal('authModal');
+  showToast('✅ Password baru berhasil disimpan!');
+}
+
+function doLogout(){
+  currentCustomer = null;
+  localStorage.removeItem('rbx_customer');
+  updateAuthUI();
+  closeModal('authModal');
+  showToast('👋 Berhasil logout dari akun');
+}
+
+// ============================================================================
+// UI HELPERS
+// ============================================================================
+function toggleCart(open){
+  document.getElementById('cartDrawer').classList.toggle('open', open);
+  document.getElementById('overlayBg').classList.toggle('show', open);
+}
+function toggleWishlist(open){
+  renderWishlist();
+  document.getElementById('wishDrawer').classList.toggle('open', open);
+  document.getElementById('overlayBg').classList.toggle('show', open);
+}
+function openModal(id){
+  document.getElementById(id).classList.add('show');
+  document.getElementById('overlayBg').classList.add('show');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('show');
+  document.getElementById('overlayBg').classList.remove('show');
+}
+function closeAllOverlays(){
+  document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+  document.getElementById('overlayBg').classList.remove('show');
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// INIT
+applyStoreSettings();
+renderProducts();
+renderWishlist();
+updateCart();
+updateAuthUI();
+syncFromSupabase();
 </script>
 </body>
 </html>
