@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FASHIONKU - Fashion Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --primary:#EE4D2D;
+    --secondary:#FF7337;
+    --bg:#F5F5F5;
+    --dark:#222222;
+    --grey:#757575;
+    --yellow:#FFC107;
+    --green:#00B140;
+  }
+  html,body{
+    width:100%;
+    max-width:100%;
+    overflow-x:hidden;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background-color:var(--bg);
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    color:var(--dark);
+  }
+  a{text-decoration:none;color:inherit}
+  img{max-width:100%;display:block}
+
+  /* INFINITY RUNNING ANNOUNCEMENT BAR */
+  .marquee-bar{
+    background:var(--dark);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    padding:7px 0;
+    overflow:hidden;
+    white-space:nowrap;
+    width:100%;
+    position:relative;
+  }
+  .marquee-track{
+    display:inline-flex;
+    width:max-content;
+    animation:marqueeScroll var(--marquee-speed, 22s) linear infinite;
+  }
+  .marquee-track:hover{animation-play-state:paused}
+  .marquee-item{padding-right:60px;display:inline-block}
+  @keyframes marqueeScroll{
+    0%{transform:translateX(0)}
+    100%{transform:translateX(-50%)}
+  }
+
+  /* HEADER RESPONSIVE (NO OVERFLOW ON MOBILE/PC) */
+  header{
+    background:var(--primary);
+    padding:10px 0 12px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+    width:100%;
+  }
+  .header-inner{
+    max-width:1200px;
+    width:100%;
+    margin:0 auto;
+    padding:0 12px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .brand-wrap{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .brand-logo-img{
+    width:36px;
+    height:36px;
+    object-fit:contain;
+    border-radius:8px;
+    background:#fff;
+    padding:2px;
+  }
+  .logo{
+    color:#fff;
+    font-size:24px;
+    font-weight:900;
+    letter-spacing:-0.5px;
+    white-space:nowrap;
+    display:flex;
+    align-items:center;
+  }
+  .logo span{
+    font-size:11px;
+    background:#fff;
+    color:var(--primary);
+    padding:2px 6px;
+    border-radius:5px;
+    margin-left:5px;
+    font-weight:900;
+  }
+  .search-box{
+    flex:1;
+    min-width:0;
+    background:#fff;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    padding:3px 3px 3px 10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+  }
+  .search-box input{
+    flex:1;
+    min-width:0;
+    width:100%;
+    border:none;
+    outline:none;
+    padding:8px 6px;
+    font-size:13px;
+    font-family:inherit;
+  }
+  .search-box button{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:5px;
+    font-weight:800;
+    font-size:12px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .header-icons{
+    display:flex;
+    gap:12px;
+    color:#fff;
+    font-size:19px;
+    align-items:center;
+    flex-shrink:0;
+  }
+  .header-icons .icon-btn{
+    cursor:pointer;
+    position:relative;
+    text-align:center;
+    line-height:1.1;
+  }
+  .header-icons small{
+    display:block;
+    font-size:10px;
+    font-weight:700;
+    margin-top:2px;
+  }
+  .badge-count{
+    position:absolute;
+    top:-6px;
+    right:-4px;
+    background:#fff;
+    color:var(--primary);
+    font-size:10px;
+    font-weight:900;
+    min-width:18px;
+    height:18px;
+    padding:0 4px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 1px 4px rgba(0,0,0,.2);
+  }
+
+  /* GREEN MARKED SECTION -> HIDE BAR (COLLAPSIBLE) */
+  .hidebar-wrap{
+    max-width:1200px;
+    width:100%;
+    margin:8px auto 0;
+    padding:0 12px;
+  }
+  .hidebar-toggle-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .hidebar-btn{
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.35);
+    padding:5px 12px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .hidebar-content{
+    display:none;
+    margin-top:8px;
+    padding:8px 10px;
+    background:rgba(0,0,0,.16);
+    border-radius:8px;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+  .hidebar-content.open{display:flex}
+  .hot-chip{
+    background:rgba(255,255,255,.92);
+    color:var(--primary);
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .hidebar-nav-btn{
+    background:#fff;
+    color:var(--dark);
+    border:none;
+    padding:5px 10px;
+    border-radius:6px;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+  }
+
+  @media(max-width:768px){
+    .header-inner{gap:8px}
+    .logo{font-size:20px}
+    .search-box{order:3;flex-basis:100%;width:100%}
+    .header-icons{margin-left:auto;gap:10px}
+  }
+
+  .wrap{max-width:1200px;width:100%;margin:0 auto;padding:12px}
+
+  /* BANNER */
+  .banner{display:grid;grid-template-columns:2fr 1fr;gap:12px;width:100%}
+  @media(max-width:800px){.banner{grid-template-columns:1fr}}
+  .banner-main{
+    border-radius:10px;
+    overflow:hidden;
+    min-height:210px;
+    background:linear-gradient(135deg,var(--primary),var(--secondary),#7C3AED);
+    color:#fff;
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .banner-main h1{font-size:clamp(24px, 5vw, 38px);line-height:1.05;font-weight:900}
+  .banner-main p{margin:10px 0;font-weight:600;opacity:.95;font-size:14px}
+  .banner-main button{background:#fff;color:var(--primary);border:none;padding:11px 20px;border-radius:6px;font-weight:900;cursor:pointer;width:fit-content}
+  .banner-side{display:flex;flex-direction:column;gap:12px}
+  .banner-side div{flex:1;border-radius:10px;padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:center}
+  .banner-side b{font-size:17px}
+
+  /* CATEGORY */
+  .card{background:rgba(255,255,255,.96);border-radius:10px;padding:14px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);width:100%}
+  .card h3{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h3 a{font-size:12px;color:var(--primary);font-weight:800}
+  .cats{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;text-align:center}
+  @media(max-width:800px){.cats{grid-template-columns:repeat(4,1fr)}}
+  .cat{cursor:pointer;padding:8px 4px;border-radius:10px;transition:.2s}
+  .cat:hover{background:#FFF1ED}
+  .cat.active{background:#FFF1ED;outline:2px solid var(--primary)}
+  .cat div{font-size:30px}
+  .cat p{font-size:11px;font-weight:700;margin-top:4px;line-height:1.2}
+
+  /* VOUCHER */
+  .vouchers{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;width:100%}
+  .voucher-card{flex:0 0 260px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .voucher-card div b{font-size:19px}
+  .voucher-card button{background:#fff;color:var(--primary);border:none;padding:7px 12px;border-radius:6px;font-weight:900;font-size:12px;cursor:pointer;flex-shrink:0}
+
+  /* FLASH SALE */
+  .flash-head{background:linear-gradient(90deg,var(--primary),var(--secondary));color:#fff;padding:12px 14px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .flash-head b{font-size:18px}
+  .timer{background:#000;color:#fff;padding:5px 9px;border-radius:6px;font-weight:900;font-size:12px;letter-spacing:1px}
+  .flash-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;background:rgba(255,255,255,.96);padding:12px;border-radius:0 0 10px 10px}
+  @media(max-width:800px){.flash-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:450px){.flash-grid{grid-template-columns:repeat(2,1fr)}}
+  .flash-item{text-align:center;cursor:pointer}
+  .flash-item .img{aspect-ratio:1;background:#f8f8f8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;overflow:hidden}
+  .flash-item .img img{width:100%;height:100%;object-fit:cover}
+  .flash-item .disc{position:absolute;top:0;right:0;background:#FFD600;color:var(--primary);font-size:10px;font-weight:900;padding:3px 6px;border-radius:0 8px 0 8px}
+  .flash-item p{font-size:12px;margin:6px 0 4px;line-height:1.3;height:31px;overflow:hidden}
+  .flash-item b{color:var(--primary);font-size:13px}
+  .flash-item small{color:#999;text-decoration:line-through;font-size:10px;display:block}
+  .bar{height:6px;background:#FFD9CE;border-radius:999px;overflow:hidden;margin:5px 0}
+  .bar i{display:block;height:100%;background:var(--primary)}
+
+  /* FILTER + PRODUCTS */
+  .filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+  .filter-bar button{padding:8px 12px;border-radius:6px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer;font-size:12px}
+  .filter-bar button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .filter-bar select{padding:8px;border-radius:6px;border:1px solid #ddd;font-weight:700;font-size:12px;background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .product{background:#fff;border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s;border:1px solid #eee;display:flex;flex-direction:column}
+  .product:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);border-color:var(--primary)}
+  .product .img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;background:#fafafa;overflow:hidden}
+  .product .img img{width:100%;height:100%;object-fit:cover}
+  .product .img .badge{position:absolute;top:6px;left:6px;background:var(--primary);color:#fff;font-size:9px;font-weight:900;padding:3px 6px;border-radius:4px}
+  .product .img .love{position:absolute;top:6px;right:6px;background:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);font-size:14px}
+  .product-body{padding:9px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .product-body h4{font-size:12px;line-height:1.35;height:33px;overflow:hidden;font-weight:700}
+  .product-body .price{color:var(--primary);font-weight:900;font-size:14px;margin:5px 0 2px}
+  .product-body .price small{font-size:10px;color:#999;text-decoration:line-through;font-weight:600;display:block}
+  .product-body .meta{font-size:10px;color:#777;display:flex;justify-content:space-between;margin-top:4px}
+  .stock-pill{margin-top:6px;background:#F1F5F9;color:#334155;font-size:10px;font-weight:800;padding:3px 6px;border-radius:4px;display:inline-block;width:fit-content}
+  .stock-pill.out{background:#FEE2E2;color:#DC2626}
+
+  /* DRAWERS & MODALS */
+  .drawer{position:fixed;top:0;right:-440px;width:410px;max-width:100vw;height:100vh;background:#fff;z-index:100;transition:.3s;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+  .drawer.open{right:0}
+  .drawer-head{padding:14px 16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .drawer-body{flex:1;overflow-y:auto;padding:14px}
+  .cart-item{display:flex;gap:10px;padding:10px;border:1px solid #eee;border-radius:10px;margin-bottom:10px;align-items:center}
+  .cart-item .thumb{width:60px;height:60px;background:#fafafa;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;overflow:hidden}
+  .cart-item .thumb img{width:100%;height:100%;object-fit:cover}
+  .cart-item h5{font-size:12px;line-height:1.35}
+  .cart-item p{font-size:11px;color:#888}
+  .qty{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .qty button{width:24px;height:24px;border-radius:4px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:900}
+  .drawer-foot{padding:14px 16px;border-top:1px solid #eee;background:#fafafa}
+  .btn-primary{width:100%;background:var(--primary);color:#fff;border:none;padding:13px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer}
+  .btn-dark{width:100%;background:#222;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer}
+  .btn-green{width:100%;background:#00B140;color:#fff;border:none;padding:13px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer}
+
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:120;align-items:center;justify-content:center;padding:12px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:680px;border-radius:12px;overflow:hidden;max-height:92vh;overflow-y:auto;padding:18px}
+  .modal-top{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:600px){.modal-top{grid-template-columns:1fr}}
+  .modal-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:100px;background:#fafafa;border-radius:10px;overflow:hidden}
+  .modal-img img{width:100%;height:100%;object-fit:cover}
+  .size-btn{padding:7px 14px;border:1px solid #ddd;border-radius:6px;background:#fff;font-weight:700;cursor:pointer;margin:4px 4px 0 0;font-size:12px}
+  .size-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  .form-group{margin-bottom:10px}
+  .form-group label{display:block;font-size:12px;font-weight:800;margin-bottom:4px;color:#333}
+  .form-group input,.form-group select,.form-group textarea{
+    width:100%;padding:10px;border:1px solid #ddd;border-radius:7px;font-family:inherit;font-size:13px
+  }
+  .pay-card{
+    border:2px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer;transition:.2s
+  }
+  .pay-card.selected{border-color:var(--primary);background:#FFF6F4}
+  .tabs{display:flex;gap:8px;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap}
+  .tab-btn{padding:7px 12px;border-radius:6px;border:1px solid #ddd;background:#fff;font-weight:800;font-size:12px;cursor:pointer}
+  .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#222;color:#fff;padding:11px 20px;border-radius:999px;font-weight:800;font-size:13px;z-index:200;transition:.3s;max-width:90vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  footer{background:rgba(255,255,255,.96);margin-top:20px;padding:24px 0;border-top:1px solid #eee;width:100%}
+  .foot{max-width:1200px;margin:0 auto;padding:0 12px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:16px;color:#555;font-size:12px}
+  @media(max-width:700px){.foot{grid-template-columns:1fr 1fr}}
+  .foot h4{color:#222;margin-bottom:8px;font-size:14px}
+  .foot a{display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<!-- INFINITY ANNOUNCEMENT BAR -->
+<div class="marquee-bar">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">🔥 PROMO SPESIAL! Gratis Ongkir & Diskon 10% dengan Kode Promo Admin • Pengiriman Cepat Seluruh Indonesia!</span>
+    <span class="marquee-item">🔥 PROMO SPESIAL! Gratis Ongkir & Diskon 10% dengan Kode Promo Admin • Pengiriman Cepat Seluruh Indonesia!</span>
+  </div>
+</div>
+
+<!-- HEADER (YELLOW TOPBAR REMOVED, GREEN SECTION CONVERTED TO HIDE BAR, PURPLE VIEWPORT FIXED) -->
+<header>
+  <div class="header-inner">
+    <div class="brand-wrap" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <img id="headerLogoImg" class="brand-logo-img" style="display:none" alt="Logo">
+      <div class="logo"><b id="headerStoreName">FASHIONKU</b><span id="headerStoreBadge">MALL</span></div>
+    </div>
+
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="searchInput" placeholder="Cari produk..." oninput="renderProducts()">
+      <button onclick="renderProducts()">CARI</button>
+    </div>
+
+    <div class="header-icons">
+      <div class="icon-btn" onclick="openWishlistModal()">❤️<span class="badge-count" id="wishCount">0</span><small>Wishlist</small></div>
+      <div class="icon-btn" onclick="toggleCart(true)">🛒<span class="badge-count" id="cartCount">0</span><small>Keranjang</small></div>
+      <div class="icon-btn" onclick="openTrackModal()">📦<small>Pesanan</small></div>
+      <div class="icon-btn" onclick="openAccountModal()">👤<small id="navAccountLabel">Akun</small></div>
+    </div>
+  </div>
+
+  <!-- HIDE BAR (MODIFIKASI BAGIAN YANG DITANDAI HIJAU) -->
+  <div class="hidebar-wrap">
+    <div class="hidebar-toggle-row">
+      <button class="hidebar-btn" onclick="toggleHideBar()" id="hidebarToggleBtn">☰ Menu & Pencarian Cepat ▼</button>
+      <span style="color:#fff;font-size:11px;font-weight:700" id="supabaseStatusBadge">🟢 Terhubung</span>
+    </div>
+    <div class="hidebar-content" id="hidebarContent">
+      <span class="hot-chip" onclick="setSearch('Oversized')">Oversized</span>
+      <span class="hot-chip" onclick="setSearch('Sneakers')">Sneakers Putih</span>
+      <span class="hot-chip" onclick="setSearch('Tas')">Tas Selempang</span>
+      <span class="hot-chip" onclick="setSearch('Hoodie')">Hoodie</span>
+      <span class="hot-chip" onclick="setSearch('Kemeja')">Kemeja Linen</span>
+      <span class="hot-chip" onclick="setSearch('Dress')">Dress Korean</span>
+      <button class="hidebar-nav-btn" onclick="openTrackModal()">🔍 Cek Kode Pesanan</button>
+      <button class="hidebar-nav-btn" onclick="openAccountModal()">🎟️ Akses Kode Unik Order</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- BANNER -->
+  <div class="banner">
+    <div class="banner-main">
+      <span id="txt_hero_badge" style="background:rgba(255,255,255,.25);width:fit-content;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900">🔥 12.12 BIG SALE • SAMPE 80%</span>
+      <h1 id="txt_hero_title" style="margin-top:8px">GAYA KECE TANPA BIKIN DOMPET NANGIS</h1>
+      <p id="txt_hero_subtitle">Gratis ongkir • Pembayaran Instan • Konfirmasi Cepat</p>
+      <button id="txt_hero_btn" onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'})">Belanja Sekarang →</button>
+    </div>
+    <div class="banner-side">
+      <div style="background:#222"><b id="txt_side_banner_1_title">👟 Sneakers Mulai 99rb</b><span id="txt_side_banner_1_sub" style="font-size:12px;opacity:.85">Original, garansi 100%</span></div>
+      <div style="background:#FFC107;color:#222"><b id="txt_side_banner_2_title">👜 Tas Korean Style</b><span id="txt_side_banner_2_sub" style="font-size:12px">Diskon 50% khusus hari ini</span></div>
+    </div>
+  </div>
+
+  <!-- CATEGORY -->
+  <div class="card">
+    <h3><span id="txt_cat_title">KATEGORI</span> <a href="#" onclick="filterCat('all',event)">Lihat Semua →</a></h3>
+    <div class="cats" id="catList"></div>
+  </div>
+
+  <!-- VOUCHER PROMO 10% -->
+  <div class="card">
+    <h3>🎟️ Kode Promo Diskon 10%</h3>
+    <div class="vouchers" id="voucherList"></div>
+  </div>
+
+  <!-- FLASH SALE -->
+  <div style="margin-top:14px">
+    <div class="flash-head">
+      <div><b id="txt_flash_title">⚡ FLASH SALE</b> <span id="txt_flash_sub" style="font-size:12px;opacity:.9">Lagi diskon gila-gilaan</span></div>
+      <div style="display:flex;gap:6px;align-items:center"><span style="font-size:12px">Berakhir dalam</span><span class="timer" id="timer">02 : 59 : 42</span></div>
+    </div>
+    <div class="flash-grid" id="flashGrid"></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="card" id="produk">
+    <h3><span id="txt_prod_title">✨ Rekomendasi Buat Kamu</span> <span style="font-size:12px;color:#888;font-weight:600" id="resultCount"></span></h3>
+    <div class="filter-bar">
+      <button class="active" onclick="setSort('rekomendasi',this)">Rekomendasi</button>
+      <button onclick="setSort('terbaru',this)">Terbaru</button>
+      <button onclick="setSort('terlaris',this)">Terlaris</button>
+      <button onclick="setSort('termurah',this)">Termurah</button>
+      <button onclick="setSort('termahal',this)">Termahal</button>
+      <select id="stockFilter" onchange="renderProducts()">
+        <option value="all">Semua Stok</option>
+        <option value="available">Stok Tersedia (&gt;0)</option>
+        <option value="low">Stok Menipis (1-5)</option>
+        <option value="out">Stok Habis (0)</option>
+      </select>
+      <select id="priceFilter" onchange="renderProducts()">
+        <option value="all">Semua Harga</option>
+        <option value="0-100">Dibawah 100rb</option>
+        <option value="100-200">100rb - 200rb</option>
+        <option value="200-500">200rb - 500rb</option>
+        <option value="500+">Diatas 500rb</option>
+      </select>
+    </div>
+    <div class="grid" id="productGrid"></div>
+    <div id="emptyState" style="display:none;text-align:center;padding:30px"><div style="font-size:48px">😢</div><h3>Produk tidak ditemukan</h3><p style="color:#888;font-size:13px">Coba ubah filter stok, kategori, atau kata kunci lain</p></div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot">
+    <div><h4 id="footerStoreName">FASHIONKU</h4><p id="txt_footer_about">Fashion marketplace no.1 buat anak muda Indonesia.</p><p style="margin-top:10px"><span id="txt_footer_address">📍 Jakarta, Indonesia</span><br><span id="txt_footer_phone">📞 CS 0800-123-4567</span><br><span id="txt_footer_email">✉️ halo@fashionku.id</span></p></div>
+    <div><h4>Layanan</h4><a href="#" onclick="openTrackModal();return false">Cek Pesanan</a><a href="#" onclick="openAccountModal();return false">Akun Saya</a><a href="#" onclick="openWishlistModal();return false">Wishlist</a></div>
+    <div><h4>Kategori</h4><a href="#" onclick="filterCat('baju',event)">Baju</a><a href="#" onclick="filterCat('sepatu',event)">Sepatu</a><a href="#" onclick="filterCat('tas',event)">Tas</a><a href="#" onclick="filterCat('hoodie',event)">Hoodie</a></div>
+    <div><h4>Bantuan</h4><a href="#" onclick="toggleCart(true);return false">Keranjang Belanja</a><a href="admin.html">Panel Admin</a></div>
+  </div>
+  <p style="text-align:center;color:#999;font-size:11px;margin-top:16px">© 2026 <span id="copyStoreName">FASHIONKU</span> • Powered by Supabase</p>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-head"><h3>🛒 Keranjang (<span id="cartHead">0</span>)</h3><button onclick="toggleCart(false)" style="border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button></div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input id="promoInput" placeholder="Masukkan kode promo admin (10%)" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:13px">
+      <button onclick="applyPromo()" style="background:#222;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer">Pakai</button>
+    </div>
+    <div style="font-size:13px;line-height:1.8">
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><b id="subTotal">Rp 0</b></div>
+      <div style="display:flex;justify-content:space-between"><span>Diskon Promo (10%)</span><b style="color:#00B140" id="discTotal">- Rp 0</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:15px;border-top:1px dashed #ddd;padding-top:6px;margin-top:4px"><span>Total Bayar</span><b style="color:var(--primary)" id="grandTotal">Rp 0</b></div>
+    </div>
+    <button class="btn-primary" style="margin-top:10px" onclick="openStep1Checkout()">Lanjut Isi Data Checkout →</button>
+  </div>
+</div>
+
+<!-- MODAL DETAIL PRODUK -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-img" id="mImg">👕</div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="background:#FFF1ED;color:var(--primary);padding:4px 8px;border-radius:4px;font-size:11px;font-weight:800" id="mBadge">ORIGINAL</span>
+          <button onclick="closeModal('detailModal')" style="border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+        </div>
+        <h2 id="mTitle" style="font-size:18px;margin:10px 0 6px;line-height:1.3">Produk</h2>
+        <div style="font-size:12px;color:#666" id="mRating">⭐ 4.9 | Stok: 10</div>
+        <div style="margin:10px 0">
+          <span style="font-size:22px;color:var(--primary);font-weight:900" id="mPrice">Rp 99.000</span>
+          <span style="color:#999;text-decoration:line-through;font-size:13px" id="mOld">Rp 199.000</span>
+        </div>
+        <p id="mDesc" style="font-size:13px;color:#555;line-height:1.5">Deskripsi produk...</p>
+        <p style="font-weight:800;margin-top:12px;font-size:12px">Pilih Varian / Ukuran:</p>
+        <div id="sizeList"></div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button onclick="addToCartFromModal()" class="btn-primary" style="flex:1">🛒 + Keranjang</button>
+          <button onclick="buyNow()" class="btn-dark" style="flex:1">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STEP 1 & STEP 2 CHECKOUT (DATA PEMBELI DULU -> KLIK BAYAR -> MUNCUL METODE PEMBAYARAN -> SUDAH BAYAR -> WA + EMAIL INVOICE) -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal" style="max-width:540px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:14px">
+      <h3 id="checkoutStepTitle">📝 Step 1: Isi Data Pembeli</h3>
+      <button onclick="closeModal('checkoutModal')" style="border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    </div>
+
+    <!-- STEP 1: FORM DATA PEMBELI -->
+    <div id="checkoutStep1">
+      <div class="form-group"><label>Nama Lengkap (Sesuai KTP/Identitas) *</label><input id="coName" placeholder="Contoh: Budi Santoso"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-group"><label>NIK (16 Digit) *</label><input id="coNik" maxlength="16" placeholder="3171xxxxxxxxxxxx"></div>
+        <div class="form-group"><label>No. KK / No. Paspor *</label><input id="coKk" placeholder="Nomor KK atau Paspor"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="form-group"><label>Email Aktif (Untuk Invoice) *</label><input id="coEmail" type="email" placeholder="email@domain.com"></div>
+        <div class="form-group"><label>No. WhatsApp Aktif *</label><input id="coPhone" placeholder="0812xxxxxxxx"></div>
+      </div>
+      <div class="form-group"><label>Username Instagram / Catatan Tiket *</label><input id="coIg" placeholder="@username_ig"></div>
+      <div class="form-group"><label>Alamat Lengkap / Kota Domisili *</label><textarea id="coAddress" rows="2" placeholder="Masukkan alamat lengkap Anda"></textarea></div>
+      <div style="background:#FFF6F4;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:flex;justify-content:space-between">
+        <span>Total yang harus dibayar:</span>
+        <b style="color:var(--primary);font-size:16px" id="coStep1Total">Rp 0</b>
+      </div>
+      <button class="btn-primary" onclick="proceedToPaymentStep()">Bayar Sekarang (Pilih Metode Pembayaran) →</button>
+    </div>
+
+    <!-- STEP 2: PILIH METODE PEMBAYARAN -->
+    <div id="checkoutStep2" style="display:none">
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px">
+        <div>Kode Pesanan: <b id="createdOrderCode" style="color:var(--primary)">-</b></div>
+        <div>Kode Unik Akses Akun & Pesanan: <b id="createdAccessCode" style="color:#0F172A">-</b> <small>(Simpan kode ini!)</small></div>
+        <div style="margin-top:4px">Total Tagihan: <b id="coStep2Total" style="font-size:15px;color:var(--primary)">Rp 0</b></div>
+      </div>
+
+      <p style="font-size:13px;font-weight:800;margin-bottom:8px">Pilih Metode Pembayaran:</p>
+      <div id="paymentMethodsContainer"></div>
+
+      <div id="selectedPaymentDetail" style="display:none;background:#FFFBEB;border:1px solid #FDE68A;padding:12px;border-radius:8px;margin:10px 0;font-size:13px"></div>
+
+      <button class="btn-green" onclick="confirmAlreadyPaid()">✅ Sudah Bayar (Konfirmasi WhatsApp & Kirim Invoice Email)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL WISHLIST -->
+<div class="modal-bg" id="wishlistModal">
+  <div class="modal" style="max-width:500px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:12px">
+      <h3>❤️ Wishlist Saya</h3>
+      <button onclick="closeModal('wishlistModal')" style="border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    </div>
+    <div id="wishlistBody"></div>
+  </div>
+</div>
+
+<!-- MODAL CEK PESANAN -->
+<div class="modal-bg" id="trackModal">
+  <div class="modal" style="max-width:500px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:12px">
+      <h3>📦 Cek Status Pesanan</h3>
+      <button onclick="closeModal('trackModal')" style="border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="trackCodeInput" placeholder="Masukkan Kode Pesanan (misal: ORD-XXXXXX)" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:7px;font-size:13px">
+      <button onclick="trackOrderByCode()" style="background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:7px;font-weight:800;cursor:pointer">Cek</button>
+    </div>
+    <div id="trackResult"></div>
+  </div>
+</div>
+
+<!-- MODAL AKUN SAYA (LOGIN, REGISTRASI, AKSES KODE UNIK PESANAN, GANTI PASSWORD WAJIB) -->
+<div class="modal-bg" id="accountModal">
+  <div class="modal" style="max-width:540px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:12px">
+      <h3>👤 Akun Saya & Riwayat Pesanan</h3>
+      <button onclick="closeModal('accountModal')" style="border:none;background:#eee;width:30px;height:30px;border-radius:50%;cursor:pointer">✕</button>
+    </div>
+
+    <div id="authGuestView">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Login Akun</button>
+        <button class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">Registrasi Baru</button>
+        <button class="tab-btn" id="tabUniqueBtn" onclick="switchAuthTab('unique')">Akses Kode Unik Order</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginFormBox">
+        <div class="form-group"><label>Email</label><input id="loginEmail" type="email" placeholder="email@domain.com"></div>
+        <div class="form-group"><label>Password</label><input id="loginPass" type="password" placeholder="Masukkan password"></div>
+        <button class="btn-primary" onclick="handleLogin()">Masuk ke Akun</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerFormBox" style="display:none">
+        <div class="form-group"><label>Nama Lengkap</label><input id="regName" placeholder="Nama lengkap Anda"></div>
+        <div class="form-group"><label>Email</label><input id="regEmail" type="email" placeholder="email@domain.com"></div>
+        <div class="form-group"><label>Nomor HP / WhatsApp</label><input id="regPhone" placeholder="0812xxxxxxxx"></div>
+        <div class="form-group"><label>Password</label><input id="regPass" type="password" placeholder="Buat password"></div>
+        <button class="btn-primary" onclick="handleRegister()">Daftar Akun Sekarang</button>
+      </div>
+
+      <!-- UNIQUE ORDER CODE ACCESS -->
+      <div id="uniqueCodeBox" style="display:none">
+        <p style="font-size:12px;color:#666;margin-bottom:10px">Masukkan <b>Kode Unik</b> yang digenerate otomatis saat Anda selesai melakukan pemesanan untuk melihat detail akun & pesanan Anda tanpa login:</p>
+        <div style="display:flex;gap:8px">
+          <input id="uniqueAccessInput" placeholder="Contoh: KEY-89214A" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:7px">
+          <button onclick="accessByUniqueCode()" style="background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:7px;font-weight:800;cursor:pointer">Buka</button>
+        </div>
+        <div id="uniqueAccessResult" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- LOGGED IN CUSTOMER VIEW -->
+    <div id="authLoggedView" style="display:none">
+      <div id="forcePasswordBox" style="display:none;background:#FEF2F2;border:1px solid #FECACA;padding:12px;border-radius:8px;margin-bottom:12px">
+        <b style="color:#DC2626;font-size:13px">⚠️ Anda diwajibkan mengganti password oleh Admin!</b>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="newMandatoryPass" type="password" placeholder="Masukkan password baru" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:6px">
+          <button onclick="submitNewMandatoryPassword()" style="background:#DC2626;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:800;cursor:pointer">Simpan</button>
+        </div>
+      </div>
+
+      <div style="background:#F8FAFC;padding:12px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <b id="loggedUserName" style="font-size:15px">Nama Pelanggan</b>
+          <div id="loggedUserEmail" style="font-size:12px;color:#666">email@domain.com • 0812xxx</div>
+        </div>
+        <button onclick="handleLogout()" style="background:#EF4444;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer">Logout</button>
+      </div>
+
+      <h4 style="font-size:14px;margin-bottom:8px">🧾 Riwayat Pesanan Saya</h4>
+      <div id="customerOrdersList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================================
+// KONFIGURASI SUPABASE (GANTI DENGAN URL & ANON KEY PROYEK SUPABASE ANDA)
+// ============================================================================
+const SUPABASE_URL = localStorage.getItem('sb_url') || 'https://ammxzdaphyzwinnymjyl.supabase.co';
+const SUPABASE_ANON_KEY = localStorage.getItem('sb_key') || 'YOUR_SUPABASE_ANON_KEY';
+
+let sb = null;
+try {
+  if (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) { console.warn('Supabase init fallback:', e); }
+
+const categories = [
+  {id:'all', name:'Semua', emoji:'🛍️'},
+  {id:'baju', name:'Baju', emoji:'👕'},
+  {id:'sepatu', name:'Sepatu', emoji:'👟'},
+  {id:'tas', name:'Tas', emoji:'👜'},
+  {id:'hoodie', name:'Hoodie', emoji:'🧥'},
+  {id:'dress', name:'Dress', emoji:'👗'},
+  {id:'celana', name:'Celana', emoji:'👖'},
+  {id:'aksesoris', name:'Aksesoris', emoji:'🧢'},
+];
+
+const defaultProducts = [
+  {id:1, name:"Kaos Oversized Boxy - Cotton Combed 30s Adem", category:"baju", emoji:"👕", price:99000, old_price:199000, stock:25, rating:4.9, sold_text:"2.3rb", location:"Jakarta", badge:"BEST SELLER", is_flash:true, is_active:true, desc:"Kaos oversized bahan cotton combed 30s, adem, gak nerawang, cutting boxy kekinian."},
+  {id:2, name:"Sneakers Putih Korean Style - Ringan & Empuk", category:"sepatu", emoji:"👟", price:189000, old_price:350000, stock:14, rating:4.8, sold_text:"5.1rb", location:"Bandung", badge:"FLASH SALE", is_flash:true, is_active:true, desc:"Sneakers putih paling laris, sol empuk, ringan banget."},
+  {id:3, name:"Tas Selempang Korean Mini - Kulit Sintetis Premium", category:"tas", emoji:"👜", price:129000, old_price:250000, stock:4, rating:4.9, sold_text:"1.8rb", location:"Surabaya", badge:"NEW", is_flash:true, is_active:true, desc:"Tas selempang mini ala Korea, muat HP + dompet."},
+  {id:4, name:"Hoodie Polos Tebal - Fleece Premium Unisex", category:"hoodie", emoji:"🧥", price:149000, old_price:299000, stock:19, rating:4.9, sold_text:"3.2rb", location:"Jakarta", badge:"TERLARIS", is_flash:true, is_active:true, desc:"Hoodie fleece tebal, hangat, gak berbulu."},
+  {id:5, name:"Kemeja Linen Pria - Adem & Rapi", category:"baju", emoji:"👔", price:139000, old_price:220000, stock:0, rating:4.7, sold_text:"980", location:"Jogja", badge:"", is_flash:false, is_active:true, desc:"Kemeja linen adem, gak gampang kusut."},
+  {id:6, name:"Dress Korean Floral - Manis & Feminim", category:"dress", emoji:"👗", price:175000, old_price:320000, stock:12, rating:4.8, sold_text:"1.2rb", location:"Bandung", badge:"VIRAL", is_flash:true, is_active:true, desc:"Dress floral ala Korea, bahan chiffon lembut."},
+  {id:7, name:"Celana Cargo Pria - 6 Kantong Bahan Twill", category:"celana", emoji:"👖", price:159000, old_price:280000, stock:8, rating:4.8, sold_text:"2.7rb", location:"Jakarta", badge:"", is_flash:false, is_active:true, desc:"Celana cargo 6 kantong, bahan twill tebal tapi adem."},
+  {id:8, name:"Topi Baseball Cap - Adjustable Kekinian", category:"aksesoris", emoji:"🧢", price:49000, old_price:99000, stock:30, rating:4.9, sold_text:"4.4rb", location:"Tangerang", badge:"MURAH", is_flash:true, is_active:true, desc:"Topi baseball cap, bisa diatur ukurannya."}
+];
+
+const defaultPayments = [
+  {id:1, type:'QRIS', provider_name:'QRIS All Payment', account_number:'-', account_name:'FASHIONKU OFFICIAL', qris_image_url:'', instructions:'Scan kode QRIS di atas lalu klik Sudah Bayar untuk konfirmasi WhatsApp.', is_active:true},
+  {id:2, type:'DANA', provider_name:'DANA', account_number:'081234567890', account_name:'FASHIONKU STORE', qris_image_url:'', instructions:'Transfer ke nomor DANA di atas sesuai total tagihan.', is_active:true},
+  {id:3, type:'Bank Transfer', provider_name:'Bank BCA', account_number:'1234567890', account_name:'PT FASHIONKU INDONESIA', qris_image_url:'', instructions:'Transfer ke rekening BCA di atas dan simpan bukti transfer.', is_active:true}
+];
+
+let storeSettings = {
+  store_name: 'FASHIONKU',
+  store_badge: 'MALL',
+  logo_url: '',
+  announcement_text: '🔥 PROMO SPESIAL! Gratis Ongkir & Diskon 10% dengan Kode Promo Admin • Pengiriman Cepat Seluruh Indonesia!',
+  announcement_speed: 22,
+  primary_color: '#EE4D2D',
+  secondary_color: '#FF7337',
+  bg_color: '#F5F5F5',
+  bg_image_url: '',
+  whatsapp_admins: ['6281234567890'],
+  promo_codes: ['KECE10', 'FASHION10'],
+  custom_texts: {}
+};
+
+let products = [...defaultProducts];
+let paymentMethods = [...defaultPayments];
+let currentCat = 'all';
+let currentSort = 'rekomendasi';
+let cart = JSON.parse(localStorage.getItem('fk_cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('fk_wishlist') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('fk_user') || 'null');
+let promoDisc = 0;
+let appliedPromoCode = '';
+let currentProduct = null;
+let selectedSize = 'M';
+let activeOrder = null;
+let selectedPaymentMethod = null;
+
+function formatRp(n){ return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+function discPct(p){ return p.old_price > p.price ? Math.round((1 - p.price/p.old_price)*100) : 0; }
+
+function toggleHideBar(){
+  const el = document.getElementById('hidebarContent');
+  const btn = document.getElementById('hidebarToggleBtn');
+  el.classList.toggle('open');
+  btn.textContent = el.classList.contains('open') ? '✕ Sembunyikan Menu ▲' : '☰ Menu & Pencarian Cepat ▼';
+}
+
+async function initData(){
+  if (sb) {
+    try {
+      const { data: st } = await sb.from('store_settings').select('*').eq('id', 1).single();
+      if (st) storeSettings = { ...storeSettings, ...st };
+
+      const { data: prods } = await sb.from('products').select('*').eq('is_active', true).order('id', { ascending: false });
+      if (prods && prods.length > 0) products = prods;
+
+      const { data: pays } = await sb.from('payment_methods').select('*').eq('is_active', true).order('id', { ascending: true });
+      if (pays && pays.length > 0) paymentMethods = pays;
+
+      document.getElementById('supabaseStatusBadge').textContent = '🟢 Supabase Live';
+    } catch (err) {
+      document.getElementById('supabaseStatusBadge').textContent = '🟡 Mode Lokal';
+    }
+  } else {
+    document.getElementById('supabaseStatusBadge').textContent = '🟡 Mode Lokal';
+  }
+  applyStoreSettings();
+  renderCats();
+  renderVouchers();
+  renderFlash();
+  renderProducts();
+  updateCart();
+  updateWishlistUI();
+  updateAccountNav();
+}
+
+function applyStoreSettings(){
+  document.documentElement.style.setProperty('--primary', storeSettings.primary_color || '#EE4D2D');
+  document.documentElement.style.setProperty('--secondary', storeSettings.secondary_color || '#FF7337');
+  document.documentElement.style.setProperty('--bg', storeSettings.bg_color || '#F5F5F5');
+  document.documentElement.style.setProperty('--marquee-speed', (storeSettings.announcement_speed || 22) + 's');
+
+  if (storeSettings.bg_image_url) {
+    document.body.style.backgroundImage = `url('${storeSettings.bg_image_url}')`;
+  } else {
+    document.body.style.backgroundImage = 'none';
+  }
+
+  document.getElementById('headerStoreName').textContent = storeSettings.store_name || 'FASHIONKU';
+  document.getElementById('headerStoreBadge').textContent = storeSettings.store_badge || 'MALL';
+  document.getElementById('footerStoreName').textContent = storeSettings.store_name || 'FASHIONKU';
+  document.getElementById('copyStoreName').textContent = storeSettings.store_name || 'FASHIONKU';
+  document.title = (storeSettings.store_name || 'FASHIONKU') + ' - Online Store';
+
+  const logoImg = document.getElementById('headerLogoImg');
+  if (storeSettings.logo_url) {
+    logoImg.src = storeSettings.logo_url;
+    logoImg.style.display = 'block';
+  } else {
+    logoImg.style.display = 'none';
+  }
+
+  const ann = storeSettings.announcement_text || 'Selamat Berbelanja!';
+  document.getElementById('marqueeTrack').innerHTML = `<span class="marquee-item">${ann}</span><span class="marquee-item">${ann}</span><span class="marquee-item">${ann}</span><span class="marquee-item">${ann}</span>`;
+
+  const texts = storeSettings.custom_texts || {};
+  Object.keys(texts).forEach(k => {
+    const el = document.getElementById('txt_' + k);
+    if (el && texts[k]) el.textContent = texts[k];
+  });
+}
+
+function renderVouchers(){
+  const codes = storeSettings.promo_codes || ['KECE10'];
+  document.getElementById('voucherList').innerHTML = codes.map(code => `
+    <div class="voucher-card">
+      <div><small>PROMO ADMIN</small><br><b>Diskon 10%</b><br><small>Kode: <b>${code}</b></small></div>
+      <button onclick="copyAndUsePromo('${code}')">PAKAI</button>
+    </div>
+  `).join('');
+}
+
+function copyAndUsePromo(code){
+  document.getElementById('promoInput').value = code;
+  applyPromo();
+  toggleCart(true);
+}
+
+function renderCats(){
+  document.getElementById('catList').innerHTML = categories.map(c=>`
+    <div class="cat ${c.id===currentCat?'active':''}" onclick="filterCat('${c.id}')"><div>${c.emoji}</div><p>${c.name}</p></div>
+  `).join('');
+}
+function filterCat(cat, e){ if(e) e.preventDefault(); currentCat=cat; renderCats(); renderProducts(); }
+function setSearch(q){ document.getElementById('searchInput').value=q; renderProducts(); }
+function setSort(sort, el){
+  currentSort=sort;
+  document.querySelectorAll('.filter-bar button').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderProducts();
+}
+
+function renderProducts(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const priceF = document.getElementById('priceFilter').value;
+  const stockF = document.getElementById('stockFilter').value;
+
+  let list = products.filter(p => {
+    if (p.is_active === false) return false;
+    const matchCat = currentCat === 'all' || p.category === currentCat;
+    const matchQ = p.name.toLowerCase().includes(q);
+    let matchPrice = true;
+    if(priceF==='0-100') matchPrice = p.price < 100000;
+    if(priceF==='100-200') matchPrice = p.price>=100000 && p.price<200000;
+    if(priceF==='200-500') matchPrice = p.price>=200000 && p.price<500000;
+    if(priceF==='500+') matchPrice = p.price>=500000;
+
+    let matchStock = true;
+    const st = Number(p.stock || 0);
+    if(stockF==='available') matchStock = st > 0;
+    if(stockF==='low') matchStock = st > 0 && st <= 5;
+    if(stockF==='out') matchStock = st <= 0;
+
+    return matchCat && matchQ && matchPrice && matchStock;
+  });
+
+  if(currentSort==='termurah') list.sort((a,b)=>a.price-b.price);
+  if(currentSort==='termahal') list.sort((a,b)=>b.price-a.price);
+  if(currentSort==='terlaris') list.sort((a,b)=>parseFloat(b.sold_text||0)-parseFloat(a.sold_text||0));
+  if(currentSort==='terbaru') list.sort((a,b)=>b.id-a.id);
+
+  document.getElementById('resultCount').textContent = `(${list.length} produk)`;
+  document.getElementById('emptyState').style.display = list.length ? 'none' : 'block';
+  document.getElementById('productGrid').innerHTML = list.map(p => {
+    const isLoved = wishlist.includes(p.id);
+    const st = Number(p.stock || 0);
+    const imgHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : (p.emoji || '🛍️');
+    return `
+      <div class="product" onclick="openDetail(${p.id})">
+        <div class="img">
+          ${imgHtml}
+          ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
+          <span class="love" onclick="event.stopPropagation();toggleWishlist(${p.id})">${isLoved ? '❤️' : '♡'}</span>
+        </div>
+        <div class="product-body">
+          <h4>${p.name}</h4>
+          <div>
+            <div class="price">${formatRp(p.price)} ${p.old_price > p.price ? `<small>${formatRp(p.old_price)}</small>` : ''}</div>
+            <div class="meta"><span>⭐ ${p.rating || 4.9} | ${p.sold_text || '100+'}</span><span>${p.location || 'ID'}</span></div>
+            <span class="stock-pill ${st<=0?'out':''}">${st > 0 ? `Stok: ${st}` : 'Stok Habis'}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderFlash(){
+  const flash = products.filter(p => p.is_flash && p.is_active !== false).slice(0, 6);
+  document.getElementById('flashGrid').innerHTML = flash.map(p => {
+    const imgHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : (p.emoji || '⚡');
+    return `
+      <div class="flash-item" onclick="openDetail(${p.id})">
+        <div class="img">${imgHtml}${discPct(p)>0?`<span class="disc">-${discPct(p)}%</span>`:''}</div>
+        <p>${p.name}</p>
+        <b>${formatRp(p.price)}</b>
+        ${p.old_price > p.price ? `<small>${formatRp(p.old_price)}</small>` : ''}
+        <div class="bar"><i style="width:75%"></i></div>
+        <span style="font-size:10px;color:var(--primary);font-weight:800">Stok: ${p.stock}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// TIMER
+let secs = 2*3600 + 59*60 + 42;
+setInterval(()=>{
+  secs--; if(secs<0) secs=7200;
+  let h=String(Math.floor(secs/3600)).padStart(2,'0');
+  let m=String(Math.floor(secs%3600/60)).padStart(2,'0');
+  let s=String(secs%60).padStart(2,'0');
+  document.getElementById('timer').textContent=`${h} : ${m} : ${s}`;
+},1000);
+
+// WISHLIST (TERSIMPAN DI BROWSER)
+function toggleWishlist(id){
+  if (wishlist.includes(id)) {
+    wishlist = wishlist.filter(x => x !== id);
+    showToast('Dihapus dari Wishlist');
+  } else {
+    wishlist.push(id);
+    showToast('❤️ Disimpan ke Wishlist!');
+  }
+  localStorage.setItem('fk_wishlist', JSON.stringify(wishlist));
+  updateWishlistUI();
+  renderProducts();
+}
+
+function updateWishlistUI(){
+  document.getElementById('wishCount').textContent = wishlist.length;
+}
+
+function openWishlistModal(){
+  const items = products.filter(p => wishlist.includes(p.id));
+  const body = document.getElementById('wishlistBody');
+  if (items.length === 0) {
+    body.innerHTML = `<div style="text-align:center;padding:30px"><div style="font-size:48px">❤️</div><p style="color:#888;margin-top:8px">Wishlist Anda masih kosong.</p></div>`;
+  } else {
+    body.innerHTML = items.map(p => `
+      <div class="cart-item">
+        <div class="thumb">${p.image_url ? `<img src="${p.image_url}">` : (p.emoji||'🛍️')}</div>
+        <div style="flex:1">
+          <h5>${p.name}</h5>
+          <b style="color:var(--primary)">${formatRp(p.price)}</b>
+          <div style="margin-top:6px;display:flex;gap:8px">
+            <button onclick="closeModal('wishlistModal');openDetail(${p.id})" style="background:var(--primary);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer">Lihat</button>
+            <button onclick="toggleWishlist(${p.id});openWishlistModal()" style="background:#FEE2E2;color:#DC2626;border:none;padding:5px 10px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer">Hapus</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('wishlistModal').classList.add('open');
+}
+
+// DETAIL MODAL
+function openDetail(id){
+  currentProduct = products.find(p => p.id === id);
+  if (!currentProduct) return;
+  selectedSize = 'Standard';
+  document.getElementById('mImg').innerHTML = currentProduct.image_url ? `<img src="${currentProduct.image_url}">` : (currentProduct.emoji || '🛍️');
+  document.getElementById('mBadge').textContent = currentProduct.badge || 'ORIGINAL';
+  document.getElementById('mTitle').textContent = currentProduct.name;
+  document.getElementById('mRating').textContent = `⭐ ${currentProduct.rating || 4.9} | Terjual ${currentProduct.sold_text || '100+'} | Stok: ${currentProduct.stock}`;
+  document.getElementById('mPrice').textContent = formatRp(currentProduct.price);
+  document.getElementById('mOld').textContent = currentProduct.old_price > currentProduct.price ? formatRp(currentProduct.old_price) : '';
+  document.getElementById('mDesc').textContent = currentProduct.desc || currentProduct.description || '';
+  document.getElementById('sizeList').innerHTML = ['Standard','S','M','L','XL'].map(s => `<button class="size-btn ${s==='Standard'?'active':''}" onclick="selectSize(this,'${s}')">${s}</button>`).join('');
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function selectSize(btn,s){ selectedSize=s; document.querySelectorAll('#sizeList .size-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+
+function addToCartFromModal(){
+  if (Number(currentProduct.stock) <= 0) { showToast('❌ Maaf, stok produk habis!'); return; }
+  const existing = cart.find(i => i.id === currentProduct.id && i.size === selectedSize);
+  if (existing) existing.qty += 1;
+  else cart.push({ id: currentProduct.id, name: currentProduct.name, price: currentProduct.price, emoji: currentProduct.emoji, image_url: currentProduct.image_url, size: selectedSize, qty: 1 });
+  saveCart();
+  closeModal('detailModal');
+  showToast(`✅ ${currentProduct.name} masuk keranjang`);
+}
+
+function buyNow(){
+  if (Number(currentProduct.stock) <= 0) { showToast('❌ Maaf, stok produk habis!'); return; }
+  addToCartFromModal();
+  toggleCart(true);
+}
+
+// CART (TERSIMPAN DI BROWSER)
+function saveCart(){
+  localStorage.setItem('fk_cart', JSON.stringify(cart));
+  updateCart();
+}
+function toggleCart(open){ document.getElementById('cartDrawer').classList.toggle('open', open); }
+function updateCart(){
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartHead').textContent = count;
+  if (cart.length === 0) {
+    document.getElementById('cartBody').innerHTML = `<div style="text-align:center;padding:40px 10px"><div style="font-size:52px">🛒</div><h4 style="margin:8px 0">Keranjang masih kosong</h4><p style="color:#888;font-size:12px">Yuk pilih produk favoritmu!</p></div>`;
+  } else {
+    document.getElementById('cartBody').innerHTML = cart.map((item,idx)=>`
+      <div class="cart-item">
+        <div class="thumb">${item.image_url ? `<img src="${item.image_url}">` : (item.emoji||'🛍️')}</div>
+        <div style="flex:1">
+          <h5>${item.name}</h5>
+          <p>Varian: ${item.size}</p>
+          <b style="color:var(--primary)">${formatRp(item.price)}</b>
+          <div class="qty">
+            <button onclick="changeQty(${idx},-1)">-</button>
+            <b>${item.qty}</b>
+            <button onclick="changeQty(${idx},1)">+</button>
+            <button onclick="removeItem(${idx})" style="border:none;background:none;color:#EF4444;font-weight:800;cursor:pointer;margin-left:auto;width:auto">Hapus</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc = Math.round(sub * promoDisc);
+  document.getElementById('subTotal').textContent = formatRp(sub);
+  document.getElementById('discTotal').textContent = '- ' + formatRp(disc);
+  document.getElementById('grandTotal').textContent = formatRp(sub - disc);
+}
+function changeQty(idx,d){ cart[idx].qty = Math.max(1, cart[idx].qty+d); saveCart(); }
+function removeItem(idx){ cart.splice(idx,1); saveCart(); }
+
+function applyPromo(){
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  const validCodes = (storeSettings.promo_codes || []).map(c => c.toUpperCase());
+  if (validCodes.includes(code)) {
+    promoDisc = 0.10;
+    appliedPromoCode = code;
+    showToast(`🎉 Kode promo ${code} aktif! Diskon 10%`);
+  } else {
+    promoDisc = 0;
+    appliedPromoCode = '';
+    showToast('❌ Kode promo tidak valid');
+  }
+  updateCart();
+}
+
+// ============================================================================
+// CHECKOUT 2 TAHAP:
+// STEP 1: ISI DATA PEMBELI (Nama, NIK, KK/Paspor, Email, HP, IG, Alamat)
+// STEP 2: KLIK BAYAR -> MUNCUL METODE PEMBAYARAN -> SUDAH BAYAR -> WA + EMAIL INVOICE
+// ============================================================================
+function openStep1Checkout(){
+  if (cart.length === 0) { showToast('🛒 Keranjang masih kosong!'); return; }
+  toggleCart(false);
+  if (currentUser) {
+    document.getElementById('coName').value = currentUser.full_name || '';
+    document.getElementById('coEmail').value = currentUser.email || '';
+    document.getElementById('coPhone').value = currentUser.phone || '';
+  }
+  document.getElementById('coStep1Total').textContent = document.getElementById('grandTotal').textContent;
+  document.getElementById('checkoutStepTitle').textContent = '📝 Step 1: Isi Data Pembeli';
+  document.getElementById('checkoutStep1').style.display = 'block';
+  document.getElementById('checkoutStep2').style.display = 'none';
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+async function proceedToPaymentStep(){
+  const name = document.getElementById('coName').value.trim();
+  const nik = document.getElementById('coNik').value.trim();
+  const kk = document.getElementById('coKk').value.trim();
+  const email = document.getElementById('coEmail').value.trim();
+  const phone = document.getElementById('coPhone').value.trim();
+  const ig = document.getElementById('coIg').value.trim();
+  const address = document.getElementById('coAddress').value.trim();
+
+  if (!name || !nik || !kk || !email || !phone || !ig || !address) {
+    showToast('⚠️ Harap lengkapi seluruh data pembeli terlebih dahulu!');
+    return;
+  }
+
+  const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc = Math.round(sub * promoDisc);
+  const total = sub - disc;
+  const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+  const accessCode = 'KEY-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  activeOrder = {
+    order_code: orderCode,
+    access_code: accessCode,
+    customer_id: currentUser ? currentUser.id : null,
+    customer_name: name,
+    customer_nik: nik,
+    customer_kk_passport: kk,
+    customer_email: email,
+    customer_phone: phone,
+    customer_ig: ig,
+    customer_address: address,
+    items: cart,
+    subtotal: sub,
+    discount: disc,
+    promo_code: appliedPromoCode,
+    total_amount: total,
+    payment_method: '',
+    payment_status: 'Belum Bayar',
+    order_status: 'Menunggu Pembayaran',
+    created_at: new Date().toISOString()
+  };
+
+  if (sb) {
+    try { await sb.from('orders').insert([activeOrder]); } catch (e) { console.error(e); }
+  }
+  const localOrders = JSON.parse(localStorage.getItem('fk_orders') || '[]');
+  localOrders.unshift(activeOrder);
+  localStorage.setItem('fk_orders', JSON.stringify(localOrders));
+
+  document.getElementById('createdOrderCode').textContent = orderCode;
+  document.getElementById('createdAccessCode').textContent = accessCode;
+  document.getElementById('coStep2Total').textContent = formatRp(total);
+
+  renderPaymentMethods();
+  document.getElementById('checkoutStepTitle').textContent = '💳 Step 2: Pilih Metode Pembayaran';
+  document.getElementById('checkoutStep1').style.display = 'none';
+  document.getElementById('checkoutStep2').style.display = 'block';
+}
+
+function renderPaymentMethods(){
+  const activePays = paymentMethods.filter(m => m.is_active !== false);
+  selectedPaymentMethod = null;
+  document.getElementById('selectedPaymentDetail').style.display = 'none';
+  document.getElementById('paymentMethodsContainer').innerHTML = activePays.map(m => `
+    <div class="pay-card" id="payCard_${m.id}" onclick="selectPayment(${m.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${m.provider_name} (${m.type})</b>
+        <span style="font-size:11px;color:var(--primary);font-weight:800">Pilih →</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectPayment(id){
+  selectedPaymentMethod = paymentMethods.find(m => m.id === id);
+  document.querySelectorAll('.pay-card').forEach(el => el.classList.remove('selected'));
+  const card = document.getElementById('payCard_' + id);
+  if (card) card.classList.add('selected');
+
+  const detail = document.getElementById('selectedPaymentDetail');
+  detail.style.display = 'block';
+  detail.innerHTML = `
+    <b>Detail Pembayaran ${selectedPaymentMethod.provider_name}:</b>
+    <div style="margin-top:6px">No. Rekening / E-Wallet: <b style="font-size:15px">${selectedPaymentMethod.account_number}</b></div>
+    <div>Atas Nama: <b>${selectedPaymentMethod.account_name}</b></div>
+    ${selectedPaymentMethod.qris_image_url ? `<img src="${selectedPaymentMethod.qris_image_url}" style="max-width:220px;margin:10px auto;border-radius:8px;border:1px solid #ddd">` : ''}
+    <p style="margin-top:6px;color:#555;font-size:12px">${selectedPaymentMethod.instructions || ''}</p>
+  `;
+}
+
+async function confirmAlreadyPaid(){
+  if (!selectedPaymentMethod) {
+    showToast('⚠️ Silakan pilih metode pembayaran terlebih dahulu!');
+    return;
+  }
+
+  activeOrder.payment_method = `${selectedPaymentMethod.provider_name} (${selectedPaymentMethod.type})`;
+  activeOrder.payment_status = 'Menunggu Verifikasi';
+  activeOrder.order_status = 'Diproses';
+
+  if (sb) {
+    try {
+      await sb.from('orders').update({
+        payment_method: activeOrder.payment_method,
+        payment_status: activeOrder.payment_status,
+        order_status: activeOrder.order_status
+      }).eq('order_code', activeOrder.order_code);
+    } catch (e) { console.error(e); }
+  }
+  const localOrders = JSON.parse(localStorage.getItem('fk_orders') || '[]');
+  const idx = localOrders.findIndex(o => o.order_code === activeOrder.order_code);
+  if (idx >= 0) localOrders[idx] = activeOrder;
+  localStorage.setItem('fk_orders', JSON.stringify(localOrders));
+
+  // Kosongkan keranjang setelah bayar dikonfirmasi
+  cart = [];
+  promoDisc = 0;
+  appliedPromoCode = '';
+  saveCart();
+  closeModal('checkoutModal');
+
+  // Siapkan pesan WhatsApp Admin & Invoice Email Pelanggan
+  const itemsText = activeOrder.items.map(i => `- ${i.name} (${i.size}) x${i.qty} = ${formatRp(i.price * i.qty)}`).join('%0A');
+  const waNumber = (storeSettings.whatsapp_admins && storeSettings.whatsapp_admins[0]) ? storeSettings.whatsapp_admins[0] : '6281234567890';
+  const waMsg = `Halo Admin ${storeSettings.store_name}, saya sudah melakukan pembayaran:%0A%0A` +
+    `*Kode Pesanan:* ${activeOrder.order_code}%0A` +
+    `*Kode Unik Akun:* ${activeOrder.access_code}%0A` +
+    `*Nama:* ${activeOrder.customer_name}%0A` +
+    `*NIK:* ${activeOrder.customer_nik}%0A` +
+    `*KK/Paspor:* ${activeOrder.customer_kk_passport}%0A` +
+    `*Email:* ${activeOrder.customer_email}%0A` +
+    `*IG:* ${activeOrder.customer_ig}%0A` +
+    `*Metode Bayar:* ${activeOrder.payment_method}%0A` +
+    `*Total Bayar:* ${formatRp(activeOrder.total_amount)}%0A%0A` +
+    `*Detail Produk:*%0A${itemsText}`;
+
+  const mailSubject = encodeURIComponent(`Invoice Pesanan ${activeOrder.order_code} - ${storeSettings.store_name}`);
+  const mailBody = encodeURIComponent(
+    `INVOICE PEMBAYARAN - ${storeSettings.store_name}
+` +
+    `=====================================
+` +
+    `Kode Pesanan : ${activeOrder.order_code}
+` +
+    `Kode Unik    : ${activeOrder.access_code}
+` +
+    `Nama Pembeli : ${activeOrder.customer_name}
+` +
+    `Email        : ${activeOrder.customer_email}
+` +
+    `Metode Bayar : ${activeOrder.payment_method}
+` +
+    `Total Bayar  : ${formatRp(activeOrder.total_amount)}
+` +
+    `Status       : ${activeOrder.payment_status}
+
+` +
+    `Terima kasih telah berbelanja di ${storeSettings.store_name}!`
+  );
+
+  // Buka WhatsApp Admin + kirim invoice email
+  window.open(`https://wa.me/${waNumber}?text=${waMsg}`, '_blank');
+  setTimeout(() => {
+    window.location.href = `mailto:${activeOrder.customer_email}?subject=${mailSubject}&body=${mailBody}`;
+  }, 600);
+}
+
+// ============================================================================
+// CEK PESANAN & AKUN PELANGGAN
+// ============================================================================
+function openTrackModal(){
+  document.getElementById('trackResult').innerHTML = '';
+  document.getElementById('trackModal').classList.add('open');
+}
+
+async function trackOrderByCode(){
+  const code = document.getElementById('trackCodeInput').value.trim().toUpperCase();
+  if (!code) { showToast('Masukkan kode pesanan!'); return; }
+  let found = null;
+  if (sb) {
+    const { data } = await sb.from('orders').select('*').eq('order_code', code).single();
+    if (data) found = data;
+  }
+  if (!found) {
+    const localOrders = JSON.parse(localStorage.getItem('fk_orders') || '[]');
+    found = localOrders.find(o => o.order_code === code);
+  }
+  const box = document.getElementById('trackResult');
+  if (!found) {
+    box.innerHTML = `<p style="color:#DC2626;font-size:13px">❌ Kode pesanan <b>${code}</b> tidak ditemukan.</p>`;
+    return;
+  }
+  box.innerHTML = `
+    <div style="background:#F8FAFC;border:1px solid #E2E8F0;padding:12px;border-radius:8px;font-size:13px;line-height:1.7">
+      <div><b>Kode Pesanan:</b> ${found.order_code}</div>
+      <div><b>Pemesan:</b> ${found.customer_name}</div>
+      <div><b>Total:</b> ${formatRp(found.total_amount)} (${found.payment_method || '-'})</div>
+      <div><b>Status Pembayaran:</b> <span style="color:#00B140;font-weight:800">${found.payment_status}</span></div>
+      <div><b>Status Pesanan:</b> <span style="color:var(--primary);font-weight:800">${found.order_status}</span></div>
+    </div>
+  `;
+}
+
+function openAccountModal(){
+  updateAccountModalView();
+  document.getElementById('accountModal').classList.add('open');
+}
+
+function switchAuthTab(tab){
+  ['login','register','unique'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn').classList.toggle('active', t === tab);
+  });
+  document.getElementById('loginFormBox').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerFormBox').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('uniqueCodeBox').style.display = tab === 'unique' ? 'block' : 'none';
+}
+
+async function handleRegister(){
+  const full_name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('regPhone').value.trim();
+  const password = document.getElementById('regPass').value.trim();
+  if (!full_name || !email || !phone || !password) { showToast('Lengkapi semua kolom registrasi!'); return; }
+
+  const newUser = { full_name, email, phone, password, must_change_password: false };
+  if (sb) {
+    const { data, error } = await sb.from('customers').insert([newUser]).select().single();
+    if (error) { showToast('❌ Gagal daftar: ' + error.message); return; }
+    currentUser = data;
+  } else {
+    newUser.id = Date.now();
+    const users = JSON.parse(localStorage.getItem('fk_customers') || '[]');
+    users.push(newUser);
+    localStorage.setItem('fk_customers', JSON.stringify(users));
+    currentUser = newUser;
+  }
+  localStorage.setItem('fk_user', JSON.stringify(currentUser));
+  updateAccountNav();
+  updateAccountModalView();
+  showToast('✅ Registrasi berhasil!');
+}
+
+async function handleLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPass').value.trim();
+  if (!email || !password) { showToast('Isi email & password!'); return; }
+
+  let user = null;
+  if (sb) {
+    const { data } = await sb.from('customers').select('*').eq('email', email).eq('password', password).single();
+    if (data) user = data;
+  }
+  if (!user) {
+    const users = JSON.parse(localStorage.getItem('fk_customers') || '[]');
+    user = users.find(u => u.email === email && u.password === password);
+  }
+  if (!user) { showToast('❌ Email atau password salah!'); return; }
+
+  currentUser = user;
+  localStorage.setItem('fk_user', JSON.stringify(currentUser));
+  updateAccountNav();
+  updateAccountModalView();
+  showToast('✅ Berhasil login!');
+}
+
+function handleLogout(){
+  currentUser = null;
+  localStorage.removeItem('fk_user');
+  updateAccountNav();
+  updateAccountModalView();
+  showToast('Anda telah logout');
+}
+
+async function submitNewMandatoryPassword(){
+  const newPass = document.getElementById('newMandatoryPass').value.trim();
+  if (!newPass || newPass.length < 4) { showToast('Password baru minimal 4 karakter!'); return; }
+  currentUser.password = newPass;
+  currentUser.must_change_password = false;
+  if (sb && currentUser.id) {
+    await sb.from('customers').update({ password: newPass, must_change_password: false }).eq('id', currentUser.id);
+  }
+  localStorage.setItem('fk_user', JSON.stringify(currentUser));
+  document.getElementById('forcePasswordBox').style.display = 'none';
+  showToast('✅ Password baru berhasil disimpan!');
+}
+
+async function accessByUniqueCode(){
+  const key = document.getElementById('uniqueAccessInput').value.trim().toUpperCase();
+  if (!key) { showToast('Masukkan kode unik order!'); return; }
+  let found = null;
+  if (sb) {
+    const { data } = await sb.from('orders').select('*').eq('access_code', key).single();
+    if (data) found = data;
+  }
+  if (!found) {
+    const localOrders = JSON.parse(localStorage.getItem('fk_orders') || '[]');
+    found = localOrders.find(o => o.access_code === key);
+  }
+  const box = document.getElementById('uniqueAccessResult');
+  if (!found) {
+    box.innerHTML = `<p style="color:#DC2626;font-size:12px">❌ Kode unik tidak ditemukan.</p>`;
+    return;
+  }
+  box.innerHTML = `
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:12px;border-radius:8px;font-size:12px;line-height:1.7">
+      <b>✅ Data Akun & Pesanan Ditemukan:</b>
+      <div>Nama: <b>${found.customer_name}</b> | NIK: ${found.customer_nik}</div>
+      <div>Email: ${found.customer_email} | HP: ${found.customer_phone}</div>
+      <div>Kode Pesanan: <b>${found.order_code}</b></div>
+      <div>Total: <b>${formatRp(found.total_amount)}</b></div>
+      <div>Status Bayar: <b>${found.payment_status}</b> | Status Order: <b>${found.order_status}</b></div>
+    </div>
+  `;
+}
+
+function updateAccountNav(){
+  document.getElementById('navAccountLabel').textContent = currentUser ? currentUser.full_name.split(' ')[0] : 'Akun';
+}
+
+async function updateAccountModalView(){
+  if (!currentUser) {
+    document.getElementById('authGuestView').style.display = 'block';
+    document.getElementById('authLoggedView').style.display = 'none';
+    return;
+  }
+  document.getElementById('authGuestView').style.display = 'none';
+  document.getElementById('authLoggedView').style.display = 'block';
+  document.getElementById('loggedUserName').textContent = currentUser.full_name;
+  document.getElementById('loggedUserEmail').textContent = `${currentUser.email} • ${currentUser.phone}`;
+  document.getElementById('forcePasswordBox').style.display = currentUser.must_change_password ? 'block' : 'none';
+
+  let orders = [];
+  if (sb) {
+    const { data } = await sb.from('orders').select('*').eq('customer_email', currentUser.email).order('id', { ascending: false });
+    if (data) orders = data;
+  }
+  if (orders.length === 0) {
+    const localOrders = JSON.parse(localStorage.getItem('fk_orders') || '[]');
+    orders = localOrders.filter(o => o.customer_email === currentUser.email);
+  }
+  const listEl = document.getElementById('customerOrdersList');
+  if (orders.length === 0) {
+    listEl.innerHTML = `<p style="font-size:12px;color:#888">Belum ada riwayat pesanan.</p>`;
+  } else {
+    listEl.innerHTML = orders.map(o => `
+      <div style="border:1px solid #eee;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px">
+        <div style="display:flex;justify-content:space-between"><b>${o.order_code}</b><span style="color:var(--primary);font-weight:800">${o.order_status}</span></div>
+        <div>Kode Unik: <b>${o.access_code}</b> • Total: <b>${formatRp(o.total_amount)}</b></div>
+        <div>Pembayaran: ${o.payment_method || '-'} (${o.payment_status})</div>
+      </div>
+    `).join('');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+initData();
+</script>
+</body>
+</html>
