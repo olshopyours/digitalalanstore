@@ -510,9 +510,9 @@ const defaultPayments = [
   {id:6, type:'Bank', provider_name:'Bank BCA', account_number:'1234567890', account_holder:'PT ROBUXSTORE', qris_image_url:'', instructions:'Transfer ke rekening BCA di atas.', is_active:true}
 ];
 
-let allProducts = JSON.parse(localStorage.getItem('rbx_products_cache') || 'null') || defaultProducts;
-let paymentMethods = JSON.parse(localStorage.getItem('rbx_payments_cache') || 'null') || defaultPayments;
-let storeSettings = JSON.parse(localStorage.getItem('rbx_settings_cache') || 'null') || {
+let allProducts = JSON.parse(localStorage.getItem('rbx_v4_products_cache') || 'null') || defaultProducts;
+let paymentMethods = JSON.parse(localStorage.getItem('rbx_v4_payments_cache') || 'null') || defaultPayments;
+let storeSettings = JSON.parse(localStorage.getItem('rbx_v4_settings_cache') || 'null') || {
   store_name: 'ROBUXSTORE',
   store_icon: '🎮',
   logo_url: '',
@@ -528,19 +528,19 @@ let storeSettings = JSON.parse(localStorage.getItem('rbx_settings_cache') || 'nu
 };
 
 let currentTab = 'gamepass';
-let cart = JSON.parse(localStorage.getItem('rbx_cart') || '[]');
-let wishlist = JSON.parse(localStorage.getItem('rbx_wishlist') || '[]');
+let cart = JSON.parse(localStorage.getItem('rbx_v4_cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('rbx_v4_wishlist') || '[]');
 let promoDisc = 0;
 let appliedPromoCode = '';
 let validUser = null;
 let selectedPayment = null;
-let currentCustomer = JSON.parse(localStorage.getItem('rbx_customer') || 'null');
+let currentCustomer = JSON.parse(localStorage.getItem('rbx_v4_customer') || 'null');
 let pendingForceUser = null;
 
 function formatRp(n){ return "Rp " + Number(n || 0).toLocaleString('id-ID'); }
 function saveBrowserState(){
-  localStorage.setItem('rbx_cart', JSON.stringify(cart));
-  localStorage.setItem('rbx_wishlist', JSON.stringify(wishlist));
+  localStorage.setItem('rbx_v4_cart', JSON.stringify(cart));
+  localStorage.setItem('rbx_v4_wishlist', JSON.stringify(wishlist));
   updateMenuTotalBadge();
 }
 function updateMenuTotalBadge(){
@@ -555,23 +555,23 @@ function updateMenuTotalBadge(){
 async function syncFromSupabase(){
   if(!sb) return;
   try {
-    const { data: sData } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
+    const { data: sData } = await sb.from('rbx_v4_store_settings').select('*').eq('id', 1).maybeSingle();
     if(sData){
       storeSettings = {...storeSettings, ...sData};
-      localStorage.setItem('rbx_settings_cache', JSON.stringify(storeSettings));
+      localStorage.setItem('rbx_v4_settings_cache', JSON.stringify(storeSettings));
       applyStoreSettings();
     }
-    const { data: pData } = await sb.from('products').select('*').order('id', {ascending:true});
+    const { data: pData } = await sb.from('rbx_v4_products').select('*').order('id', {ascending:true});
     if(pData && pData.length > 0){
       allProducts = pData;
-      localStorage.setItem('rbx_products_cache', JSON.stringify(allProducts));
+      localStorage.setItem('rbx_v4_products_cache', JSON.stringify(allProducts));
       renderProducts();
       renderWishlist();
     }
-    const { data: pmData } = await sb.from('payment_methods').select('*').order('id', {ascending:true});
+    const { data: pmData } = await sb.from('rbx_v4_payment_methods').select('*').order('id', {ascending:true});
     if(pmData && pmData.length > 0){
       paymentMethods = pmData;
-      localStorage.setItem('rbx_payments_cache', JSON.stringify(paymentMethods));
+      localStorage.setItem('rbx_v4_payments_cache', JSON.stringify(paymentMethods));
     }
   } catch(err){
     console.warn('Mode fallback lokal aktif:', err);
@@ -950,7 +950,7 @@ async function applyPromo(){
   if(!code) return showToast('Masukkan kode promo terlebih dahulu');
 
   if(sb){
-    const { data } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).maybeSingle();
+    const { data } = await sb.from('rbx_v4_promo_codes').select('*').eq('code', code).eq('is_active', true).maybeSingle();
     if(data){
       promoDisc = (Number(data.discount_percent) || 10) / 100;
       appliedPromoCode = data.code;
@@ -1103,21 +1103,21 @@ async function confirmAlreadyPaid(){
 
   if(sb){
     try {
-      await sb.from('orders').insert([orderPayload]);
+      await sb.from('rbx_v4_orders').insert([orderPayload]);
       for(const item of cart){
         const p = allProducts.find(x => x.id === item.id);
         if(p){
           const newStock = Math.max(0, Number(p.stock) - Number(item.qty));
           p.stock = newStock;
-          await sb.from('products').update({stock: newStock}).eq('id', p.id);
+          await sb.from('rbx_v4_products').update({stock: newStock}).eq('id', p.id);
         }
       }
     } catch(e){ console.error(e); }
   }
 
-  const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
+  const localOrders = JSON.parse(localStorage.getItem('rbx_v4_local_orders') || '[]');
   localOrders.unshift({...orderPayload, created_at: new Date().toISOString()});
-  localStorage.setItem('rbx_local_orders', JSON.stringify(localOrders));
+  localStorage.setItem('rbx_v4_local_orders', JSON.stringify(localOrders));
 
   const itemLines = cart.map(c => `- ${c.name} (${c.qty}x) = ${formatRp(c.price * c.qty)}`).join('\n');
   const invoiceBody = `INVOICE RESMI ${storeSettings.store_name || 'ROBUXSTORE'}\n` +
@@ -1194,11 +1194,11 @@ async function trackOrder(){
 
   let order = null;
   if(sb){
-    const { data } = await sb.from('orders').select('*').eq('order_number', code).maybeSingle();
+    const { data } = await sb.from('rbx_v4_orders').select('*').eq('order_number', code).maybeSingle();
     order = data;
   }
   if(!order){
-    const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
+    const localOrders = JSON.parse(localStorage.getItem('rbx_v4_local_orders') || '[]');
     order = localOrders.find(o => o.order_number === code);
   }
   if(!order){
@@ -1228,11 +1228,11 @@ async function lookupByAccessCode(){
 
   let orders = [];
   if(sb){
-    const { data } = await sb.from('orders').select('*').eq('account_access_code', code).order('created_at', {ascending:false});
+    const { data } = await sb.from('rbx_v4_orders').select('*').eq('account_access_code', code).order('created_at', {ascending:false});
     if(data) orders = data;
   }
   if(orders.length === 0){
-    const localOrders = JSON.parse(localStorage.getItem('rbx_local_orders') || '[]');
+    const localOrders = JSON.parse(localStorage.getItem('rbx_v4_local_orders') || '[]');
     orders = localOrders.filter(o => o.account_access_code === code);
   }
 
@@ -1319,7 +1319,7 @@ async function doRegister(){
   const account_access_code = 'ACC-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
   if(sb){
-    const { data, error } = await sb.from('customer_accounts').insert([{
+    const { data, error } = await sb.from('rbx_v4_customer_accounts').insert([{
       full_name, email, phone, password_plain, role: 'customer', must_change_password: false, account_access_code
     }]).select().single();
     if(error) return showToast('❌ Gagal daftar: ' + error.message);
@@ -1327,7 +1327,7 @@ async function doRegister(){
   } else {
     currentCustomer = {id: Date.now(), full_name, email, phone, password_plain, role:'customer', account_access_code};
   }
-  localStorage.setItem('rbx_customer', JSON.stringify(currentCustomer));
+  localStorage.setItem('rbx_v4_customer', JSON.stringify(currentCustomer));
   updateAuthUI();
   closeModal('authModal');
   showToast(`✅ Selamat datang, ${full_name}!`);
@@ -1339,7 +1339,7 @@ async function doLogin(){
   if(!email || !pass) return showToast('⚠️ Isi email dan password!');
 
   if(!sb) return showToast('⚠️ Koneksi Supabase belum aktif');
-  const { data, error } = await sb.from('customer_accounts').select('*').eq('email', email).eq('password_plain', pass).maybeSingle();
+  const { data, error } = await sb.from('rbx_v4_customer_accounts').select('*').eq('email', email).eq('password_plain', pass).maybeSingle();
   if(error || !data) return showToast('❌ Email atau password salah!');
 
   if(data.must_change_password){
@@ -1351,7 +1351,7 @@ async function doLogin(){
   }
 
   currentCustomer = data;
-  localStorage.setItem('rbx_customer', JSON.stringify(currentCustomer));
+  localStorage.setItem('rbx_v4_customer', JSON.stringify(currentCustomer));
   updateAuthUI();
   closeModal('authModal');
   showToast(`✅ Berhasil masuk sebagai ${data.full_name}`);
@@ -1362,7 +1362,7 @@ async function submitForcedPassword(){
   if(!newPass || newPass.length < 4) return showToast('⚠️ Password minimal 4 karakter!');
   if(!pendingForceUser || !sb) return;
 
-  const { data, error } = await sb.from('customer_accounts')
+  const { data, error } = await sb.from('rbx_v4_customer_accounts')
     .update({password_plain: newPass, must_change_password: false})
     .eq('id', pendingForceUser.id)
     .select().single();
@@ -1370,7 +1370,7 @@ async function submitForcedPassword(){
   if(error) return showToast('❌ Gagal memperbarui password');
   currentCustomer = data;
   pendingForceUser = null;
-  localStorage.setItem('rbx_customer', JSON.stringify(currentCustomer));
+  localStorage.setItem('rbx_v4_customer', JSON.stringify(currentCustomer));
   updateAuthUI();
   closeModal('authModal');
   showToast('✅ Password baru berhasil disimpan!');
@@ -1378,7 +1378,7 @@ async function submitForcedPassword(){
 
 function doLogout(){
   currentCustomer = null;
-  localStorage.removeItem('rbx_customer');
+  localStorage.removeItem('rbx_v4_customer');
   updateAuthUI();
   closeModal('authModal');
   showToast('👋 Berhasil logout dari akun');

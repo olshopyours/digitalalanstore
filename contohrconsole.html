@@ -355,7 +355,7 @@ const SUPABASE_URL = 'https://ypekqqlmuagaswbwzmow.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_-g7b-LqTsztAl-V5aUYDrg_WLam6r5x';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-let adminSession = JSON.parse(localStorage.getItem('rbx_console_session') || 'null');
+let adminSession = JSON.parse(localStorage.getItem('rbx_v4_console_session') || 'null');
 let settingsData = {};
 let productsList = [];
 let paymentsList = [];
@@ -378,23 +378,26 @@ async function adminLogin(){
   const pass = document.getElementById('admPass').value;
   if(!email || !pass) return showToast('⚠️ Isi email dan password!');
 
-  // 1. Cek via Supabase Auth (untuk akun admin@robux.id / UID Owner)
+  // 1. Cek via Supabase Auth (HANYA izinkan akun Owner ROBUXSTORE: admin@robux.id / UID khusus)
   const { data: authData } = await sb.auth.signInWithPassword({ email, password: pass });
   if(authData && authData.user){
-    const isOwner = authData.user.id === OWNER_UID || email === 'admin@robux.id';
+    if(authData.user.id !== OWNER_UID && email !== 'admin@robux.id'){
+      await sb.auth.signOut();
+      return showToast('❌ Akun ini tidak memiliki akses ke Console ROBUXSTORE!');
+    }
     adminSession = {
       id: authData.user.id,
-      full_name: isOwner ? 'Owner ROBUXSTORE' : email,
+      full_name: 'Owner ROBUXSTORE',
       email: authData.user.email,
-      role: isOwner ? 'owner' : 'admin1'
+      role: 'owner'
     };
-    localStorage.setItem('rbx_console_session', JSON.stringify(adminSession));
+    localStorage.setItem('rbx_v4_console_session', JSON.stringify(adminSession));
     initConsoleUI();
     return;
   }
 
   // 2. Cek via tabel customer_accounts
-  const { data } = await sb.from('customer_accounts')
+  const { data } = await sb.from('rbx_v4_customer_accounts')
     .select('*')
     .eq('email', email)
     .eq('password_plain', pass)
@@ -411,13 +414,13 @@ async function adminLogin(){
     return showToast('❌ Akun Admin/Owner tidak valid!');
   }
 
-  localStorage.setItem('rbx_console_session', JSON.stringify(adminSession));
+  localStorage.setItem('rbx_v4_console_session', JSON.stringify(adminSession));
   initConsoleUI();
 }
 
 function adminLogout(){
   adminSession = null;
-  localStorage.removeItem('rbx_console_session');
+  localStorage.removeItem('rbx_v4_console_session');
   document.getElementById('appShell').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
 }
@@ -487,7 +490,7 @@ function handleFileToBase64(input, targetInputId){
 
 // A. KELOLA PRODUK
 async function loadProducts(){
-  const { data } = await sb.from('products').select('*').order('id', {ascending:true});
+  const { data } = await sb.from('rbx_v4_products').select('*').order('id', {ascending:true});
   productsList = data || [];
   document.getElementById('productsTableBody').innerHTML = productsList.map(p => `
     <tr>
@@ -525,10 +528,10 @@ async function saveProduct(){
   if(!payload.name || payload.price <= 0) return showToast('⚠️ Nama produk dan harga jual wajib diisi!');
 
   if(id){
-    await sb.from('products').update(payload).eq('id', Number(id));
+    await sb.from('rbx_v4_products').update(payload).eq('id', Number(id));
     showToast('✅ Produk berhasil diperbarui');
   } else {
-    await sb.from('products').insert([payload]);
+    await sb.from('rbx_v4_products').insert([payload]);
     showToast('✅ Produk baru berhasil ditambahkan');
   }
   resetProductForm();
@@ -554,14 +557,14 @@ function editProduct(id){
 }
 
 async function toggleProductStatus(id, state){
-  await sb.from('products').update({is_active: state}).eq('id', id);
+  await sb.from('rbx_v4_products').update({is_active: state}).eq('id', id);
   loadProducts();
   showToast('✅ Status produk diperbarui');
 }
 
 async function deleteProduct(id){
   if(!confirm('Hapus produk ini?')) return;
-  await sb.from('products').delete().eq('id', id);
+  await sb.from('rbx_v4_products').delete().eq('id', id);
   loadProducts();
   showToast('🗑️ Produk dihapus');
 }
@@ -576,7 +579,7 @@ function resetProductForm(){
 
 // B. LOGO & TEMA
 async function loadSettings(){
-  const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
+  const { data } = await sb.from('rbx_v4_store_settings').select('*').eq('id', 1).maybeSingle();
   if(!data) return;
   settingsData = data;
   document.getElementById('sStoreName').value = data.store_name || 'ROBUXSTORE';
@@ -676,13 +679,13 @@ async function saveBrandSettings(){
     secondary_color: document.getElementById('sSecondaryColor').value,
     bg_color: document.getElementById('sBgColor').value
   };
-  await sb.from('store_settings').update(payload).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update(payload).eq('id', 1);
   loadSettings();
   showToast('✅ Logo, Nama Toko & Tema berhasil disimpan!');
 }
 
 async function resetLogo(){
-  await sb.from('store_settings').update({logo_url: ''}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({logo_url: ''}).eq('id', 1);
   document.getElementById('sLogoUrl').value = '';
   document.getElementById('logoPreview').style.display = 'none';
   showToast('🔄 Logo direset');
@@ -690,13 +693,13 @@ async function resetLogo(){
 
 async function resetThemeOnly(){
   applyPresetTheme('#E2231A', '#121212', '#F6F6F6');
-  await sb.from('store_settings').update({primary_color:'#E2231A', secondary_color:'#121212', bg_color:'#F6F6F6'}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({primary_color:'#E2231A', secondary_color:'#121212', bg_color:'#F6F6F6'}).eq('id', 1);
   showToast('🔄 Tema warna dikembalikan ke default');
 }
 
 async function resetAllAppearance(){
   if(!confirm('Reset seluruh tampilan (logo, tema warna, dan background) ke bawaan awal?')) return;
-  await sb.from('store_settings').update({
+  await sb.from('rbx_v4_store_settings').update({
     logo_url: '', primary_color: '#E2231A', secondary_color: '#121212', bg_color: '#F6F6F6', bg_image_url: ''
   }).eq('id', 1);
   loadSettings();
@@ -719,7 +722,7 @@ async function addWaNumber(){
   const number = document.getElementById('newWaNumber').value.trim().replace(/\D/g, '');
   if(!number) return showToast('⚠️ Masukkan nomor WhatsApp!');
   const list = [...(settingsData.wa_numbers || []), {label, number}];
-  await sb.from('store_settings').update({wa_numbers: list}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({wa_numbers: list}).eq('id', 1);
   document.getElementById('newWaLabel').value = '';
   document.getElementById('newWaNumber').value = '';
   loadSettings();
@@ -729,21 +732,21 @@ async function addWaNumber(){
 async function updateWaItem(idx, key, val){
   const list = [...(settingsData.wa_numbers || [])];
   list[idx][key] = val;
-  await sb.from('store_settings').update({wa_numbers: list}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({wa_numbers: list}).eq('id', 1);
   showToast('✅ Nomor WhatsApp diperbarui');
 }
 
 async function removeWaItem(idx){
   const list = [...(settingsData.wa_numbers || [])];
   list.splice(idx, 1);
-  await sb.from('store_settings').update({wa_numbers: list}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({wa_numbers: list}).eq('id', 1);
   loadSettings();
   showToast('🗑️ Nomor WhatsApp dihapus');
 }
 
 // C. PEMBAYARAN & PROMO
 async function loadPayments(){
-  const { data } = await sb.from('payment_methods').select('*').order('id', {ascending:true});
+  const { data } = await sb.from('rbx_v4_payment_methods').select('*').order('id', {ascending:true});
   paymentsList = data || [];
   document.getElementById('paymentsTableBody').innerHTML = paymentsList.map(m => `
     <tr>
@@ -776,9 +779,9 @@ async function savePaymentMethod(){
   if(!payload.provider_name) return showToast('⚠️ Nama penyedia pembayaran wajib diisi!');
 
   if(id){
-    await sb.from('payment_methods').update(payload).eq('id', Number(id));
+    await sb.from('rbx_v4_payment_methods').update(payload).eq('id', Number(id));
   } else {
-    await sb.from('payment_methods').insert([payload]);
+    await sb.from('rbx_v4_payment_methods').insert([payload]);
   }
   resetPaymentForm();
   loadPayments();
@@ -799,13 +802,13 @@ function editPayment(id){
 }
 
 async function togglePayment(id, state){
-  await sb.from('payment_methods').update({is_active: state}).eq('id', id);
+  await sb.from('rbx_v4_payment_methods').update({is_active: state}).eq('id', id);
   loadPayments();
 }
 
 async function deletePayment(id){
   if(!confirm('Hapus metode pembayaran ini?')) return;
-  await sb.from('payment_methods').delete().eq('id', id);
+  await sb.from('rbx_v4_payment_methods').delete().eq('id', id);
   loadPayments();
 }
 
@@ -815,7 +818,7 @@ function resetPaymentForm(){
 }
 
 async function loadPromos(){
-  const { data } = await sb.from('promo_codes').select('*').order('id', {ascending:false});
+  const { data } = await sb.from('rbx_v4_promo_codes').select('*').order('id', {ascending:false});
   promosList = data || [];
   document.getElementById('promoCodesList').innerHTML = promosList.map(p => `
     <div style="background:#F8FAFC;border:1px solid #CBD5E1;padding:8px 12px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:13px">
@@ -832,20 +835,20 @@ function generateRandomPromo(){
 async function savePromoCode(){
   const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
   if(!code) return showToast('Masukkan kode promo!');
-  await sb.from('promo_codes').upsert([{code, discount_percent: 10, is_active: true}], {onConflict: 'code'});
+  await sb.from('rbx_v4_promo_codes').upsert([{code, discount_percent: 10, is_active: true}], {onConflict: 'code'});
   document.getElementById('promoCodeInput').value = '';
   loadPromos();
   showToast(`✅ Kode promo ${code} (Diskon 10%) aktif!`);
 }
 
 async function deletePromo(id){
-  await sb.from('promo_codes').delete().eq('id', id);
+  await sb.from('rbx_v4_promo_codes').delete().eq('id', id);
   loadPromos();
 }
 
 // D. PESANAN MASUK
 async function loadOrders(){
-  const { data } = await sb.from('orders').select('*').order('created_at', {ascending:false});
+  const { data } = await sb.from('rbx_v4_orders').select('*').order('created_at', {ascending:false});
   ordersList = data || [];
   document.getElementById('ordersTableBody').innerHTML = ordersList.map(o => `
     <tr>
@@ -876,13 +879,13 @@ async function loadOrders(){
 }
 
 async function updateOrderField(id, field, val){
-  await sb.from('orders').update({[field]: val}).eq('id', id);
+  await sb.from('rbx_v4_orders').update({[field]: val}).eq('id', id);
   showToast('✅ Status pesanan diperbarui');
 }
 
 async function deleteOrder(id){
   if(!confirm('Hapus data pesanan ini?')) return;
-  await sb.from('orders').delete().eq('id', id);
+  await sb.from('rbx_v4_orders').delete().eq('id', id);
   loadOrders();
   showToast('🗑️ Pesanan dihapus');
 }
@@ -899,19 +902,19 @@ async function saveWebsiteWords(){
     step2_sub: document.getElementById('w_in_step2_sub').value.trim(),
     footer_text: document.getElementById('w_in_footer_text').value.trim()
   };
-  await sb.from('store_settings').update({site_words}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({site_words}).eq('id', 1);
   showToast('✅ Seluruh teks website berhasil diperbarui!');
 }
 
 async function clearWebsiteWords(){
-  await sb.from('store_settings').update({site_words: {}}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({site_words: {}}).eq('id', 1);
   loadSettings();
   showToast('🗑️ Teks kustom dihapus & dikembalikan ke default');
 }
 
 async function saveBgImage(){
   const bg_image_url = document.getElementById('sBgImageUrl').value.trim();
-  await sb.from('store_settings').update({bg_image_url}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({bg_image_url}).eq('id', 1);
   if(bg_image_url){
     document.getElementById('bgPreview').src = bg_image_url;
     document.getElementById('bgPreview').style.display = 'block';
@@ -920,7 +923,7 @@ async function saveBgImage(){
 }
 
 async function removeBgImage(){
-  await sb.from('store_settings').update({bg_image_url: ''}).eq('id', 1);
+  await sb.from('rbx_v4_store_settings').update({bg_image_url: ''}).eq('id', 1);
   document.getElementById('sBgImageUrl').value = '';
   document.getElementById('bgPreview').style.display = 'none';
   showToast('🗑️ Background website dihapus');
@@ -928,7 +931,7 @@ async function removeBgImage(){
 
 // OWNER (ADMIN2)
 async function loadCustomers(){
-  const { data } = await sb.from('customer_accounts').select('*').eq('role', 'customer').order('created_at', {ascending:false});
+  const { data } = await sb.from('rbx_v4_customer_accounts').select('*').eq('role', 'customer').order('created_at', {ascending:false});
   customersList = data || [];
   renderCustomersTable();
 }
@@ -956,7 +959,7 @@ function renderCustomersTable(){
 
 async function resetCustomerPassword(id, name){
   const randomPass = 'RBX-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-  await sb.from('customer_accounts')
+  await sb.from('rbx_v4_customer_accounts')
     .update({password_plain: randomPass, must_change_password: true})
     .eq('id', id);
   loadCustomers();
