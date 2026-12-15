@@ -230,8 +230,9 @@
   .tpl-ats li{margin-bottom:2px}
 
   /* Template 2: CV Kreatif (Modern, Elegan, 2 Kolom Proporsional dengan Foto Profil) */
-  .tpl-kreatif{display:grid;grid-template-columns:68mm 1fr;min-height:297mm;font-family:'Plus Jakarta Sans',sans-serif;font-size:9.8pt;line-height:1.48}
-  .tpl-kreatif .kr-sidebar{background:#0F172A;color:#F8FAFC;padding:15mm 8mm}
+  .tpl-kreatif{display:grid;grid-template-columns:68mm 1fr;grid-template-rows:minmax(297mm,auto);min-height:297mm;align-items:stretch;font-family:'Plus Jakarta Sans',sans-serif;font-size:9.8pt;line-height:1.48}
+  .tpl-kreatif .kr-sidebar{background:#0F172A;color:#F8FAFC;padding:15mm 8mm;min-height:297mm;box-sizing:border-box}
+  .tpl-kreatif .kr-main{min-height:297mm;box-sizing:border-box}
   .tpl-kreatif .kr-photo{width:34mm;height:34mm;border-radius:50%;object-fit:cover;border:3px solid #38BDF8;display:block;margin:0 auto 12px}
   .tpl-kreatif .kr-side-title{font-size:9.5pt;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#38BDF8;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:4px;margin:14px 0 8px}
   .tpl-kreatif .kr-side-item{font-size:8.8pt;margin-bottom:6px;color:#E2E8F0;word-break:break-word}
@@ -1851,9 +1852,9 @@ function downloadCvPdf() {
     margin: 0,
     filename: `CV_${typeLabel}_${safeName}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    pagebreak: { mode: ['css', 'legacy'], avoid: ['.cv-section-block'] }
   };
   html2pdf().set(opt).from(element).save();
 }
