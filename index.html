@@ -1653,7 +1653,35 @@ async function submitGenerateCv() {
     });
 
     if (error || !data || !data.success) {
-      throw new Error(data?.error || error?.message || 'Gagal memproses CV dengan AI.');
+      // Baca body respons Edge Function agar pesan error asli tidak hilang.
+      let serverMessage = data?.error || '';
+      let httpStatus = '';
+
+      if (error) {
+        httpStatus = error.context?.status || error.status || '';
+        try {
+          const responseContext = error.context;
+          if (responseContext && typeof responseContext.clone === 'function') {
+            const responseBody = await responseContext.clone().json();
+            serverMessage = responseBody?.error || responseBody?.message || serverMessage;
+          }
+        } catch (readError) {
+          console.warn('Tidak dapat membaca body error Edge Function:', readError);
+        }
+      }
+
+      const diagnosticMessage = [
+        httpStatus ? `HTTP ${httpStatus}` : '',
+        serverMessage || error?.message || 'Gagal memproses CV dengan AI.'
+      ].filter(Boolean).join(' — ');
+
+      console.error('Detail kegagalan generate-cv:', {
+        status: httpStatus || null,
+        message: serverMessage || error?.message || null,
+        error
+      });
+
+      throw new Error(diagnosticMessage);
     }
 
     generatedCvResult = data.cv_data;
