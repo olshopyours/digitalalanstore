@@ -230,9 +230,13 @@
   .tpl-ats li{margin-bottom:2px}
 
   /* Template 2: CV Kreatif (Modern, Elegan, 2 Kolom Proporsional dengan Foto Profil) */
-  .tpl-kreatif{display:grid;grid-template-columns:68mm 1fr;grid-template-rows:minmax(297mm,auto);min-height:297mm;align-items:stretch;font-family:'Plus Jakarta Sans',sans-serif;font-size:9.8pt;line-height:1.48}
-  .tpl-kreatif .kr-sidebar{background:#0F172A;color:#F8FAFC;padding:15mm 8mm;min-height:297mm;box-sizing:border-box}
-  .tpl-kreatif .kr-main{min-height:297mm;box-sizing:border-box}
+  .tpl-kreatif{display:grid;grid-template-columns:68mm minmax(0,1fr);grid-template-rows:minmax(297mm,auto);min-height:297mm;height:auto;max-height:none;overflow:visible;align-items:stretch;font-family:'Plus Jakarta Sans',sans-serif;font-size:9.8pt;line-height:1.42}
+  .tpl-kreatif .kr-sidebar{background:linear-gradient(180deg,#0F172A 0%,#111F38 58%,#142944 100%);color:#F8FAFC;padding:15mm 8mm;min-height:297mm;height:auto;box-sizing:border-box;overflow:visible;position:relative}
+  .tpl-kreatif .kr-sidebar:after{content:"";display:block;height:58mm;margin:16mm -8mm -15mm;padding:0;background:radial-gradient(ellipse at 18% 85%,rgba(56,189,248,.18),transparent 58%),linear-gradient(135deg,transparent 48%,rgba(255,255,255,.035) 49%,rgba(255,255,255,.035) 51%,transparent 52%);border-top:1px solid rgba(125,211,252,.16)}
+  .tpl-kreatif .kr-sidebar .kr-side-title{margin-top:12px}
+  .tpl-kreatif .kr-sidebar .kr-side-item{line-height:1.5}
+  .tpl-kreatif .kr-achievement{font-size:8.8pt;line-height:1.45;color:#E2E8F0;margin:0 0 7px;padding-left:9px;border-left:2px solid #38BDF8}
+  .tpl-kreatif .kr-main{min-height:297mm;height:auto;box-sizing:border-box;overflow:visible}
   .tpl-kreatif .kr-photo{width:34mm;height:34mm;border-radius:50%;object-fit:cover;border:3px solid #38BDF8;display:block;margin:0 auto 12px}
   .tpl-kreatif .kr-side-title{font-size:9.5pt;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#38BDF8;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:4px;margin:14px 0 8px}
   .tpl-kreatif .kr-side-item{font-size:8.8pt;margin-bottom:6px;color:#E2E8F0;word-break:break-word}
@@ -245,6 +249,54 @@
   .tpl-kreatif .kr-exp-sub{font-size:9pt;color:#0284C7;font-weight:600;margin-bottom:4px}
   .tpl-kreatif ul{margin:3px 0 8px 16px}
   .tpl-kreatif li{margin-bottom:2.5px}
+
+
+  /* Lima identitas visual CV Kreatif. Dipilih otomatis berdasarkan kode aktivasi. */
+  .tpl-kreatif.design-2 .kr-sidebar{background:linear-gradient(160deg,#123C32 0%,#145044 58%,#1C6654 100%)}
+  .tpl-kreatif.design-2 .kr-photo{border-color:#6EE7B7;border-radius:18px}
+  .tpl-kreatif.design-2 .kr-side-title{color:#6EE7B7}
+  .tpl-kreatif.design-2 .kr-skill-tag{background:rgba(110,231,183,.13);color:#D1FAE5;border-color:rgba(110,231,183,.38)}
+  .tpl-kreatif.design-2 .kr-main-title{color:#16745A;border-left-color:#10B981}
+  .tpl-kreatif.design-2 .kr-exp-sub{color:#168568}
+  .tpl-kreatif.design-2 .kr-role-badge{background:#D1FAE5;color:#065F46}
+  .tpl-kreatif.design-2 .kr-achievement{border-left-color:#6EE7B7}
+
+  .tpl-kreatif.design-3{grid-template-columns:64mm minmax(0,1fr);font-family:Georgia,serif}
+  .tpl-kreatif.design-3 .kr-sidebar{background:linear-gradient(180deg,#F7E9EC 0%,#F3E1E5 100%);color:#512B36;border-right:1px solid #E6C8D0}
+  .tpl-kreatif.design-3 .kr-sidebar:after{background:radial-gradient(ellipse at 18% 85%,rgba(190,94,119,.13),transparent 58%),linear-gradient(135deg,transparent 48%,rgba(120,50,70,.035) 49%,rgba(120,50,70,.035) 51%,transparent 52%);border-top-color:#E6C8D0}
+  .tpl-kreatif.design-3 .kr-photo{border:2px solid #A64D69;border-radius:50%}
+  .tpl-kreatif.design-3 .kr-side-title{color:#8C3D59;border-bottom-color:#DDBAC5}
+  .tpl-kreatif.design-3 .kr-side-item{color:#593744}
+  .tpl-kreatif.design-3 .kr-skill-tag{background:#EBD0D9;color:#71364D;border-color:#DDBAC5}
+  .tpl-kreatif.design-3 .kr-main{background:#FFFCFA}
+  .tpl-kreatif.design-3 .kr-name{font-family:Georgia,serif;color:#542B39}
+  .tpl-kreatif.design-3 .kr-main-title{color:#91445E;border-left-color:#B45D78}
+  .tpl-kreatif.design-3 .kr-exp-sub{color:#A34F6B}
+  .tpl-kreatif.design-3 .kr-role-badge{background:#F2DDE4;color:#783B52}
+  .tpl-kreatif.design-3 .kr-achievement{color:#593744;border-left-color:#A64D69}
+
+  .tpl-kreatif.design-4{grid-template-columns:62mm minmax(0,1fr);font-family:Arial,sans-serif}
+  .tpl-kreatif.design-4 .kr-sidebar{background:linear-gradient(165deg,#242424 0%,#303030 65%,#454039 100%)}
+  .tpl-kreatif.design-4 .kr-sidebar:after{background:radial-gradient(ellipse at 18% 85%,rgba(214,177,94,.16),transparent 58%),linear-gradient(135deg,transparent 48%,rgba(255,255,255,.04) 49%,rgba(255,255,255,.04) 51%,transparent 52%);border-top-color:rgba(214,177,94,.25)}
+  .tpl-kreatif.design-4 .kr-photo{border:2px solid #D6B15E;border-radius:8px}
+  .tpl-kreatif.design-4 .kr-side-title{color:#E4C77E}
+  .tpl-kreatif.design-4 .kr-skill-tag{background:rgba(214,177,94,.13);color:#F6E8C4;border-color:rgba(214,177,94,.38);border-radius:2px}
+  .tpl-kreatif.design-4 .kr-main-title{color:#8B6A28;border-left-color:#C49A43}
+  .tpl-kreatif.design-4 .kr-exp-sub{color:#9A762F}
+  .tpl-kreatif.design-4 .kr-role-badge{background:#F4EBD5;color:#76591F;border-radius:3px}
+  .tpl-kreatif.design-4 .kr-name{letter-spacing:.2px}
+  .tpl-kreatif.design-4 .kr-achievement{border-left-color:#D6B15E}
+
+  .tpl-kreatif.design-5{grid-template-columns:70mm minmax(0,1fr);font-family:'Trebuchet MS',sans-serif}
+  .tpl-kreatif.design-5 .kr-sidebar{background:linear-gradient(155deg,#211B46 0%,#30265F 60%,#49367A 100%)}
+  .tpl-kreatif.design-5 .kr-sidebar:after{background:radial-gradient(ellipse at 18% 85%,rgba(196,181,253,.2),transparent 58%),linear-gradient(135deg,transparent 48%,rgba(255,255,255,.045) 49%,rgba(255,255,255,.045) 51%,transparent 52%);border-top-color:rgba(196,181,253,.24)}
+  .tpl-kreatif.design-5 .kr-photo{border:3px solid #C4B5FD;border-radius:14px}
+  .tpl-kreatif.design-5 .kr-side-title{color:#C4B5FD}
+  .tpl-kreatif.design-5 .kr-skill-tag{background:rgba(196,181,253,.15);color:#EDE9FE;border-color:rgba(196,181,253,.4);border-radius:12px}
+  .tpl-kreatif.design-5 .kr-main-title{color:#6D4BC3;border-left-color:#8B5CF6}
+  .tpl-kreatif.design-5 .kr-exp-sub{color:#7653C6}
+  .tpl-kreatif.design-5 .kr-role-badge{background:#EDE9FE;color:#5B35A5}
+  .tpl-kreatif.design-5 .kr-achievement{border-left-color:#C4B5FD}
 
 </style>
 </head>
@@ -1708,7 +1760,15 @@ function renderCvPreview(cv, cvType) {
   const esc = (s) => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   if (cvType === 'KREATIF') {
-    container.className = 'cv-a4-sheet tpl-kreatif';
+    // Kode aktivasi menentukan desain secara konsisten: kode yang sama selalu mendapat desain yang sama.
+    const activationCode = String(verifiedCvCode?.code || '').toUpperCase();
+    let designHash = 0;
+    for (let i = 0; i < activationCode.length; i++) {
+      designHash = ((designHash * 31) + activationCode.charCodeAt(i)) >>> 0;
+    }
+    const designVariant = (designHash % 5) + 1;
+    container.className = `cv-a4-sheet tpl-kreatif design-${designVariant}`;
+    container.dataset.designVariant = String(designVariant);
     container.innerHTML = `
       <div class="kr-sidebar">
         ${cv.photo_data_url ? `<img src="${cv.photo_data_url}" class="kr-photo" alt="Foto Profil">` : ''}
@@ -1731,6 +1791,11 @@ function renderCvPreview(cv, cvType) {
         ${(cv.certifications && cv.certifications.length) ? `
           <div class="kr-side-title">Sertifikasi</div>
           ${cv.certifications.map(c => `<div class="kr-side-item">• ${esc(c)}</div>`).join('')}
+        ` : ''}
+
+        ${(cv.achievements && cv.achievements.length) ? `
+          <div class="kr-side-title">Prestasi & Penghargaan</div>
+          ${cv.achievements.map(a => `<div class="kr-achievement">${esc(a)}</div>`).join('')}
         ` : ''}
       </div>
 
@@ -1777,12 +1842,6 @@ function renderCvPreview(cv, cvType) {
           `).join('')}
         ` : ''}
 
-        ${(cv.achievements && cv.achievements.length) ? `
-          <div class="cv-section-block">
-            <div class="kr-main-title">Prestasi & Penghargaan</div>
-            <ul>${cv.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
-          </div>
-        ` : ''}
       </div>
     `;
   } else {
@@ -1854,8 +1913,10 @@ function downloadCvPdf() {
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'], avoid: ['.cv-section-block'] }
+    pagebreak: { mode: ['css', 'legacy'], avoid: ['.cv-section-block', '.kr-photo', '.kr-side-title'] }
   };
+  // Biarkan html2pdf membagi konten panjang ke halaman A4 berikutnya.
+  // Jangan menghapus halaman otomatis karena dapat memotong isi CV.
   html2pdf().set(opt).from(element).save();
 }
 
