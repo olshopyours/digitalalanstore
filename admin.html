@@ -6,7 +6,7 @@
 <title>Panel Admin & Owner — DIGITAL ALAN STORE</title>
 <link rel="icon" type="image/jpeg" href="logo.jpg">
 <link rel="apple-touch-icon" href="logo.jpg">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
@@ -148,6 +148,7 @@
     <button class="tab-btn" onclick="switchTab('tabPayments', this)">C. Pembayaran</button>
     <button class="tab-btn" onclick="switchTab('tabOrders', this)">D. Pesanan Masuk</button>
     <button class="tab-btn" onclick="switchTab('tabCvAi', this)">E. AI CV Generator</button>
+    <button class="tab-btn" onclick="switchTab('tabDocAi', this)">F. AI Paklaring & Surat</button>
     <button class="tab-btn" id="ownerTabBtn" style="display:none;border-color:#F59E0B" onclick="switchTab('tabCustomers', this)">👑 Manajemen Akun Pelanggan (Owner)</button>
   </div>
 
@@ -471,6 +472,170 @@
       </div>
     </div>
 
+
+    <!-- TAB F: AI PAKLARING & DOKUMEN SURAT (KHUSUS ADMIN - GROQ AI + AUTO TTD LATIN & STEMPEL SVG) -->
+    <div class="panel" id="tabDocAi">
+      <div class="grid-2">
+        <!-- FORM INPUT ADMIN -->
+        <div class="card">
+          <h3>📄 Generator Paklaring & Surat (Groq AI)</h3>
+          <div class="form-group">
+            <label>Jenis Dokumen *</label>
+            <select id="docType">
+              <option value="Surat Keterangan Pengalaman Kerja (Paklaring)">Surat Keterangan Pengalaman Kerja (Paklaring)</option>
+              <option value="Surat Pernyataan Karyawan Aktif">Surat Pernyataan Karyawan Aktif</option>
+              <option value="Surat Keterangan Selesai Magang / PKL">Surat Keterangan Selesai Magang / PKL</option>
+              <option value="Surat Rekomendasi Kerja">Surat Rekomendasi Kerja</option>
+              <option value="Dokumen Surat Resmi Lainnya">Dokumen Surat Resmi Lainnya (Custom)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="background:#F8FAFC;border:1px dashed var(--blue);padding:12px;border-radius:12px">
+            <label>📸 Upload Foto/Scan Contoh Surat Pelanggan (Opsional)</label>
+            <input type="file" id="docSampleFile" accept="image/*" onchange="handleDocSampleUpload(event)">
+            <small style="color:var(--muted);display:block;margin-top:4px">
+              Jika diunggah, Groq Vision AI akan meniru tata letak, kop, dan format contoh tersebut. Jika kosong, AI menyesuaikan gaya perusahaan atau memakai standar umum.
+            </small>
+            <div id="docSamplePreviewBox" style="display:none;margin-top:8px;align-items:center;gap:10px">
+              <img id="docSampleImgPreview" style="height:56px;border-radius:8px;border:1px solid var(--line)">
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearDocSample()">Hapus Contoh</button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Nama Perusahaan *</label><input type="text" id="docCompName" placeholder="PT Maju Jaya Sejahtera"></div>
+            <div class="form-group"><label>Nomor Surat (Kosong = Otomatis)</label><input type="text" id="docLetterNum" placeholder="045/HRD-PKL/XII/2026"></div>
+          </div>
+          <div class="form-group"><label>Alamat & Kontak Perusahaan</label><input type="text" id="docCompAddr" placeholder="Jl. Sudirman No. 10, Jakarta Selatan | Telp: (021) 555-1234"></div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Nama Lengkap Karyawan *</label><input type="text" id="docEmpName" placeholder="Budi Santoso, S.E."></div>
+            <div class="form-group"><label>NIK / No. KTP / ID Karyawan</label><input type="text" id="docEmpId" placeholder="3175012345670001"></div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Tempat, Tanggal Lahir</label><input type="text" id="docBirthInfo" placeholder="Jakarta, 15 Agustus 1998"></div>
+            <div class="form-group"><label>Jabatan / Posisi *</label><input type="text" id="docPosition" placeholder="Staff Administrasi & Keuangan"></div>
+          </div>
+
+          <div class="form-group"><label>Alamat Karyawan</label><input type="text" id="docEmpAddr" placeholder="Jl. Melati No. 5, Kramat Jati, Jakarta Timur"></div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Tanggal Mulai Kerja *</label><input type="text" id="docStartDate" placeholder="10 Januari 2023"></div>
+            <div class="form-group"><label>Tanggal Selesai / Status *</label><input type="text" id="docEndDate" placeholder="15 Desember 2026 / Masih Aktif"></div>
+          </div>
+
+          <div class="form-group"><label>Keterangan / Alasan Berhenti</label><input type="text" id="docReason" value="Mengundurkan diri secara baik-baik dan telah menyelesaikan seluruh tugas serta tanggung jawabnya."></div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Kota Terbit Surat *</label><input type="text" id="docIssueCity" placeholder="Jakarta"></div>
+            <div class="form-group"><label>Tanggal Terbit Surat *</label><input type="text" id="docIssueDate" placeholder="17 Desember 2026"></div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Nama Penandatangan (HRD/Direktur)</label><input type="text" id="docSignerName" placeholder="Kosongkan = Placeholder Jabatan"></div>
+            <div class="form-group"><label>Jabatan Penandatangan *</label><input type="text" id="docSignerTitle" placeholder="HRD Manager / Direktur Utama"></div>
+          </div>
+
+          <!-- PENGATURAN TANDA TANGAN LATIN OTOMATIS & STEMPEL SVG -->
+          <div style="background:#F8FAFC;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px">
+            <strong style="font-size:12.5px;color:var(--blue);display:block;margin-bottom:8px">✒️ Pengaturan TTD Latin Estetik & Stempel Otomatis</strong>
+            <div class="row-2">
+              <div class="form-group">
+                <label>Mode Tanda Tangan</label>
+                <select id="docSignMode" onchange="toggleDocSignUpload()">
+                  <option value="AUTO_LATIN">Otomatis Tulisan Latin Estetik</option>
+                  <option value="UPLOAD_PNG">Upload Gambar TTD Asli (PNG)</option>
+                  <option value="NONE">Kosongkan Area TTD</option>
+                </select>
+              </div>
+              <div class="form-group" id="docLatinStyleGroup">
+                <label>Gaya Kaligrafi Latin</label>
+                <select id="docLatinFont">
+                  <option value="'Great Vibes', cursive">Gaya 1: Kaligrafi Klasik</option>
+                  <option value="'Alex Brush', cursive">Gaya 2: Eksekutif Cepat</option>
+                  <option value="'Allura', cursive">Gaya 3: Formal Halus</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>Warna Tinta TTD</label>
+                <select id="docSignColor">
+                  <option value="#1e3a8a">Biru Tinta Pulpen (#1E3A8A)</option>
+                  <option value="#0f172a">Hitam Pekat (#0F172A)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Stempel Perusahaan</label>
+                <select id="docStampMode" onchange="toggleDocStampUpload()">
+                  <option value="AUTO_SVG_CIRCLE">Otomatis Stempel Bulat SVG</option>
+                  <option value="AUTO_SVG_OVAL">Otomatis Stempel Oval SVG</option>
+                  <option value="UPLOAD_PNG">Upload Stempel Asli (PNG)</option>
+                  <option value="NONE">Tanpa Stempel</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label>Logo Kop Surat (Opsional)</label>
+                <input type="file" id="docLogoFile" accept="image/*" onchange="handleDocAssetUpload(event, 'logo')">
+              </div>
+              <div class="form-group" id="docCustomSignWrap" style="display:none">
+                <label>Upload File TTD PNG</label>
+                <input type="file" id="docSignFile" accept="image/*" onchange="handleDocAssetUpload(event, 'sign')">
+              </div>
+              <div class="form-group" id="docCustomStampWrap" style="display:none">
+                <label>Upload File Stempel PNG</label>
+                <input type="file" id="docStampFile" accept="image/*" onchange="handleDocAssetUpload(event, 'stamp')">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group"><label>Instruksi Khusus untuk AI (Opsional)</label><textarea id="docExtraNotes" rows="2" placeholder="Contoh: Gunakan gaya surat formal perbankan/BUMN, atau sertakan rincian tugas kerja..."></textarea></div>
+
+          <button type="button" class="btn btn-success" id="btnGenerateDoc" style="width:100%;justify-content:center" onclick="generateDocumentWithGroq()">✨ Generate Dokumen + TTD & Stempel</button>
+        </div>
+
+        <!-- LIVE PREVIEW A4 & EDITOR -->
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+              <h3 style="margin:0;border:none">👁️ Pratinjau Kertas A4 (Bisa Diedit Langsung)</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sec btn-sm" onclick="applyAutoSignatureAndStamp()">🔄 Terapkan Ulang TTD & Stempel</button>
+                <button type="button" class="btn btn-sm" onclick="downloadGeneratedDocPdf()">📥 Download PDF (A4)</button>
+              </div>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:8px">
+              Klik langsung pada teks surat di bawah jika ingin mengoreksi ejaan, nama pejabat, atau nomor surat sebelum mengunduh PDF.
+            </p>
+            <div class="a4-scroll-wrap">
+              <div id="docA4Sheet" class="cv-a4-sheet" contenteditable="true" style="padding:20mm;font-family:'Times New Roman',serif;font-size:11.5pt;line-height:1.5;color:#000">
+                <p style="color:#94A3B8;text-align:center;margin-top:110mm">Hasil dokumen dari Groq AI beserta TTD Latin & Stempel akan muncul di sini...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIWAYAT DOKUMEN -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h3 style="margin:0;border:none">🗂️ Riwayat Dokumen Dibuat</h3>
+              <button class="btn btn-sec btn-sm" onclick="loadGeneratedDocs()">🔄 Muat Ulang</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tanggal</th><th>Perusahaan</th><th>Karyawan</th><th>Jenis</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="docHistoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -591,6 +756,7 @@ async function initDashboard() {
   await loadPayments();
   await loadOrders();
   await loadCvAdminData();
+  await loadGeneratedDocs();
 }
 
 function switchTab(panelId, btn) {
@@ -1280,6 +1446,278 @@ function downloadAdminCvPdf() {
   html2pdf().set(opt).from(element).save();
 }
 
+
+// ================= F. AI PAKLARING & DOKUMEN (GROQ AI + AUTO TTD LATIN & STEMPEL SVG) =================
+let docSampleBase64 = '';
+let docLogoBase64 = '';
+let docSignBase64 = '';
+let docStampBase64 = '';
+let allGeneratedDocs = [];
+
+function toggleDocSignUpload() {
+  const mode = document.getElementById('docSignMode').value;
+  document.getElementById('docLatinStyleGroup').style.display = mode === 'AUTO_LATIN' ? 'block' : 'none';
+  document.getElementById('docCustomSignWrap').style.display = mode === 'UPLOAD_PNG' ? 'block' : 'none';
+}
+
+function toggleDocStampUpload() {
+  const mode = document.getElementById('docStampMode').value;
+  document.getElementById('docCustomStampWrap').style.display = mode === 'UPLOAD_PNG' ? 'block' : 'none';
+}
+
+function handleDocSampleUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxDim = 1024;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      docSampleBase64 = canvas.toDataURL('image/jpeg', 0.85);
+      document.getElementById('docSampleImgPreview').src = docSampleBase64;
+      document.getElementById('docSamplePreviewBox').style.display = 'flex';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearDocSample() {
+  docSampleBase64 = '';
+  document.getElementById('docSampleFile').value = '';
+  document.getElementById('docSamplePreviewBox').style.display = 'none';
+}
+
+function handleDocAssetUpload(event, type) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    if (type === 'logo') docLogoBase64 = e.target.result;
+    if (type === 'sign') docSignBase64 = e.target.result;
+    if (type === 'stamp') docStampBase64 = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function buildAutoSvgStampHtml(companyName, shape) {
+  const cleanName = (companyName || 'PERUSAHAAN').toUpperCase().replace(/[^A-Z0-9 .,&-]/g, '').slice(0, 34);
+  if (shape === 'AUTO_SVG_OVAL') {
+    return `
+      <svg width="150" height="86" viewBox="0 0 150 86" style="position:absolute;left:-26px;top:-8px;transform:rotate(-8deg);pointer-events:none;opacity:0.78">
+        <ellipse cx="75" cy="43" rx="70" ry="38" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+        <ellipse cx="75" cy="43" rx="64" ry="32" fill="none" stroke="#1d4ed8" stroke-width="1"/>
+        <line x1="16" y1="33" x2="134" y2="33" stroke="#1d4ed8" stroke-width="1"/>
+        <line x1="16" y1="53" x2="134" y2="53" stroke="#1d4ed8" stroke-width="1"/>
+        <text x="75" y="25" text-anchor="middle" fill="#1d4ed8" font-size="7.5" font-weight="bold" font-family="Arial, sans-serif">HUMAN RESOURCES DEPT</text>
+        <text x="75" y="46" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="bold" font-family="Arial, sans-serif">${cleanName}</text>
+        <text x="75" y="65" text-anchor="middle" fill="#1d4ed8" font-size="7" font-weight="bold" font-family="Arial, sans-serif">OFFICIAL STAMP</text>
+      </svg>
+    `;
+  }
+  return `
+    <svg width="116" height="116" viewBox="0 0 120 120" style="position:absolute;left:-22px;top:-18px;transform:rotate(-11deg);pointer-events:none;opacity:0.78">
+      <defs>
+        <path id="topArcStamp" d="M 18,60 A 42,42 0 1,1 102,60" />
+        <path id="botArcStamp" d="M 102,60 A 42,42 0 1,1 18,60" />
+      </defs>
+      <circle cx="60" cy="60" r="55" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+      <circle cx="60" cy="60" r="49" fill="none" stroke="#1d4ed8" stroke-width="1"/>
+      <circle cx="60" cy="60" r="32" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
+      <text fill="#1d4ed8" font-size="7.6" font-weight="bold" font-family="Arial, sans-serif" letter-spacing="0.8">
+        <textPath href="#topArcStamp" startOffset="50%" text-anchor="middle">${cleanName}</textPath>
+      </text>
+      <text fill="#1d4ed8" font-size="7" font-weight="bold" font-family="Arial, sans-serif" letter-spacing="1.2">
+        <textPath href="#botArcStamp" startOffset="50%" text-anchor="middle">• HUMAN RESOURCES •</textPath>
+      </text>
+      <text x="60" y="63" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="bold" font-family="Arial, sans-serif">HRD</text>
+    </svg>
+  `;
+}
+
+function getSignatureShortName(fullName) {
+  if (!fullName) return '';
+  // Remove academic titles after comma so calligraphic signature looks natural
+  const base = fullName.split(',')[0].trim();
+  const parts = base.split(/\s+/);
+  if (parts.length >= 2) return parts[0] + ' ' + parts[1];
+  return base;
+}
+
+function applyAutoSignatureAndStamp() {
+  const sheet = document.getElementById('docA4Sheet');
+  const compName = document.getElementById('docCompName').value.trim() || 'PERUSAHAAN';
+  const signerName = document.getElementById('docSignerName').value.trim();
+  const signMode = document.getElementById('docSignMode').value;
+  const latinFont = document.getElementById('docLatinFont').value;
+  const signColor = document.getElementById('docSignColor').value;
+  const stampMode = document.getElementById('docStampMode').value;
+
+  // Insert uploaded logo if present
+  if (docLogoBase64) {
+    const oldLogo = sheet.querySelector('.doc-custom-logo');
+    if (oldLogo) oldLogo.remove();
+    const img = document.createElement('img');
+    img.src = docLogoBase64;
+    img.className = 'doc-custom-logo';
+    img.style.cssText = 'max-height:62px;max-width:180px;object-fit:contain;display:block;margin:0 auto 8px';
+    sheet.insertBefore(img, sheet.firstChild);
+  }
+
+  let slot = sheet.querySelector('#doc-signature-slot');
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.id = 'doc-signature-slot';
+    slot.style.cssText = 'position:relative;height:74px;display:flex;align-items:center;justify-content:center;margin:4px 0';
+    sheet.appendChild(slot);
+  }
+
+  let innerHtml = '';
+
+  // Stamp layer
+  if (stampMode === 'AUTO_SVG_CIRCLE' || stampMode === 'AUTO_SVG_OVAL') {
+    innerHtml += buildAutoSvgStampHtml(compName, stampMode);
+  } else if (stampMode === 'UPLOAD_PNG' && docStampBase64) {
+    innerHtml += `<img src="${docStampBase64}" style="position:absolute;left:-15px;top:-10px;max-height:85px;opacity:0.82;pointer-events:none">`;
+  }
+
+  // Signature layer
+  if (signMode === 'AUTO_LATIN') {
+    const sigText = getSignatureShortName(signerName) || 'Approved';
+    innerHtml += `<span style="font-family:${latinFont};font-size:31pt;color:${signColor};transform:rotate(-5deg);display:inline-block;line-height:1;user-select:none;position:relative;z-index:2">${sigText}</span>`;
+  } else if (signMode === 'UPLOAD_PNG' && docSignBase64) {
+    innerHtml += `<img src="${docSignBase64}" style="max-height:70px;max-width:170px;object-fit:contain;position:relative;z-index:2">`;
+  }
+
+  slot.innerHTML = innerHtml;
+}
+
+async function generateDocumentWithGroq() {
+  const doc_type = document.getElementById('docType').value;
+  const signerInput = document.getElementById('docSignerName').value.trim();
+  const signerTitle = document.getElementById('docSignerTitle').value.trim() || 'HRD Manager';
+
+  const form_data = {
+    company_name: document.getElementById('docCompName').value.trim(),
+    letter_number: document.getElementById('docLetterNum').value.trim(),
+    company_address: document.getElementById('docCompAddr').value.trim(),
+    employee_name: document.getElementById('docEmpName').value.trim(),
+    employee_id: document.getElementById('docEmpId').value.trim(),
+    birth_info: document.getElementById('docBirthInfo').value.trim(),
+    position: document.getElementById('docPosition').value.trim(),
+    employee_address: document.getElementById('docEmpAddr').value.trim(),
+    start_date: document.getElementById('docStartDate').value.trim(),
+    end_date: document.getElementById('docEndDate').value.trim(),
+    reason: document.getElementById('docReason').value.trim(),
+    issue_city: document.getElementById('docIssueCity').value.trim(),
+    issue_date: document.getElementById('docIssueDate').value.trim(),
+    signer_name: signerInput || `[Nama ${signerTitle}]`,
+    signer_title: signerTitle,
+    extra_notes: document.getElementById('docExtraNotes').value.trim()
+  };
+
+  if (!form_data.company_name || !form_data.employee_name || !form_data.position) {
+    return alert('Nama Perusahaan, Nama Karyawan, dan Jabatan wajib diisi!');
+  }
+
+  const btn = document.getElementById('btnGenerateDoc');
+  btn.disabled = true;
+  btn.innerText = '⏳ Groq AI Sedang Menyusun Dokumen...';
+
+  try {
+    const { data, error } = await db.functions.invoke('generate-document', {
+      body: {
+        doc_type,
+        form_data,
+        sample_image_base64: docSampleBase64 || null
+      }
+    });
+
+    if (error || !data?.success) {
+      let serverMsg = data?.error || '';
+      if (error && error.context && typeof error.context.clone === 'function') {
+        try {
+          const bodyErr = await error.context.clone().json();
+          serverMsg = bodyErr?.error || bodyErr?.message || serverMsg;
+        } catch (_) {}
+      }
+      throw new Error(serverMsg || error?.message || 'Gagal memproses dokumen.');
+    }
+
+    const sheet = document.getElementById('docA4Sheet');
+    sheet.innerHTML = data.html_content;
+
+    // Render automatic calligraphic Latin signature & SVG stamp into #doc-signature-slot
+    applyAutoSignatureAndStamp();
+
+    await db.from('generated_documents').insert([{
+      doc_type,
+      company_name: form_data.company_name,
+      employee_name: form_data.employee_name,
+      letter_number: form_data.letter_number || '-',
+      mode_used: docSampleBase64 ? 'CLONE_IMAGE' : 'GROQ_STANDARD',
+      raw_input: form_data,
+      html_content: sheet.innerHTML
+    }]);
+
+    await loadGeneratedDocs();
+  } catch (err) {
+    alert('Kendala Groq AI: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '✨ Generate Dokumen + TTD & Stempel';
+  }
+}
+
+async function loadGeneratedDocs() {
+  const { data } = await db.from('generated_documents').select('*').order('created_at', { ascending: false }).limit(25);
+  allGeneratedDocs = data || [];
+  document.getElementById('docHistoryTableBody').innerHTML = allGeneratedDocs.map(d => `
+    <tr>
+      <td>${new Date(d.created_at).toLocaleDateString('id-ID')}</td>
+      <td><strong>${d.company_name}</strong></td>
+      <td>${d.employee_name}</td>
+      <td><small>${d.doc_type}</small></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="loadDocToEditor('${d.id}')">Buka</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteGeneratedDoc('${d.id}')">Hapus</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Belum ada riwayat dokumen.</td></tr>';
+}
+
+function loadDocToEditor(id) {
+  const doc = allGeneratedDocs.find(x => x.id === id);
+  if (!doc) return;
+  document.getElementById('docA4Sheet').innerHTML = doc.html_content;
+  document.getElementById('docEmpName').value = doc.employee_name;
+  document.getElementById('docCompName').value = doc.company_name;
+}
+
+async function deleteGeneratedDoc(id) {
+  if (!confirm('Hapus riwayat dokumen ini?')) return;
+  await db.from('generated_documents').delete().eq('id', id);
+  await loadGeneratedDocs();
+}
+
+function downloadGeneratedDocPdf() {
+  const element = document.getElementById('docA4Sheet');
+  const empName = (document.getElementById('docEmpName').value || 'Dokumen').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const opt = {
+    margin: 0,
+    filename: `Surat_${empName}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(element).save();
+}
 </script>
 </body>
 </html>
