@@ -1,23 +1,44 @@
-// Supabase Edge Function: supabase/functions/generate-cv/index.ts
-// Menyimpan API Key AI secara aman di server-side (Supabase Secrets: GEMINI_API_KEY)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-function sortNewestFirst(arr: any[]) {
-  if (!Array.isArray(arr)) return [];
-  return [...arr].sort((a, b) => {
-    const endA = String(a.end_year || "").toLowerCase().includes("sekarang") ? 9999 : parseInt(a.end_year || a.start_year || "0", 10) || 0;
-    const endB = String(b.end_year || "").toLowerCase().includes("sekarang") ? 9999 : parseInt(b.end_year || b.start_year || "0", 10) || 0;
-    if (endB !== endA) return endB - endA;
-    const startA = parseInt(a.start_year || "0", 10) || 0;
-    const startB = parseInt(b.start_year || "0", 10) || 0;
-    return startB - startA;
-  });
+async function pickAvailableGroqModel(apiKey: string, hasImage: boolean): Promise<string> {
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const ids: string[] = (json.data || []).map((m: any) => m.id);
+
+      if (hasImage) {
+        const visionCandidates = [
+          "meta-llama/llama-4-scout-17b-16e-instruct",
+          "meta-llama/llama-4-maverick-17b-128e-instruct",
+          "llama-3.2-90b-vision-preview",
+          "llama-3.2-11b-vision-preview",
+        ];
+        const foundVision = visionCandidates.find((c) => ids.includes(c)) || ids.find((id) => id.includes("vision") || id.includes("llama-4"));
+        if (foundVision) return foundVision;
+      }
+
+      const textCandidates = [
+        "openai/gpt-oss-120b",
+        "llama-3.3-70b-versatile",
+        "qwen/qwen3-32b",
+        "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "llama-3.1-8b-instant",
+        "gemma2-9b-it",
+      ];
+      const foundText = textCandidates.find((c) => ids.includes(c)) || ids.find((id) => !id.includes("whisper") && !id.includes("guard") && !id.includes("tts"));
+      if (foundText) return foundText;
+    }
+  } catch (_) {}
+  return hasImage ? "meta-llama/llama-4-scout-17b-16e-instruct" : "llama-3.1-8b-instant";
 }
 
 serve(async (req) => {
@@ -26,174 +47,104 @@ serve(async (req) => {
   }
 
   try {
-    const { activation_code, form_data } = await req.json();
-    if (!activation_code || !form_data || !form_data.full_name || !form_data.email) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Data formulir dan kode aktivasi wajib diisi." }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
+    if (!GROQ_API_KEY) {
+      throw new Error("GROQ_API_KEY belum diatur di Supabase Edge Function Secrets.");
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const geminiApiKey = Deno.env.get("GEMINI_API_KEY")!;
+    const { doc_type, form_data, sample_image_base64 } = await req.json();
 
-    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const systemPrompt = `Anda adalah asisten administrasi HRD & legal korporat Indonesia yang sangat teliti.
+Tugas Anda adalah membuat dokumen surat resmi dalam format HTML murni (tanpa tag <html>, <head>, atau <body>, langsung elemen <div style="width:100%;max-width:170mm;margin:0 auto"> kontainer surat) yang siap dicetak pada kertas A4 (font Times New Roman 11.5pt, warna hitam #000000, line-height 1.5).
 
-    // 1. Validasi ulang kode aktivasi di server-side
-    const { data: codeRow, error: codeErr } = await adminClient
-      .from("cv_activation_codes")
-      .select("*")
-      .eq("code", activation_code.trim().toUpperCase())
-      .single();
+ATURAN TATA LETAK WAJIB (SANGAT PENTING):
+1. Gunakan Bahasa Indonesia baku sesuai EYD V & KBBI.
+2. Untuk tabel data identitas karyawan, JANGAN gunakan garis border sama sekali (style="width:100%;border-collapse:collapse;border:none;margin:10px 0"). Gunakan 3 kolom tanpa garis: Kolom 1 label (width:34%), Kolom 2 tanda titik dua ":" (width:3%), Kolom 3 isi data (width:63%).
+3. Pada bagian penutup tanda tangan di kanan bawah surat, WAJIB gunakan struktur blok kanan yang menyatu seperti berikut agar stempel dan TTD menempel tepat di atas nama penandatangan:
+   <div style="width:230px;margin-left:auto;margin-top:22px;text-align:center">
+     <div>${form_data.issue_city}, ${form_data.issue_date}</div>
+     <div style="font-weight:bold;margin-top:2px">${form_data.signer_title}</div>
+     <div id="doc-signature-slot" style="position:relative;width:230px;height:76px;margin:4px auto;display:flex;align-items:center;justify-content:center"></div>
+     <div style="font-weight:bold;text-decoration:underline">${form_data.signer_name}</div>
+   </div>
+4. Jika diberikan GAMBAR CONTOH SURAT, tiru semirip mungkin: struktur kop surat (buat versi teks/CSS yang rapi), garis pembatas kop, format nomor surat, judul surat, susunan paragraf, dan gaya bahasa. Ganti seluruh data lama dengan DATA BARU dari pengguna.
+5. Keluarkan HANYA kode HTML valid tanpa penjelasan pembuka/penutup dan tanpa markdown backticks (\`\`\`html).`;
 
-    if (codeErr || !codeRow) {
-      return new Response(JSON.stringify({ success: false, error: "Kode aktivasi tidak valid." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (!codeRow.is_active) {
-      return new Response(JSON.stringify({ success: false, error: "Kode aktivasi dinonaktifkan." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (codeRow.is_used) {
-      return new Response(JSON.stringify({ success: false, error: "Kode aktivasi sudah digunakan." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (codeRow.expires_at && new Date(codeRow.expires_at) < new Date()) {
-      return new Response(JSON.stringify({ success: false, error: "Kode aktivasi sudah kedaluwarsa." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const userTextPrompt = `Buatkan dokumen resmi dengan rincian berikut:
+- Jenis Dokumen: ${doc_type}
+- Nama Perusahaan: ${form_data.company_name}
+- Alamat & Kontak Perusahaan: ${form_data.company_address || "-"}
+- Nomor Surat: ${form_data.letter_number || "Otomatis buatkan format nomor surat resmi yang sesuai"}
+- Nama Lengkap Karyawan: ${form_data.employee_name}
+- NIK / No. KTP / ID Karyawan: ${form_data.employee_id || "-"}
+- Tempat, Tanggal Lahir: ${form_data.birth_info || "-"}
+- Alamat Karyawan: ${form_data.employee_address || "-"}
+- Jabatan / Divisi: ${form_data.position}
+- Periode Kerja: ${form_data.start_date} s.d. ${form_data.end_date}
+- Alasan Berhenti / Keterangan Tambahan: ${form_data.reason || "Mengundurkan diri secara baik-baik dan telah menyelesaikan seluruh kewajibannya"}
+- Kota & Tanggal Terbit Surat: ${form_data.issue_city}, ${form_data.issue_date}
+- Nama Penandatangan: ${form_data.signer_name}
+- Jabatan Penandatangan: ${form_data.signer_title}
+- Instruksi Khusus Tambahan dari Admin: ${form_data.extra_notes || "-"}`;
 
-    // Urutkan pengalaman dari terbaru ke terlama
-    const sortedWork = sortNewestFirst(form_data.work_experiences || []);
-    const sortedOrg = sortNewestFirst(form_data.org_experiences || []);
-    const sortedEdu = sortNewestFirst(form_data.educations || []);
+    const hasImage = Boolean(sample_image_base64);
+    const model = await pickAvailableGroqModel(GROQ_API_KEY, hasImage);
 
-    const cleanedInput = {
-      ...form_data,
-      educations: sortedEdu,
-      work_experiences: sortedWork,
-      org_experiences: sortedOrg,
-    };
+    let messages: any[] = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userTextPrompt },
+    ];
 
-    // 2. Panggil AI (Gemini) untuk menyusun CV sesuai KBBI, EYD V & PUEBI tanpa halusinasi
-    const systemPrompt = `Anda adalah konsultan karier dan editor profesional Bahasa Indonesia yang menguasai KBBI, EYD Edisi V, dan PUEBI.
-Tugas Anda adalah menyusun dan menyempurnakan data CV pelanggan menjadi CV profesional berbahasa Indonesia baku, formal, ringkas, dan berdampak.
-
-ATURAN KETAT (WAJIB DIPATUHI):
-1. DILARANG KERAS mengarang perusahaan, institusi pendidikan, organisasi, jabatan, tahun, IPK, pencapaian, sertifikasi, atau kemampuan yang tidak diberikan pelanggan.
-2. Perbaiki seluruh ejaan, tanda baca, kapitalisasi, dan tata bahasa agar sesuai KBBI, EYD Edisi V, dan PUEBI. Ubah bahasa informal menjadi profesional.
-3. Jika "professional_summary" kosong, buat ringkasan profil profesional 3-4 kalimat yang kuat berdasarkan pendidikan, pengalaman kerja, pengalaman organisasi, dan keahlian yang diberikan pelanggan.
-4. Untuk setiap "work_experiences", susun "bullets" (3-4 poin singkat, jelas, diawali kata kerja aktif baku) berdasarkan posisi dan deskripsi pekerjaan yang diberikan. Jika deskripsi kosong, tuliskan tanggung jawab umum yang wajar sesuai jabatan tersebut tanpa mengklaim angka/prestasi fiktif.
-5. Untuk setiap "org_experiences", susun "bullets" (2-3 poin singkat dan profesional) berdasarkan jabatan dan deskripsi kegiatan.
-6. Untuk "skills", gabungkan keahlian yang diisi pelanggan dengan keahlian relevan yang teridentifikasi langsung dari posisi kerja/organisasi/jurusan pendidikan (minimal 5-8 keahlian relevan, tanpa mengarang sertifikasi).
-7. Pertahankan urutan pengalaman dari yang terbaru hingga terlama.
-8. Kembalikan HANYA JSON murni valid tanpa markdown backticks dengan struktur:
-{
-  "full_name": "...",
-  "email": "...",
-  "phone": "...",
-  "address": "...",
-  "city": "...",
-  "birth_info": "...",
-  "photo_data_url": "...",
-  "professional_summary": "...",
-  "educations": [{"institution":"...","major":"...","start_year":"...","end_year":"...","gpa":"..."}],
-  "work_experiences": [{"company":"...","position":"...","start_year":"...","end_year":"...","bullets":["..."]}],
-  "org_experiences": [{"organization":"...","role":"...","start_year":"...","end_year":"...","bullets":["..."]}],
-  "skills": ["..."],
-  "certifications": ["..."],
-  "languages": ["..."],
-  "achievements": ["..."]
-}`;
-
-    const aiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
+    if (hasImage) {
+      messages = [
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: userTextPrompt },
             {
-              role: "user",
-              parts: [{ text: systemPrompt + "\n\nDATA PELANGGAN:\n" + JSON.stringify(cleanedInput) }],
+              type: "image_url",
+              image_url: { url: sample_image_base64 },
             },
           ],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
-
-    const aiJson = await aiRes.json();
-    const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      throw new Error("Respons AI tidak valid atau kuota API habis.");
-    }
-
-    const parsedCv = JSON.parse(rawText);
-    // Pastikan foto profil dari input tetap terjaga utuh tanpa terpotong token AI
-    parsedCv.photo_data_url = cleanedInput.photo_data_url || "";
-
-    // 3. Tandai kode aktivasi sebagai sudah digunakan (1 kali pakai)
-    const { error: updErr } = await adminClient
-      .from("cv_activation_codes")
-      .update({
-        is_used: true,
-        used_at: new Date().toISOString(),
-        used_by_name: parsedCv.full_name || cleanedInput.full_name,
-        used_by_email: parsedCv.email || cleanedInput.email,
-      })
-      .eq("id", codeRow.id)
-      .eq("is_used", false);
-
-    if (updErr) {
-      throw new Error("Kode aktivasi gagal dikunci atau sudah dipakai bersamaan.");
-    }
-
-    // 4. Simpan riwayat hasil CV ke database
-    const { data: savedGen, error: insErr } = await adminClient
-      .from("cv_generations")
-      .insert([
-        {
-          activation_code_id: codeRow.id,
-          activation_code: codeRow.code,
-          cv_type: codeRow.cv_type,
-          customer_name: parsedCv.full_name || cleanedInput.full_name,
-          customer_email: parsedCv.email || cleanedInput.email,
-          customer_phone: parsedCv.phone || cleanedInput.phone || "",
-          raw_input: cleanedInput,
-          ai_output: parsedCv,
         },
-      ])
-      .select()
-      .single();
+      ];
+    }
 
-    if (insErr) throw insErr;
+    const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: 0.25,
+        max_tokens: 3000,
+      }),
+    });
+
+    const groqData = await groqRes.json();
+    if (!groqRes.ok) {
+      throw new Error(groqData?.error?.message || `Gagal memanggil Groq AI (model: ${model})`);
+    }
+
+    let htmlResult = groqData.choices?.[0]?.message?.content || "";
+    htmlResult = htmlResult
+      .replace(/^<think>[\s\S]*?<\/think>\s*/i, "")
+      .replace(/^```html\s*/i, "")
+      .replace(/```\s*$/i, "")
+      .trim();
 
     return new Response(
-      JSON.stringify({
-        success: true,
-        cv_type: codeRow.cv_type,
-        generation_id: savedGen.id,
-        cv_data: parsedCv,
-      }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ success: true, html_content: htmlResult, model_used: model }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {
     return new Response(
-      JSON.stringify({ success: false, error: err.message || "Terjadi kesalahan server." }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ success: false, error: err.message }),
+      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

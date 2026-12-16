@@ -533,8 +533,8 @@
           </div>
 
           <div class="row-2">
-            <div class="form-group"><label>Nama Penandatangan (HRD/Direktur)</label><input type="text" id="docSignerName" placeholder="Kosongkan = Placeholder Jabatan"></div>
-            <div class="form-group"><label>Jabatan Penandatangan *</label><input type="text" id="docSignerTitle" placeholder="HRD Manager / Direktur Utama"></div>
+            <div class="form-group"><label>Nama Penandatangan (Kosong = Otomatis)</label><input type="text" id="docSignerName" placeholder="Kosong = Diisi Nama HRD Otomatis"></div>
+            <div class="form-group"><label>Jabatan Penandatangan *</label><input type="text" id="docSignerTitle" placeholder="HRD Manager"></div>
           </div>
 
           <!-- PENGATURAN TANDA TANGAN LATIN OTOMATIS & STEMPEL SVG -->
@@ -611,7 +611,7 @@
               Klik langsung pada teks surat di bawah jika ingin mengoreksi ejaan, nama pejabat, atau nomor surat sebelum mengunduh PDF.
             </p>
             <div class="a4-scroll-wrap">
-              <div id="docA4Sheet" class="cv-a4-sheet" contenteditable="true" style="padding:20mm;font-family:'Times New Roman',serif;font-size:11.5pt;line-height:1.5;color:#000">
+              <div id="docA4Sheet" class="cv-a4-sheet" contenteditable="true" style="padding:18mm 20mm;font-family:'Times New Roman',serif;font-size:11.5pt;line-height:1.5;color:#000;box-sizing:border-box;overflow-wrap:break-word">
                 <p style="color:#94A3B8;text-align:center;margin-top:110mm">Hasil dokumen dari Groq AI beserta TTD Latin & Stempel akan muncul di sini...</p>
               </div>
             </div>
@@ -1454,6 +1454,18 @@ let docSignBase64 = '';
 let docStampBase64 = '';
 let allGeneratedDocs = [];
 
+const DEFAULT_HR_NAMES = [
+  'Ratna Sari Dewi, S.Psi.',
+  'Andi Pratama Wijaya, S.H.',
+  'Dian Permatasari, S.E., M.M.',
+  'Hendra Gunawan, S.Psi.',
+  'Nadia Kusuma Wardhani, S.H.'
+];
+
+function getRandomHrName() {
+  return DEFAULT_HR_NAMES[Math.floor(Math.random() * DEFAULT_HR_NAMES.length)];
+}
+
 function toggleDocSignUpload() {
   const mode = document.getElementById('docSignMode').value;
   document.getElementById('docLatinStyleGroup').style.display = mode === 'AUTO_LATIN' ? 'block' : 'none';
@@ -1507,100 +1519,119 @@ function handleDocAssetUpload(event, type) {
 }
 
 function buildAutoSvgStampHtml(companyName, shape) {
-  const cleanName = (companyName || 'PERUSAHAAN').toUpperCase().replace(/[^A-Z0-9 .,&-]/g, '').slice(0, 34);
+  const cleanName = (companyName || 'PERUSAHAAN').toUpperCase().replace(/[^A-Z0-9 .,&-]/g, '').slice(0, 32);
   if (shape === 'AUTO_SVG_OVAL') {
     return `
-      <svg width="150" height="86" viewBox="0 0 150 86" style="position:absolute;left:-26px;top:-8px;transform:rotate(-8deg);pointer-events:none;opacity:0.78">
-        <ellipse cx="75" cy="43" rx="70" ry="38" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+      <svg width="146" height="84" viewBox="0 0 150 86" style="position:absolute;left:-14px;top:-6px;transform:rotate(-7deg);pointer-events:none;opacity:0.78;z-index:1">
+        <ellipse cx="75" cy="43" rx="70" ry="38" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
         <ellipse cx="75" cy="43" rx="64" ry="32" fill="none" stroke="#1d4ed8" stroke-width="1"/>
         <line x1="16" y1="33" x2="134" y2="33" stroke="#1d4ed8" stroke-width="1"/>
         <line x1="16" y1="53" x2="134" y2="53" stroke="#1d4ed8" stroke-width="1"/>
-        <text x="75" y="25" text-anchor="middle" fill="#1d4ed8" font-size="7.5" font-weight="bold" font-family="Arial, sans-serif">HUMAN RESOURCES DEPT</text>
-        <text x="75" y="46" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="bold" font-family="Arial, sans-serif">${cleanName}</text>
-        <text x="75" y="65" text-anchor="middle" fill="#1d4ed8" font-size="7" font-weight="bold" font-family="Arial, sans-serif">OFFICIAL STAMP</text>
+        <text x="75" y="25" text-anchor="middle" fill="#1d4ed8" font-size="7.3" font-weight="bold" font-family="Arial, sans-serif">HUMAN RESOURCES DEPT</text>
+        <text x="75" y="46" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="bold" font-family="Arial, sans-serif">${cleanName}</text>
+        <text x="75" y="65" text-anchor="middle" fill="#1d4ed8" font-size="6.8" font-weight="bold" font-family="Arial, sans-serif">OFFICIAL STAMP</text>
       </svg>
     `;
   }
   return `
-    <svg width="116" height="116" viewBox="0 0 120 120" style="position:absolute;left:-22px;top:-18px;transform:rotate(-11deg);pointer-events:none;opacity:0.78">
+    <svg width="112" height="112" viewBox="0 0 120 120" style="position:absolute;left:-6px;top:-18px;transform:rotate(-10deg);pointer-events:none;opacity:0.78;z-index:1">
       <defs>
         <path id="topArcStamp" d="M 18,60 A 42,42 0 1,1 102,60" />
         <path id="botArcStamp" d="M 102,60 A 42,42 0 1,1 18,60" />
       </defs>
-      <circle cx="60" cy="60" r="55" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+      <circle cx="60" cy="60" r="55" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
       <circle cx="60" cy="60" r="49" fill="none" stroke="#1d4ed8" stroke-width="1"/>
       <circle cx="60" cy="60" r="32" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>
-      <text fill="#1d4ed8" font-size="7.6" font-weight="bold" font-family="Arial, sans-serif" letter-spacing="0.8">
+      <text fill="#1d4ed8" font-size="7.4" font-weight="bold" font-family="Arial, sans-serif" letter-spacing="0.7">
         <textPath href="#topArcStamp" startOffset="50%" text-anchor="middle">${cleanName}</textPath>
       </text>
-      <text fill="#1d4ed8" font-size="7" font-weight="bold" font-family="Arial, sans-serif" letter-spacing="1.2">
+      <text fill="#1d4ed8" font-size="6.8" font-weight="bold" font-family="Arial, sans-serif" letter-spacing="1.1">
         <textPath href="#botArcStamp" startOffset="50%" text-anchor="middle">• HUMAN RESOURCES •</textPath>
       </text>
-      <text x="60" y="63" text-anchor="middle" fill="#1d4ed8" font-size="8.5" font-weight="bold" font-family="Arial, sans-serif">HRD</text>
+      <text x="60" y="63" text-anchor="middle" fill="#1d4ed8" font-size="8.2" font-weight="bold" font-family="Arial, sans-serif">HRD</text>
     </svg>
   `;
 }
 
 function getSignatureShortName(fullName) {
   if (!fullName) return '';
-  // Remove academic titles after comma so calligraphic signature looks natural
-  const base = fullName.split(',')[0].trim();
+  const base = fullName.replace(/[\[\]]/g, '').split(',')[0].trim();
   const parts = base.split(/\s+/);
   if (parts.length >= 2) return parts[0] + ' ' + parts[1];
   return base;
 }
 
+function sanitizeDocTables(sheet) {
+  sheet.querySelectorAll('table, th, td').forEach(el => {
+    el.style.border = 'none';
+    el.style.background = 'transparent';
+    el.style.padding = '3px 6px 3px 0';
+    el.style.verticalAlign = 'top';
+  });
+}
+
 function applyAutoSignatureAndStamp() {
   const sheet = document.getElementById('docA4Sheet');
+  sanitizeDocTables(sheet);
+
   const compName = document.getElementById('docCompName').value.trim() || 'PERUSAHAAN';
-  const signerName = document.getElementById('docSignerName').value.trim();
+  let signerName = document.getElementById('docSignerName').value.trim();
+  if (!signerName || signerName.startsWith('[')) {
+    signerName = getRandomHrName();
+    document.getElementById('docSignerName').value = signerName;
+  }
+
   const signMode = document.getElementById('docSignMode').value;
   const latinFont = document.getElementById('docLatinFont').value;
   const signColor = document.getElementById('docSignColor').value;
   const stampMode = document.getElementById('docStampMode').value;
 
-  // Insert uploaded logo if present
   if (docLogoBase64) {
     const oldLogo = sheet.querySelector('.doc-custom-logo');
     if (oldLogo) oldLogo.remove();
     const img = document.createElement('img');
     img.src = docLogoBase64;
     img.className = 'doc-custom-logo';
-    img.style.cssText = 'max-height:62px;max-width:180px;object-fit:contain;display:block;margin:0 auto 8px';
+    img.style.cssText = 'max-height:60px;max-width:170px;object-fit:contain;display:block;margin:0 auto 8px';
     sheet.insertBefore(img, sheet.firstChild);
   }
 
+  // Ensure signature slot is a compact 230px block aligned right so stamp overlaps the signature directly
   let slot = sheet.querySelector('#doc-signature-slot');
   if (!slot) {
     slot = document.createElement('div');
     slot.id = 'doc-signature-slot';
-    slot.style.cssText = 'position:relative;height:74px;display:flex;align-items:center;justify-content:center;margin:4px 0';
     sheet.appendChild(slot);
   }
+  slot.style.cssText = 'position:relative;width:230px;height:76px;margin:4px 0 2px auto;display:flex;align-items:center;justify-content:center';
 
   let innerHtml = '';
-
-  // Stamp layer
   if (stampMode === 'AUTO_SVG_CIRCLE' || stampMode === 'AUTO_SVG_OVAL') {
     innerHtml += buildAutoSvgStampHtml(compName, stampMode);
   } else if (stampMode === 'UPLOAD_PNG' && docStampBase64) {
-    innerHtml += `<img src="${docStampBase64}" style="position:absolute;left:-15px;top:-10px;max-height:85px;opacity:0.82;pointer-events:none">`;
+    innerHtml += `<img src="${docStampBase64}" style="position:absolute;left:-8px;top:-12px;max-height:86px;opacity:0.82;pointer-events:none;z-index:1">`;
   }
 
-  // Signature layer
   if (signMode === 'AUTO_LATIN') {
-    const sigText = getSignatureShortName(signerName) || 'Approved';
-    innerHtml += `<span style="font-family:${latinFont};font-size:31pt;color:${signColor};transform:rotate(-5deg);display:inline-block;line-height:1;user-select:none;position:relative;z-index:2">${sigText}</span>`;
+    const sigText = getSignatureShortName(signerName);
+    innerHtml += `<span style="font-family:${latinFont};font-size:30pt;color:${signColor};transform:rotate(-5deg);display:inline-block;line-height:1;user-select:none;position:relative;z-index:2">${sigText}</span>`;
   } else if (signMode === 'UPLOAD_PNG' && docSignBase64) {
     innerHtml += `<img src="${docSignBase64}" style="max-height:70px;max-width:170px;object-fit:contain;position:relative;z-index:2">`;
   }
 
   slot.innerHTML = innerHtml;
+
+  // Replace any leftover bracket placeholder in text with the chosen signerName
+  sheet.innerHTML = sheet.innerHTML.replace(/\[Nama[^\]]*\]/gi, signerName);
 }
 
 async function generateDocumentWithGroq() {
   const doc_type = document.getElementById('docType').value;
-  const signerInput = document.getElementById('docSignerName').value.trim();
+  let signerInput = document.getElementById('docSignerName').value.trim();
+  if (!signerInput) {
+    signerInput = getRandomHrName();
+    document.getElementById('docSignerName').value = signerInput;
+  }
   const signerTitle = document.getElementById('docSignerTitle').value.trim() || 'HRD Manager';
 
   const form_data = {
@@ -1617,7 +1648,7 @@ async function generateDocumentWithGroq() {
     reason: document.getElementById('docReason').value.trim(),
     issue_city: document.getElementById('docIssueCity').value.trim(),
     issue_date: document.getElementById('docIssueDate').value.trim(),
-    signer_name: signerInput || `[Nama ${signerTitle}]`,
+    signer_name: signerInput,
     signer_title: signerTitle,
     extra_notes: document.getElementById('docExtraNotes').value.trim()
   };
@@ -1653,7 +1684,6 @@ async function generateDocumentWithGroq() {
     const sheet = document.getElementById('docA4Sheet');
     sheet.innerHTML = data.html_content;
 
-    // Render automatic calligraphic Latin signature & SVG stamp into #doc-signature-slot
     applyAutoSignatureAndStamp();
 
     await db.from('generated_documents').insert([{
@@ -1713,7 +1743,7 @@ function downloadGeneratedDocPdf() {
     margin: 0,
     filename: `Surat_${empName}.pdf`,
     image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0, width: element.offsetWidth },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
   html2pdf().set(opt).from(element).save();
